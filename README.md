@@ -1,24 +1,20 @@
-# bdFun TE：相较于原版的大量修改与优化
+# bdFun TE
 
 <p align="center">
   <img src="docs/brand/bdFun-16x9.png?v=2" width="300" alt="bdFun TE">
 </p>
 
 <p align="center">
-  <a href="https://github.com/YUYEYU1412/bdFun-TE/releases"><img src="https://img.shields.io/github/v/release/YUYEYU1412/bdFun-TE?label=release&color=FB7299&style=flat-square" alt="release"></a>
+  <a href="https://github.com/YUYEYU1412/bdFun-TE/releases"><img src="https://img.shields.io/github/v/release/YUYEYU1412/bdFun-TE?include_prereleases&label=release&color=FB7299&style=flat-square" alt="release"></a>
   <a href="https://github.com/YUYEYU1412/bdFun-TE/releases"><img src="https://img.shields.io/github/downloads/YUYEYU1412/bdFun-TE/total?label=downloads&color=4CAF50&style=flat-square" alt="downloads"></a>
   <img src="https://img.shields.io/github/license/YUYEYU1412/bdFun-TE?label=license&color=FFA500&style=flat-square" alt="license">
   <img src="https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white&style=flat-square" alt="platform">
-  <img src="https://img.shields.io/badge/HyperOS-4-FB7299?style=flat-square" alt="HyperOS">
   <img src="https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white&style=flat-square" alt="kotlin">
-  <img src="https://img.shields.io/badge/Compose-Miuix-4285F4?style=flat-square" alt="compose">
+  <img src="https://img.shields.io/badge/Compose-Jetpack-4285F4?logo=jetpackcompose&logoColor=white&style=flat-square" alt="compose">
+  <img src="https://img.shields.io/badge/build-Gradle-02303A?logo=gradle&logoColor=white&style=flat-square" alt="build">
 </p>
 
-<p align="center">为小米澎湃 OS 深度定制的第三方哔哩哔哩 Android 客户端，基于 <a href="https://github.com/QxTeak/bdFun">QxTeak/bdFun</a>fork 并相较于原版做了大量修改与优化</p>
-
-> 本项目为第三方非官方客户端，与哔哩哔哩（上海宽娱数码科技有限公司）及其关联方无任何隶属、授权或合作关系。项目仅用于学习、研究与技术交流，不提供、不包含、不传播任何破解内容、付费内容绕过机制或会员权益破解功能
-
-## 更新日志
+## 相较于原版有哪些优化
 
 基于 QxTeak/bdFun 上游 `e0d8e34` 深度定制，统一 MIUIX / HyperOS 4 视觉与交互，新增正式版签名与独立更新源
 
@@ -84,6 +80,10 @@
 
 - 构建：Gradle 9.9.3 + JDK 21 / SDK 37，正式包 `:app:assembleRelease`（开启 R8 混淆与资源压缩），正式签名 `bdfunte`（APK Signature Scheme v2）
 
+bdFun 是一个第三方哔哩哔哩 Android 客户端，使用 Kotlin + Jetpack Compose 编写，致力于轻快、流畅、简洁、美观的使用体验。
+
+> 本项目为第三方非官方客户端，与哔哩哔哩（上海宽娱数码科技有限公司）及其关联方无任何隶属、授权或合作关系。项目仅用于学习、研究与技术交流，不提供、不包含、不传播任何破解内容、付费内容绕过机制或会员权益破解功能。
+
 ## 界面预览
 
 <p align="center">
@@ -128,9 +128,9 @@ bash ./gradlew :app:assembleDebug
 gradlew.bat :app:assembleDebug
 ```
 
-AdaptiveTeakUI 的提交固定在 `gradle/adaptive-teakui/revision`。准备脚本检出固定源码到 `.local/`，可传 `--source /path/to/AdaptiveTeakUI` 从本地 Git 仓库离线准备。组件、双主题、适配器和编译器插件由组件库构建；宿主 `:TeakUI` 只包含 bdFun TE 专用设计适配。Miuix 固定快照及定制补丁由组件库的准备脚本统一维护，宿主脚本将它准备到固定组件库检出的 `.local/`，两个构建共用同一路径。
+AdaptiveTeakUI 的提交固定在 `gradle/adaptive-teakui/revision`。准备脚本检出固定源码到 `.local/`，可传 `--source /path/to/AdaptiveTeakUI` 从本地 Git 仓库离线准备。组件、双主题、适配器和编译器插件由组件库构建；宿主 `:TeakUI` 只包含 bdFun 专用设计适配。Miuix 固定快照及定制补丁由组件库的准备脚本统一维护，宿主脚本将它准备到固定组件库检出的 `.local/`，两个构建共用同一路径。
 
-bdFun TE 专属的播放器图标和材质接线见 [AdaptiveTeakUI 接入约定](docs/ADAPTIVE_TEAK_UI_INTEGRATION.md)。
+bdFun 专属的播放器图标和材质接线见 [AdaptiveTeakUI 接入约定](docs/ADAPTIVE_TEAK_UI_INTEGRATION.md)。
 
 必须先运行准备脚本；若设置 `MIUIX_SOURCE`，两个构建都会使用由同一版本脚本准备的指定快照。工具链为 AGP 9.5.3、Kotlin 2.4.21、Compose 1.13.0-rc01。
 Release：
