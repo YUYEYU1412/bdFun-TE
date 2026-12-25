@@ -63,10 +63,12 @@ internal object TeakUpdateChecker {
     /** bdFun TE 自己的 GitHub Releases API */
     private const val RELEASES_API = "https://api.github.com/repos/YUYEYU1412/bdFun-TE/releases?per_page=10"
     private const val USER_AGENT = "bdFunTE-Android"
-    private const val DOWNLOAD_MIRROR = "https://v4.gh-proxy.com/"
+    /** 与 Megurine TE 一致：主加速镜像 + 备用镜像，失败时依次回退，最后直连源站 */
+    private val DOWNLOAD_MIRRORS = listOf("https://v4.gh-proxy.com/", "https://gh-proxy.com/")
     private const val PREFS_NAME = "app_update"
     private const val KEY_INCLUDE_PRERELEASE = "include_prerelease"
-    private const val IO_TIMEOUT_MS = 30_000
+    private const val CONNECT_TIMEOUT_MS = 12_000
+    private const val READ_TIMEOUT_MS = 30_000
 
     private val VERSION_PATTERN =
         Regex("""(\d+(?:\.\d+)+)(?:[\s\-_.]?([A-Za-z][A-Za-z0-9.]*))?""")
@@ -76,9 +78,15 @@ internal object TeakUpdateChecker {
         "universal", "release", "debug", "signed", "unsigned", "apk", "all", "android",
     )
 
+    /** 大文件下载不能用 callTimeout 限制整次调用，只限制连接与单次读写空闲，与 Megurine TE HttpClient 一致 */
     private val client: OkHttpClient by lazy {
         OkHttpClient.Builder()
-            .callTimeout(IO_TIMEOUT_MS.toLong(), TimeUnit.MILLISECONDS)
+            .connectTimeout(CONNECT_TIMEOUT_MS.toLong(), TimeUnit.MILLISECONDS)
+            .readTimeout(READ_TIMEOUT_MS.toLong(), TimeUnit.MILLISECONDS)
+            .writeTimeout(READ_TIMEOUT_MS.toLong(), TimeUnit.MILLISECONDS)
+            .retryOnConnectionFailure(true)
+            .followRedirects(true)
+            .followSslRedirects(true)
             .build()
     }
 
@@ -269,49 +277,60 @@ internal object TeakUpdateChecker {
             val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
                 ?: return@withContext null
             target = uri
-            val out = resolver.openOutputStream(uri) ?: return@withContext null
-            val request = Request.Builder()
-                .url(mirrorUrl(url))
-                .header("User-Agent", USER_AGENT)
-                .get().build()
-            client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) return@withContext null
-                val body = response.body ?: return@withContext null
-                val total = body.contentLength()
-                val input = body.byteStream()
-                var lastPercent = -1
-                out.use { output ->
-                    val buffer = ByteArray(64 * 1024)
-                    var read: Int
-                    var done = 0L
-                    while (input.read(buffer).also { read = it } != -1) {
-                        output.write(buffer, 0, read)
-                        done += read
-                        if (total > 0L) {
-                            val percent = (done * 100L / total).toInt()
-                            if (percent != lastPercent) {
-                                lastPercent = percent
-                                withContext(Dispatchers.Main) { onProgress(percent / 100f) }
+            val candidates = mirrorCandidates(url)
+            for (candidate in candidates) {
+                val ok = runCatching {
+                    val out = resolver.openOutputStream(uri) ?: return@runCatching false
+                    val request = Request.Builder()
+                        .url(candidate)
+                        .header("User-Agent", USER_AGENT)
+                        .get().build()
+                    client.newCall(request).execute().use { response ->
+                        if (!response.isSuccessful) return@runCatching false
+                        val body = response.body ?: return@runCatching false
+                        val total = body.contentLength()
+                        val input = body.byteStream()
+                        var lastPercent = -1
+                        out.use { output ->
+                            val buffer = ByteArray(64 * 1024)
+                            var read: Int
+                            var done = 0L
+                            while (input.read(buffer).also { read = it } != -1) {
+                                output.write(buffer, 0, read)
+                                done += read
+                                if (total > 0L) {
+                                    val percent = (done * 100L / total).toInt()
+                                    if (percent != lastPercent) {
+                                        lastPercent = percent
+                                        withContext(Dispatchers.Main) { onProgress(percent / 100f) }
+                                    }
+                                }
                             }
+                            output.flush()
                         }
+                        true
                     }
-                    output.flush()
+                }.getOrDefault(false)
+                if (ok) {
+                    values.clear()
+                    values.put(MediaStore.MediaColumns.IS_PENDING, 0)
+                    resolver.update(uri, values, null, null)
+                    return@withContext target
                 }
+                withContext(Dispatchers.Main) { onProgress(0f) }
             }
-            values.clear()
-            values.put(MediaStore.MediaColumns.IS_PENDING, 0)
-            resolver.update(uri, values, null, null)
-            target
+            target?.let { runCatching { context.contentResolver.delete(it, null, null) } }
+            null
         } catch (_: Throwable) {
             target?.let { runCatching { context.contentResolver.delete(it, null, null) } }
             null
         }
     }
 
-    private fun mirrorUrl(url: String): String =
+    private fun mirrorCandidates(url: String): List<String> =
         if (url.startsWith("http://", true) || url.startsWith("https://", true)) {
-            DOWNLOAD_MIRROR + url
+            DOWNLOAD_MIRRORS.map { it + url } + url
         } else {
-            url
+            listOf(url)
         }
 }
