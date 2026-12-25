@@ -48,6 +48,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainShellNavigation(set
         onBarDrag = { selectBarItem(it, false) },
         onSearch = {
             haptics.searchTap()
+            // interfaceStyle 固定 HyperOS4；这里保留外壳原有判断入口，不做旧风格切换。
             if (TeakStyle.fromStoredValue(settings.interfaceStyle).layout.hasBottomSearch ||
                 tabPagerState.settledPage != 0
             ) {
@@ -86,7 +87,7 @@ private fun handleMainTabReselect(
             4 -> shell.chrome.cinema
             else -> shell.chrome.home
         }
-        1 -> shell.chrome.dynamic
+        1 -> shell.chromeForDynamicTab(ui.dynamicTab)
         else -> shell.chrome.mine
     }
     val scroll = chrome.scrollableState

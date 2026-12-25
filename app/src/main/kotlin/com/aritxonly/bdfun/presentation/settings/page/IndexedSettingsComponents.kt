@@ -34,8 +34,6 @@ internal fun IndexedSettingComponent(entry: Setting, value: SettingValue?, runti
         "cdn_dropdown" -> CdnIndexedDropdown(entry, runtime)
         "font_scale" -> GlobalFontScaleRow(runtime.settings.fontScale, { runtime.settings.fontScale = it }, entry.title)
         "extension" -> runtime.extensions[entry.prefName]?.invoke(entry)
-        "app_identity" -> SettingsAboutAppHeader(entry.title) { runtime.navigation.onAbout(SettingsDestination.Update) }
-        "mine_switch" -> MineIndexedSwitch(entry, runtime)
         else -> IndexedActionComponent(entry, runtime)
     }
 }
@@ -63,11 +61,12 @@ private fun IndexedDropdown(entry: Setting, value: SettingValue, runtime: Settin
         selected = selected,
         closedValue = closedValue,
         onSelected = { index ->
-            if (entry.prefName in setOf("dark_mode", "color_style", "design_style")) {
+            // 主题切换等一帧让下拉收起再换色，避免弹层与窗口背景同帧闪一下。
+            if (entry.prefName == "dark_mode") {
                 ui.pendingDark = index
                 pendingChange?.cancel()
                 pendingChange = runtime.scope.launch {
-                    delay(if (entry.prefName == "design_style") 420L else 260L)
+                    delay(260L)
                     updateIndexedSetting(controller, runtime, entry.prefName, entry.options[index].value)
                 }
             } else updateIndexedSetting(controller, runtime, entry.prefName, entry.options[index].value)
@@ -88,26 +87,8 @@ private fun CdnIndexedDropdown(entry: Setting, runtime: SettingsPageRuntime) {
     )
 }
 
-@Composable
-private fun MineIndexedSwitch(entry: Setting, runtime: SettingsPageRuntime) {
-    val layout by runtime.mineLayout.state.collectAsState()
-    val checked = when (entry.prefName) {
-        "history" -> layout.history
-        "favorites" -> layout.favorites
-        else -> layout.watchLater
-    }
-    TeakSettingsSwitchRow(entry.title, entry.subtitle.orEmpty(), checked) { value ->
-        when (entry.prefName) {
-            "history" -> runtime.mineLayout.setHistory(value)
-            "favorites" -> runtime.mineLayout.setFavorites(value)
-            "watch_later" -> runtime.mineLayout.setWatchLater(value)
-        }
-    }
-}
-
 private fun updateIndexedSetting(controller: IndexedSettingsStateHolder, runtime: SettingsPageRuntime,
     key: String, value: SettingValue) {
     val result = controller.update(key, value)
     if (result is SettingUpdate.Rejected) runtime.navigation.onNotify(result.reason)
-    if (key == "interface_style") com.aritxonly.teakui.theme.TeakUiStyle.style = runtime.settings.interfaceStyle
 }

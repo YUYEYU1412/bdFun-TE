@@ -28,8 +28,10 @@ internal fun HistoryPillsFlow(
         // 只取胶囊自己的底色（HistoryPill 的 surfaceContainerHigh）。不要混 primary
         // 或 onBackground：灰色胶囊炸出红/黑碎屑会和"从胶囊上掉下来"对不上。
         burstColor = { colors.surfaceContainerHigh },
-        horizontalSpacing = if (roomy) 10.dp else 8.dp,
-        verticalSpacing = if (roomy) 12.dp else 8.dp,
+        // 间距由 HistoryPill 外层的 end/top 留白承担：那圈留白同时是编辑态角标
+        // 不被 animateBounds 裁掉的溢出空间，FlowRow 本身不再另加间距。
+        horizontalSpacing = 0.dp,
+        verticalSpacing = 0.dp,
     ) { word ->
         HistoryPill(
             word = word,

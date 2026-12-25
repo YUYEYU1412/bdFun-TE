@@ -12,11 +12,19 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
+/** 切换收藏夹时圆圈加载的最短展示时长，避免命中缓存瞬间硬切。 */
+private const val MinSwitchLoadingMs = 220L
+
 internal data class FavoriteUiState(
     val folders: List<FavoriteFolder> = emptyList(), val index: Int = 0,
     val videos: List<VideoItem> = emptyList(), val page: Int = 1,
     val hasMore: Boolean = false, val loadingMore: Boolean = false, val ready: Boolean = false,
+    /** 每次翻收藏夹 +1（请求开始即递增，用来丢弃旧请求的结果）。 */
     val revision: Int = 0,
+    /** 数据真正到手时才递增，供内容切换动画等到新列表就绪后再播。 */
+    val readyRevision: Int = 0,
+    /** 换收藏夹请求在途：旧视频已清空，UI 显示圆圈加载而不是残留列表硬切。 */
+    val switching: Boolean = false,
 )
 internal data class HistoryUiState(
     val entries: List<HistoryItem> = emptyList(), val max: Long = 0, val viewAt: Long = 0,
@@ -49,6 +57,7 @@ internal class LibraryStateHolder(
             loading = it.loading.mapValues { false },
             favorites = it.favorites.copy(
                 loadingMore = false,
+                switching = false,
             ),
             history = it.history.copy(
                 loadingMore = false,
@@ -65,19 +74,22 @@ internal class LibraryStateHolder(
     private fun loading(tab: Int, value: Boolean) = mutable.update { if (!isActive) it else it.copy(loading = it.loading + (tab to value)) }
     private fun error(tab: Int, value: String?) = mutable.update { if (!isActive) it else it.copy(errors = it.errors + (tab to value)) }
 
-    suspend fun loadFavorites() {
+    suspend fun loadFavorites(initialFolderId: Long = 0L) {
         if (!isActive || mutable.value.loading[0] == true || mutable.value.busy) return
         loading(0, true); error(0, null)
         try {
             when (val result = request { repository.folders() }) {
                 is Outcome.Success -> {
+                    val index = if (initialFolderId > 0L) {
+                        result.value.indexOfFirst { it.id == initialFolderId }.takeIf { it >= 0 } ?: 0
+                    } else 0
                     mutable.update { it.copy(
                         favorites = it.favorites.copy(
                             folders = result.value,
-                            index = 0,
+                            index = index,
                         ),
                     ) }
-                    if (result.value.isEmpty()) error(0, "还没有收藏夹") else loadFolder(0)
+                    if (result.value.isEmpty()) error(0, "还没有收藏夹") else loadFolder(index)
                 }
                 is Outcome.Failure -> error(0, result.error.messageOr("收藏夹加载失败"))
             }
@@ -100,28 +112,65 @@ internal class LibraryStateHolder(
         }
     }
 
-    suspend fun loadFolder(index: Int) {        if (!isActive || mutable.value.busy) return
+    /**
+     * 点击收藏夹当帧同步调用：先清掉上一夹的视频并进入圆圈加载态，再启动网络请求。
+     * 放在协程里等 launch 调度才做的话，胶囊已经滑到新位置、下面却还留着上一夹的视频。
+     */
+    fun beginFolderSwitch(index: Int): Int? {
+        if (!isActive || mutable.value.busy) return null
         val initial = mutable.value.favorites
-        val folder = initial.folders.getOrNull(index) ?: return
+        val folder = initial.folders.getOrNull(index) ?: return null
         val revision = initial.revision + 1
-        mutable.update { it.copy(
-            favorites = it.favorites.copy(
+        mutable.update { state -> if (!isActive) state else state.copy(
+            loading = state.loading + (0 to true),
+            errors = state.errors + (0 to null),
+            favorites = state.favorites.copy(
                 index = index,
                 revision = revision,
+                videos = emptyList(),
+                page = 1,
+                hasMore = false,
                 loadingMore = false,
+                ready = false,
+                switching = true,
             ),
         ) }
-        loading(0, true); error(0, null)
+        return revision
+    }
+
+    suspend fun loadFolder(index: Int) {
+        val revision = beginFolderSwitch(index) ?: return
+        loadFolder(index, revision)
+    }
+
+    suspend fun loadFolder(index: Int, revision: Int) {
+        val folder = mutable.value.favorites.folders.getOrNull(index) ?: return
+        val startNs = System.nanoTime()
         try {
-            when (val result = request { repository.videos(folder.id, 1) }) {
+            val result = request { repository.videos(folder.id, 1) }
+            // 命中缓存时接口几十毫秒就回来，补足一段最短圆圈时长，
+            // 让切换有明确的加载反馈，再直接呈现新一页，不做横向位移动画。
+            val remainingMs = (MinSwitchLoadingMs * 1_000_000L -
+                (System.nanoTime() - startNs)) / 1_000_000L
+            if (remainingMs > 0L) kotlinx.coroutines.delay(remainingMs)
+            currentCoroutineContext().ensureActive()
+            if (mutable.value.favorites.revision != revision) return
+            when (result) {
                 is Outcome.Success -> updateFavorite(revision) { it.copy(videos = result.value.first,
-                    page = 1, hasMore = result.value.second, ready = true) }
+                    page = 1, hasMore = result.value.second, ready = true,
+                    readyRevision = revision, switching = false) }
                 is Outcome.Failure -> if (mutable.value.favorites.revision == revision) {
                     error(0, result.error.messageOr("收藏夹加载失败"))
-                    updateFavorite(revision) { it.copy(videos = emptyList(), page = 1, hasMore = false, ready = true) }
+                    updateFavorite(revision) { it.copy(videos = emptyList(), page = 1, hasMore = false,
+                        ready = true, readyRevision = revision, switching = false) }
                 }
             }
-        } finally { if (mutable.value.favorites.revision == revision) loading(0, false) }
+        } finally {
+            if (mutable.value.favorites.revision == revision) {
+                loading(0, false)
+                updateFavorite(revision) { it.copy(switching = false) }
+            }
+        }
     }
 
     suspend fun loadMoreFolders() {

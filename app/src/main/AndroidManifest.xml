@@ -40,7 +40,7 @@
             android:value="false" />
 
         <activity
-            android:name=".TermsActivity"
+            android:name=".MainActivity"
             android:exported="true"
             android:screenOrientation="unspecified"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize|density"
@@ -49,14 +49,6 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
-
-        <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:screenOrientation="unspecified"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize|density"
-            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -106,13 +98,7 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ChangelogActivity"
-            android:exported="false" />
-        <activity
             android:name=".HelpActivity"
-            android:exported="false" />
-        <activity
-            android:name=".DonationActivity"
             android:exported="false" />
         <activity
             android:name=".CreditsActivity"
@@ -183,9 +169,10 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+        <!-- 画中画三枚控制按钮通过系统 PendingIntent 触发，需允许系统 UI 投递。 -->
         <receiver
             android:name=".ui.MediaActionReceiver"
-            android:exported="false" />
+            android:exported="true" />
     </application>
 
 </manifest>

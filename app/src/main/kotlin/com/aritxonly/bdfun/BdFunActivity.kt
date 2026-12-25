@@ -10,6 +10,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
 import com.aritxonly.bdfun.core.domain.isTabletDevice
+import com.aritxonly.bdfun.playback.FreeformWindowState
+import androidx.compose.runtime.State
 import kotlinx.coroutines.launch
 
 /**
@@ -24,9 +26,12 @@ import kotlinx.coroutines.launch
 abstract class BdFunActivity : ComponentActivity() {
     protected open val managesOrientationOnConfigurationChange: Boolean = false
     private var foldPosture: FoldingFeature.State? = null
+    private val freeformWindow = FreeformWindowState()
+    internal val inFreeformState: State<Boolean> get() = freeformWindow.inFreeform
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        freeformWindow.update(resources.configuration)
         applyIdleOrientation()
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -42,8 +47,33 @@ abstract class BdFunActivity : ComponentActivity() {
         }
     }
 
+    /** 自由小窗下给出不透明的操作杆底色，让系统三按钮可见（小米文档 §8）。 */
+    internal fun applyFreeformBarColors(freeform: Boolean) {
+        runCatching {
+            val color = if (freeform) {
+                com.aritxonly.bdfun.ui.FreeformWindowColors.systemBarColor(this)
+            } else android.graphics.Color.TRANSPARENT
+            window.statusBarColor = color
+            window.navigationBarColor = color
+        }
+    }
+
+    private fun updateFreeform(newConfig: Configuration) {
+        val before = freeformWindow.inFreeform.value
+        freeformWindow.update(newConfig)
+        if (before != freeformWindow.inFreeform.value) {
+            applyFreeformBarColors(freeformWindow.inFreeform.value)
+        }
+    }
+
+    override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: Configuration) {
+        super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
+        updateFreeform(newConfig)
+    }
+
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        updateFreeform(newConfig)
         if (!managesOrientationOnConfigurationChange) applyIdleOrientation(newConfig)
     }
 

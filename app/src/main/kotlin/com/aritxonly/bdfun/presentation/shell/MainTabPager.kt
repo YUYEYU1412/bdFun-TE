@@ -64,7 +64,7 @@ internal fun MainTabPager(
         )
     }
     PrefetchDynamicOnHome(pager.settledPage == 0 && homeInteractive, homeFeed, session, dynamic.tab)
-    val topBarHeight = homeTopBarHeight(settings.interfaceStyle)
+    val topBarHeight = homeTopBarHeight()
     var retainedPages by remember(pager) { androidx.compose.runtime.mutableIntStateOf(0) }
     LaunchedEffect(pager) {
         // 先让当前页出首帧，再保留三个底栏页面，避免切换第一帧同时新建两棵页面树。
@@ -234,7 +234,7 @@ private fun MainMineTab(session: UserProfile?, settings: SettingsBindings, mineL
             !AppGraph.session.resolved || AppGraph.session.refreshing, AppGraph.api.isLoggedIn),
         com.aritxonly.bdfun.ui.MineNavigation(
             { navigateToLogin(context) }, { navigateToSettings(context) },
-            { navigateToLibrary(context) }, { navigateToHistory(context) },
+            { navigateToLibrary(context, it) }, { navigateToHistory(context) },
             { navigateToWatchLater(context) }, { navigateToCache(context) },
             { navigateToMySent(context) }, { navigateToSpace(context, it) },
             { mid, fans -> RelationActivity.open(context, mid, fans) }, { navigateToVideo(context, it) },

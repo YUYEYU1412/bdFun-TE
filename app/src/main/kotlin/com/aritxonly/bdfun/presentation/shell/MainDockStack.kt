@@ -74,6 +74,7 @@ internal fun MainDockStack(
     visual: MainBottomNavigationVisual,
     onSearch: () -> Unit,
     onOpenVideo: (VideoItem) -> Unit,
+    searchPresence: () -> Float = { 1f },
 ) {
     val interactiveMaterial = LocalTeakThemeMode.current in setOf(ThemeMode.Color, ThemeMode.Origin)
     val slot = TeakFloatingTabBarDefaults.CurrentHeight
@@ -107,16 +108,16 @@ internal fun MainDockStack(
                     discAvailable = discAvailable,
                     tapSlop = tapSlop,
                     interactiveMaterial = interactiveMaterial,
-                    onTapSearch = onSearch,
+                    onTapSearch = { if (searchPresence() > 0.5f) onSearch() },
                     // COUI 堆叠唱片仅提供锚点；其余模式由唱片自己的手势打开一次。
                     onTapDisc = { state.discTapTarget.openOriginal?.invoke() },
                     onToggleDisc = { AppGraph.discDependencies.playback.togglePlayPause() },
                 )
             },
     ) {
-        DockFrontCard(state, slot, slotPx, if (incomingOnTop) 0f else 1f, settings, onSearch, onOpenVideo)
+        DockFrontCard(state, slot, slotPx, if (incomingOnTop) 0f else 1f, settings, onSearch, onOpenVideo, searchPresence)
         if (transitioning) {
-            DockBackCard(state, slot, if (incomingOnTop) 1f else 0f, settings, onSearch, onOpenVideo)
+            DockBackCard(state, slot, if (incomingOnTop) 1f else 0f, settings, onSearch, onOpenVideo, searchPresence)
         }
     }
 }
@@ -130,6 +131,7 @@ private fun DockFrontCard(
     settings: SettingsBindings,
     onSearch: () -> Unit,
     onOpenVideo: (VideoItem) -> Unit,
+    searchPresence: () -> Float,
 ) {
     val isDisc = state.currentIsDisc
     Box(Modifier.fillMaxSize().zIndex(zIndex), contentAlignment = Alignment.Center) {
@@ -158,7 +160,7 @@ private fun DockFrontCard(
                 },
             contentAlignment = Alignment.Center,
         ) {
-            DockCard(isDisc, slot, settings, onSearch, onOpenVideo, state.discTapTarget)
+            DockCard(isDisc, slot, settings, onSearch, onOpenVideo, state.discTapTarget, searchPresence)
         }
     }
 }
@@ -171,6 +173,7 @@ private fun DockBackCard(
     settings: SettingsBindings,
     onSearch: () -> Unit,
     onOpenVideo: (VideoItem) -> Unit,
+    searchPresence: () -> Float,
 ) {
     Box(Modifier.fillMaxSize().zIndex(zIndex), contentAlignment = Alignment.Center) {
         Box(
@@ -182,7 +185,7 @@ private fun DockBackCard(
                 },
             contentAlignment = Alignment.Center,
         ) {
-            DockCard(state.incomingIsDisc, slot, settings, onSearch, onOpenVideo, state.discTapTarget)
+            DockCard(state.incomingIsDisc, slot, settings, onSearch, onOpenVideo, state.discTapTarget, searchPresence)
         }
     }
 }
@@ -195,6 +198,7 @@ private fun DockCard(
     onSearch: () -> Unit,
     onOpenVideo: (VideoItem) -> Unit,
     discTapTarget: DiscTapTarget,
+    searchPresence: () -> Float,
 ) {
     val color = LocalTeakThemeMode.current in setOf(ThemeMode.Color, ThemeMode.Origin)
     // 槽位仲裁点击和拖动；COUI 材质仍可观察触点。唱片表面按自己的圆形绘制投影。
@@ -216,7 +220,15 @@ private fun DockCard(
                 onOpenFallback = onOpenVideo,
             )
         } else {
-            MainBottomSearchButton(alpha = 1f, onClick = onSearch)
+            // 与 Megurine TE 一致：固定槽位内做 0.6→1 缩放 + 渐隐 + 渐进模糊，不挤占布局宽度。
+            Box(
+                modifier = Modifier
+                    .size(slot)
+                    .dockPresenceLayer(searchPresence),
+                contentAlignment = Alignment.Center,
+            ) {
+                MainBottomSearchButton(alpha = 1f, onClick = onSearch)
+            }
         }
     }
 }

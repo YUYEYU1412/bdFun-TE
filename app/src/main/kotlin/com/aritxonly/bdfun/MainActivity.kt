@@ -1,6 +1,12 @@
 package com.aritxonly.bdfun
 
 import com.aritxonly.bdfun.navigation.createRouteIntent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.Modifier
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
@@ -8,17 +14,12 @@ import android.os.Bundle
 import com.aritxonly.bdfun.input.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import com.aritxonly.bdfun.core.domain.update.UpdateRelease
-import com.aritxonly.bdfun.presentation.update.StartupUpdateDialog
-import kotlinx.coroutines.flow.MutableStateFlow
 import com.aritxonly.bdfun.data.SettingsStore
 import kotlinx.coroutines.launch
 
 class MainActivity : BdFunActivity() {
     private lateinit var settings: SettingsStore
-    private val startupUpdate = MutableStateFlow<UpdateRelease?>(null)
 
     private lateinit var incomingLinks: com.aritxonly.bdfun.core.application.IncomingVideoLinkStateHolder
 
@@ -40,33 +41,20 @@ class MainActivity : BdFunActivity() {
         super.onCreate(savedInstanceState)
         com.aritxonly.bdfun.data.LogCollector.init(applicationContext)
         enableEdgeToEdge()
-        // 首页再按返回不再 finish：finish 会结束 MainActivity 并连带清掉后台播放/下载和
-        // 全部页面状态（看起来就是“直接杀掉后台”）。这里把整个任务收到后台，行为和按 Home
-        // 一致，进程与后台继续保留。注册得比 Compose 里所有 BackHandler 都早，所以搜索页、
-        // 弹层这些更靠内的返回逻辑仍然优先消费；只有没人处理时才落到这里。
-        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                moveTaskToBack(true)
-            }
-        })
+        applyFreeformBarColors(inFreeformState.value)
+        installBackToBackground()
         AppGraph.ensure(applicationContext)
         incomingLinks = AppGraph.incomingVideoLinks()
         settings = AppGraph.settings
         // App 内深浅色不一定跟随系统：首帧窗口背景按用户设置先铺好，避免深色模式闪白。
-        runCatching {
-            val dark = when (settings.darkMode) {
-                1 -> false
-                2 -> true
-                else -> resources.configuration.uiMode and
-                    android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
-                    android.content.res.Configuration.UI_MODE_NIGHT_YES
-            }
-            window.setBackgroundDrawable(
-                android.graphics.drawable.ColorDrawable(
-                    if (dark) android.graphics.Color.BLACK else 0xFFF3F3F3.toInt(),
-                ),
-            )
+        val initialDark = when (settings.darkMode) {
+            1 -> false
+            2 -> true
+            else -> resources.configuration.uiMode and
+                android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
         }
+        applyInitialWindowBackground(initialDark)
         // 信息流固定请求 120Hz（「信息流帧率」设置项已移除）；静止降帧由「智能刷新率」
         // 在 Android 15+ 上单独处理，60Hz 设备由系统自行降级。
         window.attributes = window.attributes.apply {
@@ -74,10 +62,17 @@ class MainActivity : BdFunActivity() {
         }
         // 自动 CDN 测速只在用户打开 CDN 选择框时进行（与 PiliPlus 一致），
         // 冷启动不再静默下载十几个节点的测速样本。
-        if (savedInstanceState == null) checkUpdateOnStartup { startupUpdate.value = it }
+        val forceOobe = intent?.getBooleanExtra(EXTRA_FORCE_OOBE, false) == true
         handleIntent(intent)
         maybeEnterPortraitOnColdStart(savedInstanceState, intent)
         setContent {
+            com.aritxonly.bdfun.ui.ProvideMiSansFont {
+            // 澎湃自由小窗：顶部操作杆和底部三按钮由系统以 systemBars（captionBar）insets 下发，
+            // 在根节点消费，既不压住控件，也不会让各页面再叠加一层状态栏高度。
+            val smallWindow by inFreeformState
+            val smallWindowModifier = if (smallWindow) {
+                Modifier.windowInsetsPadding(WindowInsets.systemBars)
+            } else Modifier
             val splashDark = when (settings.darkMode) {
                 1 -> false
                 2 -> true
@@ -98,23 +93,45 @@ class MainActivity : BdFunActivity() {
                 ) {
             // 图片查看器挂在窗口最外层，才能盖住底栏、顶栏和状态栏（和 Telegram 一致）。
             com.aritxonly.bdfun.ui.PhotoViewerRoot(animationsEnabled = settings.animationsEnabled) {
-                androidx.compose.foundation.layout.Box {
-                    BdFunApp(settings = settings) {
-                        com.aritxonly.teakui.navigation.TeakMorphMenuOverlay(morphMenu)
-                        val release by startupUpdate.collectAsState()
-                        StartupUpdateDialog(
-                            release = release,
-                            onDismiss = { startupUpdate.value = null },
-                            onOpenUpdate = { startActivity(Intent(this@MainActivity, UpdateActivity::class.java)) },
-                        )
+                Box(Modifier.fillMaxSize().then(smallWindowModifier)) {
+                    com.aritxonly.bdfun.ui.TeakOobeHost(
+                        force = forceOobe,
+                        animationsEnabled = settings.animationsEnabled,
+                    ) {
+                        BdFunApp(settings = settings) {
+                            com.aritxonly.teakui.navigation.TeakMorphMenuOverlay(morphMenu)
+                        }
+                        com.aritxonly.bdfun.ui.SplashWallpaper(settings.splashWallpaper, dark = splashDark)
                     }
-                    com.aritxonly.bdfun.ui.SplashWallpaper(settings.splashWallpaper, dark = splashDark)
                 }
+            }
             }
             }
             }
         }
         installScrollToTopDispatcher()
+    }
+
+    private fun applyInitialWindowBackground(dark: Boolean) {
+        runCatching {
+            window.setBackgroundDrawable(
+                android.graphics.drawable.ColorDrawable(
+                    if (dark) android.graphics.Color.BLACK else 0xFFF3F3F3.toInt(),
+                ),
+            )
+        }
+    }
+
+    /**
+     * 首页再按返回不再 finish：finish 会结束 MainActivity 并连带清掉后台播放/下载和
+     * 全部页面状态（看起来就是“直接杀掉后台”）。这里把整个任务收到后台，行为和按 Home
+     * 一致，进程与后台继续保留。注册得比 Compose 里所有 BackHandler 都早，所以搜索页、
+     * 弹层这些更靠内的返回逻辑仍然优先消费；只有没人处理时才落到这里。
+     */
+    private fun installBackToBackground() {
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() { moveTaskToBack(true) }
+        })
     }
 
     /**
@@ -194,10 +211,11 @@ class MainActivity : BdFunActivity() {
         super.onDestroy()
     }
 
-    private companion object {
+    companion object {
+        const val EXTRA_FORCE_OOBE = "bdfun_force_oobe"
         /** 进程级：Activity 旋转重建不重复读剪贴板；进程重启后重新检查一次。 */
-        var clipboardChecked = false
+        private var clipboardChecked = false
         /** 进程级：自动进入竖屏只做一次，退出竖屏回首页后不再弹回来。 */
-        var portraitLaunched = false
+        private var portraitLaunched = false
     }
 }

@@ -22,7 +22,6 @@ import com.aritxonly.teakui.teakPinnedTitleBarHeight
 import top.yukonga.miuix.kmp.basic.Text
 import com.aritxonly.teakui.settings.TeakSettingsGroupCard
 import com.aritxonly.teakui.settings.TeakNavigationPreference
-import com.aritxonly.teakui.settings.TeakSettingsSwitchRow
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal data class SettingsBrowserSession(
@@ -57,13 +56,6 @@ internal fun SettingsCategoryList(session: SettingsBrowserSession, modifier: Mod
                             TeakNavigationPreference(title = category.name, selected = selected, startAction = { SettingsCategoryIcon(entry) },
                                 onClick = { session.browser.open(category.route) })
                         }
-                        if (entry.route == "settings/about") {
-                            item("donation") {
-                                TeakNavigationPreference(title = "捐赠",
-                                    startAction = { SettingsCategoryIcon(iconName = "BankCards", color = "#FF6A3D") },
-                                    onClick = { runtime.navigation.onAbout(SettingsDestination.Donation) })
-                            }
-                        }
                     }
                 }
             }
@@ -88,7 +80,7 @@ internal fun SettingsCategoryContent(session: SettingsBrowserSession, values: Ma
     runtime: SettingsPageRuntime, controller: IndexedSettingsStateHolder, modifier: Modifier) {
     val category = session.selected ?: return
     val list = key(category.route) { rememberLazyListState() }
-    if (category.layout != "about" && !session.navigation.searching) TrackTeakPageScroll(list)
+    if (category.layout != "about" && category.route != "settings/update" && !session.navigation.searching) TrackTeakPageScroll(list)
     LaunchedEffect(category.route, session.navigation.highlight) {
         val key = session.navigation.highlight ?: return@LaunchedEffect
         val group = category.groups.indexOfFirst { g -> g.settings.any { it.prefName == key } }
@@ -98,40 +90,18 @@ internal fun SettingsCategoryContent(session: SettingsBrowserSession, values: Ma
         SettingsAboutContent(session, values, runtime, controller, modifier)
         return
     }
+    if (category.route == "settings/update") {
+        com.aritxonly.bdfun.UpdateScreenRoute()
+        return
+    }
+    // 「我的页」点进去直接是板块显示与顺序管理页，不再多套一层二级菜单。
+    if (category.route == "settings/mine") {
+        MineLayoutManager(runtime, modifier)
+        return
+    }
     LazyColumn(modifier, state = list, contentPadding = settingsListPadding()) {
         item { TeakLargeTitle(category.name) }
         items(category.groups) { group -> SettingsIndexedGroup(group, session, values, runtime, controller) }
-        // 首页频道不再单开一页：在本分类里用一个小标题直接展开开关和顺序。
-        if (category.route == "settings/feeds") {
-            item(key = "home-channels-inline") { HomeChannelsSettingsSection(runtime.settings) }
-            item(key = "dynamic-tabs-inline") { DynamicTabsSettingsSection(runtime.settings) }
-        } else if (category.route == "settings/mine") {
-            item(key = "mine-section-order") {
-                MineSectionOrder(runtime, (values["sent_history_entry"] as? SettingValue.Flag)?.value ?: true)
-            }
-        }
-    }
-}
-
-@Composable
-private fun MineSectionOrder(runtime: SettingsPageRuntime, showSentHistory: Boolean) {
-    val layout by runtime.mineLayout.state.collectAsState()
-    val visible = layout.visibleSections(showSentHistory)
-    TeakSettingsGroupCard(title = "板块顺序") {
-        layout.order.forEachIndexed { index, section ->
-            item("order-" + section.key) {
-                val title = when (section) {
-                    MineSection.Shortcuts -> "常用功能"
-                    MineSection.History -> "历史记录"
-                    MineSection.Favorites -> "我的收藏"
-                    MineSection.WatchLater -> "稍后再看"
-                    MineSection.Sent -> "我的评论与弹幕"
-                }
-                OrderRow(title, section in visible, index > 0, index < layout.order.lastIndex) {
-                    runtime.mineLayout.move(section, it)
-                }
-            }
-        }
     }
 }
 
@@ -168,8 +138,9 @@ internal fun SettingsSearchResults(session: SettingsBrowserSession, hits: List<S
         items(hits, key = { it.setting.prefName }) { hit ->
             TeakSettingsGroupCard {
                 item(hit.setting.prefName) {
-                    if (hit.category.layout == "root_footer") IndexedActionComponent(hit.setting, runtime)
-                    else TeakNavigationPreference(title = hit.setting.title, summary = "${hit.category.name} · ${hit.group.title}",
+                    if (hit.category.layout == "root_footer" || hit.setting.prefName == "scroll_top_pages_entry") {
+                        IndexedActionComponent(hit.setting, runtime)
+                    } else TeakNavigationPreference(title = hit.setting.title, summary = "${hit.category.name} · ${hit.group.title}",
                         onClick = { session.browser.open(hit.category.route, hit.setting.prefName) })
                 }
             }
@@ -179,7 +150,8 @@ internal fun SettingsSearchResults(session: SettingsBrowserSession, hits: List<S
 
 @Composable
 internal fun settingsListPadding(): PaddingValues {
-    val horizontal = TeakUiStyle.design.contentInset(TeakChromeDefaults.ContentHorizontalPadding)
+    // 对齐 Megurine / MIUIX 设置页：左右 12.dp 边距，卡片间距 12.dp。
+    val horizontal = 12.dp
     return PaddingValues(start = horizontal, end = horizontal,
         top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + TeakChromeDefaults.ContentTopPadding,
         bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 100.dp)
@@ -188,27 +160,12 @@ internal fun settingsListPadding(): PaddingValues {
 @Composable
 internal fun SettingsIndexedGroup(group: SettingsGroup, session: SettingsBrowserSession, values: Map<String, SettingValue>,
     runtime: SettingsPageRuntime, controller: IndexedSettingsStateHolder, containerAlpha: Float = 1f, topSpacing: Dp = Dp.Unspecified) {
-    if (group.settings.all { it.type == "app_identity" }) {
-        group.settings.forEach { SettingsAboutAppHeader(it.title) { runtime.navigation.onAbout(SettingsDestination.Update) } }
-        return
-    }
     TeakSettingsGroupCard(group.title, containerAlpha = containerAlpha, topSpacing = topSpacing) {
         group.settings.forEach { setting ->
             val highlight = session.navigation.highlight == setting.prefName
-            if (setting.type == "page_switches") {
-                scrollTopPageEntries.forEachIndexed { index, (page, label) ->
-                    item(setting.prefName to page) {
-                        IndexedSettingHighlight(highlight, scrollTo = highlight && index == 0) {
-                            TeakSettingsSwitchRow(label, checked = runtime.settings.isScrollTopPageEnabled(page),
-                                onCheckedChange = { runtime.settings.setScrollTopPageEnabled(page, it) })
-                        }
-                    }
-                }
-            } else {
-                item(setting.prefName) {
-                    IndexedSettingHighlight(highlight) {
-                        IndexedSettingComponent(setting, values[setting.prefName], runtime, controller)
-                    }
+            item(setting.prefName) {
+                IndexedSettingHighlight(highlight) {
+                    IndexedSettingComponent(setting, values[setting.prefName], runtime, controller)
                 }
             }
         }

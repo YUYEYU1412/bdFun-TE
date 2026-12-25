@@ -13,8 +13,6 @@ import com.aritxonly.bdfun.data.VideoItem
 object AppGraph {
     private var container: com.aritxonly.bdfun.di.AppContainer? = null
 
-    internal val themePalette get() = container?.themePalette
-
     internal val liveReads get() = checkNotNull(container) { "AppGraph 尚未初始化" }.liveReads
     internal fun liveDanmakuConnection(scope: kotlinx.coroutines.CoroutineScope) =
         checkNotNull(container) { "AppGraph 尚未初始化" }.liveDanmakuConnection(scope)
@@ -33,8 +31,6 @@ object AppGraph {
     internal val bangumiRankState get() = checkNotNull(container) { "AppGraph 尚未初始化" }.bangumiRankState
     internal fun bangumiRankBoardState(rankId: Long, oid: String, title: String) =
         checkNotNull(container) { "AppGraph 尚未初始化" }.bangumiRankBoardState(rankId, oid, title)
-    internal fun onboardingStateHolder(scope: kotlinx.coroutines.CoroutineScope, step: Int) =
-        checkNotNull(container) { "AppGraph 尚未初始化" }.onboardingStateHolder(scope, step)
     internal fun inlineVideoStateHolder(bvid: String, quality: Int) =
         checkNotNull(container) { "AppGraph 尚未初始化" }.inlineVideoStateHolder(bvid, quality)
     internal fun inlinePlayback(context: Context, bvid: String, muted: Boolean) =

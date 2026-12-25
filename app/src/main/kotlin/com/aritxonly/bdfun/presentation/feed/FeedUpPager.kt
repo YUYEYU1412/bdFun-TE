@@ -232,12 +232,14 @@ private fun FeedUpFloatingPage(
                             top = statusTop + 4.dp,
                             bottom = 4.dp,
                         ),
-                        contentPadding = PaddingValues(
-                            horizontal = TeakUiStyle.design.contentInset(8.dp) + 2.dp,
-                            vertical = 6.dp,
+                        config = FeedAvatarRowConfig(
+                            contentPadding = PaddingValues(
+                                horizontal = TeakUiStyle.design.contentInset(8.dp) + 2.dp,
+                                vertical = 6.dp,
+                            ),
+                            // 环进场直接套在当前 UP 上，之后切换（左右滑 / 点头像）才播环绕动画。
+                            snapRingOnEnter = true,
                         ),
-                        // 环进场直接套在当前 UP 上，之后切换（左右滑 / 点头像）才播环绕动画。
-                        snapRingOnEnter = true,
                     )
                 }
             }

@@ -178,7 +178,7 @@ internal fun PortraitToolbar(
     val icons = appearance.icons
     Row(Modifier.fillMaxWidth().background(Color.Black).navigationBarsPadding()
         .padding(bottom = if (LocalPortraitMode.current?.bottomLift == true)
-            com.aritxonly.teakui.chrome.TeakChromeDefaults.RaisedBottomBarExtra else 0.dp)
+            com.aritxonly.bdfun.design.BottomDockMetrics.RaisedExtra else 0.dp)
         .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically) {
         FullscreenSendDanmakuAction(actions?.onSendDanmaku ?: {}, portrait = true)

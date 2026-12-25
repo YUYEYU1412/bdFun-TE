@@ -31,7 +31,7 @@ internal object ImageSaver {
         saved to targets.size
     }
 
-    /** 保存应用内打包的图片（例如捐赠二维码）。 */
+    /** 保存应用内打包的图片。 */
     suspend fun saveDrawable(context: Context, resId: Int, displayName: String): Boolean =
         withContext(Dispatchers.IO) {
             runCatching {

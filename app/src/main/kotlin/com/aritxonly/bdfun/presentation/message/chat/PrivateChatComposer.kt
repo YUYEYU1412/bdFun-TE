@@ -44,7 +44,7 @@ internal fun BoxScope.PrivateChatComposer(content: PrivateChatComposerContent, a
         TeakGlassRecipes.floatingNavigation(LocalTeakMaterialSpec.current.fineTuning), LocalTeakBackdrop.current)
     CommentEditorSheet(
         expanded = expanded, showEmoji = content.showEmoji,
-        bottomRaise = if (AppGraph.settings.bottomBarRaise) TeakChromeDefaults.RaisedBottomBarExtra else 0.dp,
+        bottomRaise = com.aritxonly.bdfun.design.BottomDockMetrics.RaisedExtra,
         trigger = { ComposerTrigger("发个消息聊聊呗", { expanded = true }, material.recipe, material.backdrop) },
         field = {
             PrivateChatTextField(content, wrapped, expanded = true, fieldModifier = Modifier.focusRequester(requester))

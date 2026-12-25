@@ -5,7 +5,12 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
-internal class SpaceScrollActions(content: SpaceScreenContent, scroll: SpaceScrollContext, private val scope: kotlinx.coroutines.CoroutineScope) {
+internal class SpaceScrollActions(
+    content: SpaceScreenContent,
+    scroll: SpaceScrollContext,
+    private val scope: kotlinx.coroutines.CoroutineScope,
+    private val tabCount: Int = 4,
+) {
     private val ui = content.ui
     private val pagerState = content.pagerState
     private val wideSpace = scroll.layout.wideSpace
@@ -42,7 +47,7 @@ internal class SpaceScrollActions(content: SpaceScreenContent, scroll: SpaceScro
     }
 
     fun selectTab(index: Int) {
-        if (index !in 0..3 || index == ui.selectedTab) return
+        if (index !in 0 until tabCount || index == ui.selectedTab) return
         scope.launch {
             retainPinnedHeader(index)
             ui.selectedTab = index

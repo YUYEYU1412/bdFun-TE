@@ -4,6 +4,7 @@ import com.aritxonly.bdfun.navigation.readRouteIntent
 import com.aritxonly.bdfun.navigation.finishForMissingRoute
 import com.aritxonly.bdfun.navigateToVideo
 import com.aritxonly.bdfun.playback.applyVideoExitPlayback
+import com.aritxonly.bdfun.playback.observePipPlaybackState
 import com.aritxonly.bdfun.playback.tryEnterBackgroundPip
 import android.content.pm.ActivityInfo
 import android.os.Bundle
@@ -14,7 +15,10 @@ import androidx.lifecycle.lifecycleScope
 import com.aritxonly.bdfun.ui.LocalVideoPageState
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
@@ -298,6 +302,7 @@ open class VideoActivity : VendorTransitionActivity() {
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        observePipPlaybackState()
         VideoBrowsingHandoff.consume(intent)?.let {
             browsing.stateHolder.restore(it.snapshot)
             browsing.transitionParent = it.transitionParent
@@ -347,7 +352,12 @@ open class VideoActivity : VendorTransitionActivity() {
             androidx.compose.runtime.CompositionLocalProvider(
                 com.aritxonly.bdfun.ui.LocalVideoCardMorphMenu provides videoMorph,
             ) {
-            androidx.compose.foundation.layout.Box {
+            // 自由小窗下避让系统上下操作杆；画中画与播放器全屏保持铺满。
+            val inFreeform by inFreeformState
+            val insetModifier = if (inFreeform && !pipMode && !PlayerUiState.fullscreen) {
+                androidx.compose.ui.Modifier.windowInsetsPadding(WindowInsets.systemBars)
+            } else androidx.compose.ui.Modifier
+            androidx.compose.foundation.layout.Box(insetModifier) {
             com.aritxonly.bdfun.ui.VideoActivityContent(isLoggedIn, settings, route, requestedBvid, requestedAid, pipMode,
                 com.aritxonly.bdfun.ui.VideoActivityHostActions(
                     onBack = ::exitVideoPage,

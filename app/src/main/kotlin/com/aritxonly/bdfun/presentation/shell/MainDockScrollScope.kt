@@ -25,6 +25,7 @@ internal fun MainDockScrollScope(
     val enabled = window.height > window.width && isWideFoldTopBar() && !TeakUiStyle.isClassic &&
         !shell.ui.showSearch && !shell.bottom.showBottomSearch
     val distance = with(LocalDensity.current) { 6.dp.toPx() }
+    // interfaceStyle 固定 HyperOS4；作为 remember key 只是兼容层契约，不会产生风格分叉。
     val state = remember(if (enabled) shell.navigation.pager.currentPage else null, enabled, distance, settings.interfaceStyle) {
         MainDockScrollStateHolder(distance)
     }

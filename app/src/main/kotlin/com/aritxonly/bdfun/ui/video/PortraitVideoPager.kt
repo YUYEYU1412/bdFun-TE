@@ -35,7 +35,7 @@ internal fun PortraitVideoPager(
     }
     val context = LocalContext.current
     val mode = remember(context) {
-        PortraitMode(settings.bottomBarRaise, search = {
+        PortraitMode(bottomLift = true, search = {
             context.startActivity(android.content.Intent(context, com.aritxonly.bdfun.PortraitSearchActivity::class.java))
         }, enteredFromDetail = directFeed == null).apply {
             active = directFeed != null

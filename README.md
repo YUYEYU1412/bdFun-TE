@@ -1,22 +1,88 @@
-# bdFun
+# bdFun TE：相较于原版的大量修改与优化
 
 <p align="center">
-  <img src="docs/brand/bdFun-16x9.png?v=2" width="300" alt="bdFun">
+  <img src="docs/brand/bdFun-16x9.png?v=2" width="300" alt="bdFun TE">
 </p>
 
 <p align="center">
-  <a href="https://github.com/QxTeak/bdFun/releases"><img src="https://img.shields.io/github/v/release/QxTeak/bdFun?include_prereleases&label=release&color=FF6699&style=flat-square" alt="release"></a>
-  <a href="https://github.com/QxTeak/bdFun/releases"><img src="https://img.shields.io/github/downloads/QxTeak/bdFun/total?label=downloads&color=4CAF50&style=flat-square" alt="downloads"></a>
-  <img src="https://img.shields.io/github/license/QxTeak/bdFun?label=license&color=FFA500&style=flat-square" alt="license">
+  <a href="https://github.com/YUYEYU1412/bdFun-TE/releases"><img src="https://img.shields.io/github/v/release/YUYEYU1412/bdFun-TE?label=release&color=FB7299&style=flat-square" alt="release"></a>
+  <a href="https://github.com/YUYEYU1412/bdFun-TE/releases"><img src="https://img.shields.io/github/downloads/YUYEYU1412/bdFun-TE/total?label=downloads&color=4CAF50&style=flat-square" alt="downloads"></a>
+  <img src="https://img.shields.io/github/license/YUYEYU1412/bdFun-TE?label=license&color=FFA500&style=flat-square" alt="license">
   <img src="https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white&style=flat-square" alt="platform">
+  <img src="https://img.shields.io/badge/HyperOS-4-FB7299?style=flat-square" alt="HyperOS">
   <img src="https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white&style=flat-square" alt="kotlin">
-  <img src="https://img.shields.io/badge/Compose-Jetpack-4285F4?logo=jetpackcompose&logoColor=white&style=flat-square" alt="compose">
-  <img src="https://img.shields.io/badge/build-Gradle-02303A?logo=gradle&logoColor=white&style=flat-square" alt="build">
+  <img src="https://img.shields.io/badge/Compose-Miuix-4285F4?style=flat-square" alt="compose">
 </p>
 
-bdFun 是一个第三方哔哩哔哩 Android 客户端，使用 Kotlin + Jetpack Compose 编写，致力于轻快、流畅、简洁、美观的使用体验。
+<p align="center">为小米澎湃 OS 深度定制的第三方哔哩哔哩 Android 客户端，基于 <a href="https://github.com/QxTeak/bdFun">QxTeak/bdFun</a>fork 并相较于原版做了大量修改与优化</p>
 
-> 本项目为第三方非官方客户端，与哔哩哔哩（上海宽娱数码科技有限公司）及其关联方无任何隶属、授权或合作关系。项目仅用于学习、研究与技术交流，不提供、不包含、不传播任何破解内容、付费内容绕过机制或会员权益破解功能。
+> 本项目为第三方非官方客户端，与哔哩哔哩（上海宽娱数码科技有限公司）及其关联方无任何隶属、授权或合作关系。项目仅用于学习、研究与技术交流，不提供、不包含、不传播任何破解内容、付费内容绕过机制或会员权益破解功能
+
+## 更新日志
+
+基于 QxTeak/bdFun 上游 `e0d8e34` 深度定制，统一 MIUIX / HyperOS 4 视觉与交互，新增正式版签名与独立更新源
+
+## 一、底部 Dock 与全局几何
+
+- **Dock 动效**：参考悬浮底栏的回弹手感，但不越界、松手完全回原位；新增 `DockMotion.kt`，以临界阻尼弹簧（Stiffness 438.65 / Damping 1.0）驱动搜索键的缩放、透明与渐进模糊收起，不逐帧改布局宽度，快速落位无过冲
+- **底栏净高度**：取消「抬高底栏」开关后，`BottomDockMetrics.FixedBottomInset = 25.3.dp`、`RaisedExtra = 17.8.dp`，在原有留白基础上净 +6px；`ui/Insets.kt` 固定 `maxOf(navigationBarsIgnoringVisibility.bottom, FixedBottomInset)`，底栏留白不再随系统手势条显隐跳动
+- **协同定位**：输入框、渐隐等位置统一去掉 `bottomBarRaise`，与固定 Dock 对齐
+
+## 二、顶栏材质、模糊与页面过渡
+
+- **渐进式顶栏材质**：首页与动态页按滚动 / 横滑渐进起玻璃，调整为非对称阈值；切回已上滑页面时进度即时到位
+- **横滑与切换联动**：`MainShellState.kt` / `MainShellStateFactory.kt` 为每个首页频道与动态分类绑定 `TrackTeakPageScroll`，`MainHomeChrome` / `MainFeedChrome` / `MainShellNavigation` 按连续页位置插值；修正动态页 `switchingMainPage` 漏减自身页索引的问题，动态分类横划与首页频道共用同一条过渡曲线
+- **我的页顶栏**：去掉上滑顶栏模糊（`ProgressiveTopBarMaterial(scrollProgress = 0f)`），保持顶栏清爽
+- **返回按钮**：搜索页返回键玻璃圆圈常驻，箭头居中，阴影与点击态对齐 MIUIX；全局返回动画统一
+
+## 三、首页与动态页
+
+- **首页频道 / 动态类型管理**：新增「首页频道」「动态类型」二级入口，支持显示 / 排序 / 隐藏
+- **动态页固定共用 UP 头像栏**：三个分类（全部 / 视频 / 番剧）共用一份固定头像栏，切分类不再是三套、横滑按 pager 位置丝滑衔接；进 UP 页时与顶部分段按同一条 `upProgress` 时间线淡出
+- **动态顶栏震动与回弹**：切换条统一点击弹簧 + `KEYBOARD_TAP` 震动，遵循 `LocalHapticsEnabled`；禁止按住已选项滑动，只能点击切换
+- **UP 主页**：删除多余的「加载更多」；新增「显示 UP 主页小店」开关（默认开），关闭后收缩为 3 页，停在小店页时自动退回主页；补齐 `SpaceActivity` 的 `LocalSettingsBindings` 与 `LocalRichTextDependencies` 注入，修复进入 UP 主页闪退
+
+## 四、我的页
+
+- **MIUIX 排版收紧**：使用 MIUIX 设计规范，整体视觉更平衡
+- **板块显示与排序**：「我的页板块」二级入口，支持板块显示 / 排序 / 隐藏，与首页频道、动态类型共用 `DisplayOrderManager.kt` 单一坐标系状态机
+- **收藏夹直达**：「我的收藏」点具体收藏夹直接进入对应收藏夹
+
+## 五、收藏夹与切换体验
+
+- **无旧视频残影**：点击当帧同步清空旧列表，`key(folderSwitching)` 重建列表子树以销毁 `Modifier.animateItem()` 的退场动画
+- **无左右抽搐**：收藏夹入场动画 key 去掉 `folderReadyRevision`，不再叠加 `rememberContentSwitch` 的 320ms 横向滑入；历史分类与模式切换原有滑入保留
+- **胶囊栏滚动位置保留**：顶部选择栏滚动状态外提，并给 `TeakSlidingChipRow` 增加外部 `scrollState` 参数；每选一次收藏夹不再把胶囊栏重置回开头
+
+## 六、通用交互与反馈
+
+- **统一点击动效**：`PageClickSpec = spring<Float>(DampingRatioLowBouncy, StiffnessMediumLow, visibilityThreshold = 0.001f)`，全应用主 tab、搜索结果、UP 页、视频页、收藏夹切换条共用同一条弹簧与震动
+- **搜索结果顶栏**：`tab` 单向驱动 `PagerState`，仅用户手势回写 tab，补偏移检查；快速连点一次到位，手横滑仍与顶栏同步
+- **搜索页**：玻璃背景、返回圆圈、记录胶囊与勾选框位置修正，记录粒子动效调整
+
+## 七、系统小窗视频
+
+- **澎湃自由小窗适配**：按小米《全局自由窗口适配说明》通过 `newConfig` 判定自由窗；根节点以 `WindowInsets.systemBars` 避让顶部操作杆与底部三按钮，页面层在自由窗下不再重复叠加状态栏兜底高度；自由窗下给状态栏 / 导航栏不透明底色，使底部三枚系统按钮正常显示（原来能点但看不见）
+
+## 八、主要问题修复汇总
+
+1. Dock 回弹越界 / 不完全回原位 / 选择窗超出 → 弹性约束 + 固定 inset
+2. 底栏保持高度不变
+3. 排序管理拖动不跟手、错位、抽搐、无震动、拖向隐藏区后位置乱套 → 单一坐标系 + 单一状态机重写
+4. 搜索结果顶栏快速连点需两次 → 单向驱动 + 偏移检查
+5. 动态 UP 栏进子页返回回开头、切分类割裂、切回模糊延迟 → 固定共用栏 + 外层状态保留 + 按 pager 插值 + 即时进度
+6. 动态 UP 栏快速下滑突然闪现 → 去掉 `snapshotFlow` 异步中转，改为同步直读列表当帧滚动偏移
+7. 进 UP 主页闪退 → 补齐依赖注入
+8. 收藏夹一律跳默认、切换硬加载、留旧视频残影、加载后左右抽搐 → 直达 + 圆圈 + 同步清空 + 去掉横向入场位移
+9. 动态分类横划模糊与首页不一致 → 修正 `abs(pageFloat() - 1f)`
+10. 收藏夹顶部选择栏每选一次回到开头 → 滚动状态外提 + 外部 `scrollState`
+11. 澎湃小窗顶部操作杆遮挡内容 → 根节点消费 `systemBars` insets，页面层去重
+12. 小窗底部三按钮看不见但可点击 → 自由窗下设置不透明状态栏 / 导航栏底色
+13. 迷你画中画暂停时中间图标仍显示暂停 → 随播放状态实时刷新 `RemoteAction` 图标；退出自动进小窗按验收结论恢复原版
+
+## 九、构建与验证
+
+- 构建：Gradle 9.9.3 + JDK 21 / SDK 37，正式包 `:app:assembleRelease`（开启 R8 混淆与资源压缩），正式签名 `bdfunte`（APK Signature Scheme v2）
 
 ## 界面预览
 
@@ -41,7 +107,7 @@ bdFun 是一个第三方哔哩哔哩 Android 客户端，使用 Kotlin + Jetpack
 
 ## 反馈
 
-建议通过提交 Issue 反馈问题、提出建议。bdFun会对每一项建议进行严格审核评估，不会提供高自定义性的选择。
+建议通过提交 Issue 反馈问题、提出建议。bdFun TE 会对每一项建议进行严格审核评估，不会提供高自定义性的选择。
 
 ## 构建
 
@@ -62,9 +128,9 @@ bash ./gradlew :app:assembleDebug
 gradlew.bat :app:assembleDebug
 ```
 
-AdaptiveTeakUI 的提交固定在 `gradle/adaptive-teakui/revision`。准备脚本检出固定源码到 `.local/`，可传 `--source /path/to/AdaptiveTeakUI` 从本地 Git 仓库离线准备。组件、双主题、适配器和编译器插件由组件库构建；宿主 `:TeakUI` 只包含 bdFun 专用设计适配。Miuix 固定快照及定制补丁由组件库的准备脚本统一维护，宿主脚本将它准备到固定组件库检出的 `.local/`，两个构建共用同一路径。
+AdaptiveTeakUI 的提交固定在 `gradle/adaptive-teakui/revision`。准备脚本检出固定源码到 `.local/`，可传 `--source /path/to/AdaptiveTeakUI` 从本地 Git 仓库离线准备。组件、双主题、适配器和编译器插件由组件库构建；宿主 `:TeakUI` 只包含 bdFun TE 专用设计适配。Miuix 固定快照及定制补丁由组件库的准备脚本统一维护，宿主脚本将它准备到固定组件库检出的 `.local/`，两个构建共用同一路径。
 
-bdFun 专属的播放器图标和材质接线见 [AdaptiveTeakUI 接入约定](docs/ADAPTIVE_TEAK_UI_INTEGRATION.md)。
+bdFun TE 专属的播放器图标和材质接线见 [AdaptiveTeakUI 接入约定](docs/ADAPTIVE_TEAK_UI_INTEGRATION.md)。
 
 必须先运行准备脚本；若设置 `MIUIX_SOURCE`，两个构建都会使用由同一版本脚本准备的指定快照。工具链为 AGP 9.5.3、Kotlin 2.4.21、Compose 1.13.0-rc01。
 Release：
@@ -82,7 +148,7 @@ sdk.dir=/path/to/Android/Sdk
 ## 项目结构
 
 ```text
-app/              主应用（包名 com.aritxonly.bdfun）
+app/              主应用（包名 com.te.bdfun）
 TeakUI/           bdFun 专用设计适配
 danmaku-engine/   基于 BiliPai / bytedance DanmakuRenderEngine 的弹幕渲染模块
 ```
@@ -95,7 +161,7 @@ danmaku-engine/   基于 BiliPai / bytedance DanmakuRenderEngine 的弹幕渲染
 
 ## 致谢
 
-bdFun 使用了 / 参考了以下项目，感谢作者和社区的工作：
+bdFun TE 基于 QxTeak/bdFun 定制，并使用了 / 参考了以下项目，感谢作者和社区的工作：
 
 - [Hyper-PiliPlus](https://github.com/AritxOnly/Hyper-PiliPlus)（[@AritxOnly](https://github.com/AritxOnly)，fork [@Mutx163](https://github.com/Mutx163)）：玻璃材质、折射、阴影、底栏弹簧、ProgressiveTopBar 等
 - [HyperIsland](https://github.com/1812z/HyperIsland)（[@1812z](https://github.com/1812z)）：渐进模糊参数观感参考，关于页背景移植
@@ -117,7 +183,7 @@ bdFun 使用了 / 参考了以下项目，感谢作者和社区的工作：
 
 本项目以 **GNU General Public License v3.0** 发布，完整文本见 [LICENSE](LICENSE)。
 
-Copyright (C) 2026 bdFun contributors
+Copyright (C) 2026 bdFun TE contributors
 
 你可以自由使用、修改、再分发，但需要：
 

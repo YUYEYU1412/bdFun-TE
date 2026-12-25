@@ -4,8 +4,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 
 internal data class SpaceScreenRuntime(
@@ -39,9 +41,21 @@ internal fun rememberSpaceScreenRuntime(
     // 头图解码和亮度属于视图状态，不进入纯应用层。
     val banner = remember(mid) { SpaceBannerStateHolder() }
 
+    val showShop = com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings.current.showSpaceShop
+    val showShopState = rememberUpdatedState(showShop)
     val ui = remember { SpaceSelectionStateHolder().apply { if (submissions) selectedTab = 2 } }
     // 每个内容分类保留独立列表；宽屏资料单独放在左栏。
-    val pagerState = androidx.compose.foundation.pager.rememberPagerState(initialPage = ui.selectedTab, pageCount = { 4 })
+    val pagerState = androidx.compose.foundation.pager.rememberPagerState(
+        initialPage = ui.selectedTab,
+        pageCount = { spaceTabCount(showShopState.value) },
+    )
+    // 运行中关掉小店时，若正停在小店页则退回主页，避免 pager 越界。
+    LaunchedEffect(showShop) {
+        if (!showShop && (ui.selectedTab >= 3 || pagerState.currentPage >= 3)) {
+            ui.selectedTab = 0
+            pagerState.scrollToPage(0)
+        }
+    }
     val pagePosition = remember(pagerState) {
         derivedStateOf { pagerState.currentPage + pagerState.currentPageOffsetFraction }
     }

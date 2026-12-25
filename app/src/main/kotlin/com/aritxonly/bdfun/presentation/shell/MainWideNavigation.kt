@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -20,8 +22,6 @@ import com.aritxonly.bdfun.ui.BackgroundPlayDisc
 import com.aritxonly.teakui.interaction.blockTouches
 import com.aritxonly.teakui.systemMaterial
 import com.aritxonly.teakui.material.TeakGlassIconButton
-import com.aritxonly.teakui.LocalTeakThemeMode
-import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.navigation.TeakFloatingTabBarDefaults
 import com.aritxonly.teakui.AdaptiveDockItem
 
@@ -34,10 +34,13 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainWideNavigation(
     visual: MainBottomNavigationVisual,
     onSearch: () -> Unit, onOpenVideo: (VideoItem) -> Unit,
 ) {
-    // B 站布局：唱片直接占右下角搜索键的位置，底部不再有搜索键（搜索走顶部搜索框）。
-    // HyperOS 4：搜索键保留，唱片压在它上面。
-    val discReplacesSearch = visual.discWide && settings.interfaceStyle == 0
-    val discAboveSearch = visual.discWide && settings.interfaceStyle == 2
+    // 与竖屏及 Megurine TE 一致：临界阻尼，固定尺寸 + 缩放/渐隐/模糊收放。
+    val searchPresence by animateFloatAsState(
+        targetValue = if (selectedKey == "home" || selectedKey == "dynamics") 1f else 0f,
+        animationSpec = DockPresenceSpring,
+        label = "wideDockSearchPresence",
+    )
+    val buttonSize = TeakFloatingTabBarDefaults.CurrentHeight
     Row(
         modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
             .padding(MainWideNavigationEdgePadding)
@@ -56,30 +59,27 @@ internal fun androidx.compose.foundation.layout.BoxScope.MainWideNavigation(
         }
         Spacer(Modifier.weight(1f))
         Box(contentAlignment = Alignment.Center) {
-            // B 站布局宽屏不保留底部搜索键（搜索只走顶部搜索框），这个位置留给唱片；
-            // 没有唱片播放时也保持空位，不再把搜索键塞回来。
-            val searchAlpha = if (discReplacesSearch) 0f else 1f
-            TeakGlassIconButton(
-                onClick = onSearch,
-                size = TeakFloatingTabBarDefaults.CurrentHeight,
-                modifier = Modifier.graphicsLayer { alpha = searchAlpha }.systemMaterial(interactive = true),
-            ) {
-                androidx.compose.material3.Icon(teakIcons.Search, contentDescription = "搜索",
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(TeakFloatingTabBarDefaults.DetachedIconSize))
+            if (searchPresence > DockMotion.Threshold) {
+                TeakGlassIconButton(
+                    onClick = onSearch,
+                    size = buttonSize,
+                    modifier = Modifier
+                        .dockPresenceLayer { searchPresence }
+                        .systemMaterial(interactive = true)
+                        .blockTouches(searchPresence < 0.5f),
+                ) {
+                    androidx.compose.material3.Icon(teakIcons.Search, contentDescription = "搜索",
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(TeakFloatingTabBarDefaults.DetachedIconSize))
+                }
             }
             if (visual.discWide) {
-                val liftAboveSearch = if (discAboveSearch) {
-                    TeakFloatingTabBarDefaults.Height + 8.dp
-                } else {
-                    0.dp
-                }
                 BackgroundPlayDisc(
                     settings = settings, dependencies = AppGraph.discDependencies,
                     modifier = Modifier.graphicsLayer {
                         alpha = visual.discSlot
                         translationX = (1f - visual.discSlot) * 70.dp.toPx()
-                        translationY = -liftAboveSearch.toPx()
+                        translationY = -(TeakFloatingTabBarDefaults.Height + 8.dp).toPx()
                     },
                     size = TeakFloatingTabBarDefaults.Height,
                 ) { onOpenVideo(it) }

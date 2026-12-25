@@ -15,8 +15,9 @@ fun navigateToSettings(context: Context) {
     context.startActivity(Intent(context, SettingsActivity::class.java))
 }
 
-fun navigateToLibrary(context: Context) {
-    context.startActivity(Intent(context, LibraryActivity::class.java))
+/** [folderId] > 0 时直达指定收藏夹；0 表示默认第一个。 */
+fun navigateToLibrary(context: Context, folderId: Long = 0L) {
+    context.startActivity(Intent(context, LibraryActivity::class.java).putExtra("folder_id", folderId))
 }
 
 fun navigateToHistory(context: Context) {
@@ -45,24 +46,17 @@ fun navigateToLogin(context: Context) {
     context.startActivity(Intent(context, LoginActivity::class.java))
 }
 
-fun navigateToChangelog(context: Context) {
-    context.startActivity(Intent(context, ChangelogActivity::class.java))
-}
-
-/** 从设置里重新看一遍开始页 / 引导。 */
+/** 从设置里重新看一遍开屏（单次展开 OOBE）。 */
 fun navigateToOnboarding(context: Context) {
     context.startActivity(
-        Intent(context, TermsActivity::class.java)
-            .putExtra(TermsActivity.EXTRA_REPLAY, true),
+        Intent(context, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra(MainActivity.EXTRA_FORCE_OOBE, true),
     )
 }
 
 fun navigateToHelp(context: Context) {
     context.startActivity(Intent(context, HelpActivity::class.java))
-}
-
-fun navigateToDonation(context: Context) {
-    context.startActivity(Intent(context, DonationActivity::class.java))
 }
 
 fun navigateToCredits(context: Context) {

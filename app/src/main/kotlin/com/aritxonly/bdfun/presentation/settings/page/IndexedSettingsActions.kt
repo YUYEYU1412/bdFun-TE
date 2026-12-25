@@ -3,7 +3,6 @@ package com.aritxonly.bdfun.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.aritxonly.bdfun.BuildConfig
-import com.aritxonly.bdfun.R
 import com.aritxonly.bdfun.core.model.settings.Setting
 import com.aritxonly.teakui.settings.TeakSettingsActionRow
 import com.aritxonly.teakui.settings.TeakSettingsValueRow
@@ -12,10 +11,6 @@ import com.aritxonly.teakui.settings.TeakSettingsValueRow
 @Composable
 internal fun IndexedActionComponent(entry: Setting, runtime: SettingsPageRuntime) {
     when (entry.prefName) {
-        "developer_aritx" -> DeveloperRow(entry.title, R.drawable.dev_artix, "https://github.com/AritxOnly", runtime.navigation.onDeveloper)
-        "developer_teak" -> DeveloperRow(entry.title, R.drawable.dev_teak, "https://github.com/QxTeak", runtime.navigation.onDeveloper)
-        "contributor_xubu" -> DeveloperRow(entry.title, R.drawable.contributor_xubu, "https://github.com/xu-bu", runtime.navigation.onDeveloper)
-        "contributor_maochenyu" -> DeveloperRow(entry.title, R.drawable.contributor_maochenyu, "https://github.com/maochenyu-me", runtime.navigation.onDeveloper)
         "version" -> TeakSettingsValueRow(entry.title, BuildConfig.VERSION_NAME)
         "version_snapshot" -> TeakSettingsValueRow(entry.title, BuildConfig.SOURCE_REVISION)
         "build_time" -> TeakSettingsValueRow(entry.title, BuildConfig.BUILD_TIME)
@@ -27,6 +22,18 @@ internal fun IndexedActionComponent(entry: Setting, runtime: SettingsPageRuntime
             runtime.navigation.onNotify("已清除开屏壁纸")
         }
         "logout" -> TeakSettingsActionRow(entry.title, color = Color(0xFFE5484D), onClick = runtime.navigation.onLogout)
+        "scroll_top_pages_entry", "home_channels_entry", "dynamic_tabs_entry", "mine_layout_entry" -> {
+            val destination = when (entry.prefName) {
+                "scroll_top_pages_entry" -> SettingsDestination.ScrollTopPages
+                "home_channels_entry" -> SettingsDestination.HomeChannels
+                "dynamic_tabs_entry" -> SettingsDestination.DynamicTabs
+                else -> SettingsDestination.MineLayout
+            }
+            com.aritxonly.teakui.settings.TeakNavigationPreference(
+                title = entry.title,
+                onClick = { runtime.navigation.onAbout(destination) },
+            )
+        }
         else -> SettingsDestinationAction(entry, runtime)
     }
 }
@@ -38,7 +45,6 @@ private fun SettingsDestinationAction(entry: Setting, runtime: SettingsPageRunti
         "qq_group" -> SettingsDestination.QqGroup
         "help" -> SettingsDestination.Help
         "onboarding" -> SettingsDestination.Onboarding
-        "donation" -> SettingsDestination.Donation
         "credits" -> SettingsDestination.Credits
         "project" -> SettingsDestination.Project
         "live_preview" -> SettingsDestination.LivePreview

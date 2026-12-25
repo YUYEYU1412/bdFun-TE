@@ -28,7 +28,7 @@ val sourceRevision: String = runCatching {
 /**
  * 允许命令行临时改包名，用来做实验（比如伪装成系统名单里的某个包）：
  *   gradlew :app:assembleDebug -Ppkg=com.miui.videoplayer
- * 不传就保持原来的 com.aritxonly.bdfun。
+ * 不传就使用定制版包名 com.te.bdfun。
  */
 val pkgOverride: String? = (findProperty("pkg") as String?)?.takeIf { it.isNotBlank() }
 
@@ -43,7 +43,7 @@ val keystoreProps = Properties().apply {
 
 val releaseStoreFile = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
 
-val releaseVersion = providers.gradleProperty("releaseVersion").orElse("1.2.6").get()
+val releaseVersion = providers.gradleProperty("releaseVersion").orElse("1.0.0").get()
 val versionMatch = Regex("(?:preview-(0|[1-9][0-9]?)\\.(0|[1-9][0-9]?)|(0|[1-9][0-9]{0,2})\\.(0|[1-9][0-9]?)\\.(0|[1-9][0-9]?))").matchEntire(releaseVersion)
     ?: error("版本号必须为 preview-y.z 或 x.y.z，y/z 为 0..99")
 val versionParts = if (releaseVersion.startsWith("preview-")) listOf(0, versionMatch.groupValues[1].toInt(), versionMatch.groupValues[2].toInt())
@@ -61,7 +61,7 @@ android {
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = pkgOverride ?: "com.aritxonly.bdfun"
+        applicationId = pkgOverride ?: "com.te.bdfun"
         // miuix-blur 鐨?RuntimeShader 璺緞鍩虹嚎
         minSdk = 33
         testInstrumentationRunner = "com.aritxonly.bdfun.PrivateChatLaunchRegression"
@@ -176,10 +176,12 @@ dependencies {
     implementation(libs.compose.material3)
 
     implementation(libs.miuix.ui)
+    implementation(libs.miuix.preference)
     implementation(libs.miuix.nav)
     implementation(libs.miuix.blur)
     implementation(libs.miuix.icons)
     implementation(libs.miuix.glass.icons)
+    implementation(libs.miuix.icons.symbol)
 
     implementation(libs.kyant.shapes)
 

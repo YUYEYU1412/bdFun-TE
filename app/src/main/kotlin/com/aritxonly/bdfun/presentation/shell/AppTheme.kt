@@ -5,14 +5,9 @@ import com.aritxonly.bdfun.design.BdFunPalette
 
 internal fun appPageBackground(dark: Boolean): Color = BdFunPalette.pageBackground(dark)
 
-/** 直接读取本容器的设置，Compose 观察同一个来源。 */
-internal class AppThemePalette(private val currentStyle: () -> Int) {
-    val brand: Color get() = BdFunPalette.brand(currentStyle())
-    val brandDeep: Color get() = BdFunPalette.brandDeep(currentStyle())
-}
-
-internal val BrandPink: Color get() = AppGraph.themePalette?.brand ?: BdFunPalette.AcPink
-internal val BrandPinkDeep: Color get() = AppGraph.themePalette?.brandDeep ?: BdFunPalette.AcPinkDeep
+/** bdFun TE：固定 AC 粉品牌色。 */
+internal val BrandPink: Color get() = BdFunPalette.AcPink
+internal val BrandPinkDeep: Color get() = BdFunPalette.AcPinkDeep
 
 internal fun hyperLightColors() = com.aritxonly.bdfun.design.hyperLightColors(BrandPink)
 internal fun hyperDarkColors() = com.aritxonly.bdfun.design.hyperDarkColors(BrandPink, BrandPinkDeep)

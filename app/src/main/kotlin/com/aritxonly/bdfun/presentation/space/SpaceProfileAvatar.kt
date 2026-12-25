@@ -1,15 +1,8 @@
 package com.aritxonly.bdfun
 
-import com.aritxonly.bdfun.ui.AvatarAccent
 import com.aritxonly.bdfun.ui.rememberImageRequest
 import com.aritxonly.bdfun.ui.LiveBadge
-import com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -89,21 +82,7 @@ internal fun SpaceProfileAvatar(
                 .clip(CircleShape)
                 .background(Color.White),
         )
-        // 头像右侧的浅色弧线 + 小圆点：与「我的」页共用同一份等比点缀。
-        if (liveRoomId > 0L) {
-            val progress = if (LocalSettingsBindings.current.animationsEnabled) {
-                rememberInfiniteTransition(label = "直播头像").animateFloat(
-                    initialValue = 0f,
-                    targetValue = 1f,
-                    animationSpec = infiniteRepeatable(tween(1650, easing = LinearEasing)),
-                    label = "弧线亮段进度",
-                )
-            } else null
-            AvatarAccent(outerSize = 96.dp, liveProgress = progress)
-            LiveBadge()
-        } else {
-            AvatarAccent(outerSize = 96.dp)
-        }
+        if (liveRoomId > 0L) LiveBadge()
     }
 }
 
@@ -121,7 +100,7 @@ internal fun SpaceAvatarStats(
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        // 头像放大，压在头图上；右侧加一颗主题色小圆点做点缀。
+        // 头像放大，压在头图上。
         SpaceProfileAvatar(content, actions)
         Spacer(Modifier.width(12.dp))
         Column(

@@ -3,6 +3,7 @@ package com.aritxonly.bdfun.design
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.theme.darkColorScheme as miuixDarkColorScheme
 import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColorScheme
 
@@ -10,25 +11,18 @@ import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColorScheme
 object BdFunPalette {
     val AcPink = Color(0xFFFB7299)
     val AcPinkDeep = Color(0xFFE45C82)
-    val HyperBlue = Color(0xFF3482FF)
-    val HyperBlueDeep = Color(0xFF1D63D8)
-    val XmOrange = Color(0xFFFF7E00)
-    val XmOrangeDeep = Color(0xFFD96A00)
-    val OpGreen = Color(0xFF006B33)
-    val OpGreenDeep = Color(0xFF00522A)
-    fun brand(style: Int): Color = when (style) {
-        1 -> HyperBlue
-        2 -> XmOrange
-        3 -> OpGreen
-        else -> AcPink
-    }
-    fun brandDeep(style: Int): Color = when (style) {
-        1 -> HyperBlueDeep
-        2 -> XmOrangeDeep
-        3 -> OpGreenDeep
-        else -> AcPinkDeep
-    }
     fun pageBackground(dark: Boolean): Color = if (dark) Color.Black else Color(0xFFF3F3F3)
+}
+
+/**
+ * 悬浮底栏的固定底部几何（参考 Megurine 的稳定 bottom dock inset）：
+ * 取消「抬高底栏」开关后，底栏留白不再随系统全面屏手势条显隐变化。
+ * [FixedBottomInset] 保留原开启抬高底栏时的底部留白再净加 6px（+10px - 4px，约 25.3dp @ 520dpi）；
+ * [RaisedExtra] 是输入框/渐隐/唱片等协同定位使用的额外抬高（原 16dp 净加 6px）。
+ */
+object BottomDockMetrics {
+    val FixedBottomInset = 25.3.dp
+    val RaisedExtra = 17.8.dp
 }
 
 fun hyperLightColors(brand: Color) = miuixLightColorScheme(

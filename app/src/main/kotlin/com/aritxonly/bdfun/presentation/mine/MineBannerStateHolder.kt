@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.aritxonly.bdfun.DEFAULT_SPACE_BANNER
 import com.aritxonly.bdfun.loadSpaceBannerBitmap
 import com.aritxonly.bdfun.core.model.user.UserProfile
 import kotlinx.coroutines.CancellationException
@@ -18,11 +17,13 @@ internal class MineBannerStateHolder {
         private set
 
     suspend fun load(context: Context, profile: UserProfile?, mid: Long?) {
-        val candidates = (listOfNotNull(profile?.banner) + profile?.bannerFallbacks.orEmpty() + DEFAULT_SPACE_BANNER)
+        // 我的页不再使用默认头图占位，只加载用户自己的头图；没有头图时保持纯色背景。
+        val candidates = (listOfNotNull(profile?.banner) + profile?.bannerFallbacks.orEmpty())
             .filter(String::isNotBlank).distinct()
         val cache = ProfileImageCache(context)
         // 先用上次落盘的头图占位；自定义头图不会变来变去，这比默认图更接近最终结果。
         if (bitmap == null && mid != null && mid > 0L) cache.loadBanner(mid)?.let { bitmap = it }
+        if (candidates.isEmpty()) return
         val cacheFresh = mid != null && mid > 0L && cache.isBannerFresh(mid)
         for (url in candidates) {
             val isDefault = isDefaultSpaceBanner(url)

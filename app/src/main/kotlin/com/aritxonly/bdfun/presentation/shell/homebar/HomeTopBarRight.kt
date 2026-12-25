@@ -42,10 +42,11 @@ internal fun HomeTopBarRight(content: HomeTopBarContent, search: HomeTopBarSearc
         }
     } else {
         UnreadBadgeHost(count = unreadCount) {
+            // 与设置页右上角搜索按钮保持同一套 Control 玻璃配方。
             TeakGlassIconButton(
                 topBarTool = true,
                 flatBackgroundAlpha = com.aritxonly.teakui.material.TeakGlassDefaults.flatBackgroundAlpha(),
-                onClick = onOpenMessages, size = TeakChromeDefaults.currentTopBarButtonSize, recipe = recipe, backdrop = backdrop,
+                onClick = onOpenMessages, size = TeakChromeDefaults.currentTopBarButtonSize, backdrop = backdrop,
             ) {
                 Icon(teakIcons.Messages, contentDescription = "消息", tint = glyphColor,
                     modifier = Modifier.size(TeakChromeDefaults.currentTopBarIconSize))

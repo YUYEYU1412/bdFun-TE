@@ -19,9 +19,16 @@ import androidx.compose.ui.unit.dp
  * 刚进 Activity 的头一帧 window insets 可能还没下发（读到 0），这时用系统资源
  * `android:dimen/status_bar_height` 兜底——它是每台设备自己的真实高度，不是写死的 24dp。
  */
+/** 自由小窗下顶部/底部控件区域已由根节点的 systemBars 避让，页面层不能再叠加状态栏兜底高度。 */
+@Composable
+private fun inFreeformSmallWindow(): Boolean =
+    (LocalContext.current.findHostActivity() as? com.aritxonly.bdfun.BdFunActivity)
+        ?.inFreeformState?.value == true
+
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun rememberStatusBarTop(): Dp {
+    if (inFreeformSmallWindow()) return 0.dp
     val fromInsets = WindowInsets.statusBarsIgnoringVisibility
         .asPaddingValues()
         .calculateTopPadding()
@@ -76,10 +83,25 @@ internal fun resolveVideoSheetMaxHeight(
     (windowHeight - playerBottom - 8.dp).coerceAtLeast(0.dp)
 }
 
+/**
+ * 悬浮底栏距屏幕底部的稳定留白：固定为「原抬高底栏开启高度 + 6px（+10 - 4）」，
+ * 不随全面屏手势条显隐变化；只在三键导航高于该值时兜底抬高，避免挡住系统导航键。
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun rememberBottomDockInset(): androidx.compose.ui.unit.Dp {
+    if (inFreeformSmallWindow()) return 0.dp
+    val navBottom = WindowInsets.navigationBarsIgnoringVisibility
+        .asPaddingValues()
+        .calculateBottomPadding()
+    return maxOf(navBottom, com.aritxonly.bdfun.design.BottomDockMetrics.FixedBottomInset)
+}
+
 /** 导航栏高度（dp）：Dialog 里 `navigationBarsPadding()` 偶尔读不到 insets，用系统资源兜底。 */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun rememberNavigationBarBottom(): Dp {
+    if (inFreeformSmallWindow()) return 0.dp
     val fromInsets = WindowInsets.navigationBarsIgnoringVisibility
         .asPaddingValues()
         .calculateBottomPadding()

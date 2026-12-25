@@ -22,7 +22,6 @@ internal fun EmojiPackageTabs(packages: Map<Int, List<EmoteItem>>, selected: Int
         onSelect = { onSelect(it.key as Int) },
         contentStartPadding = 10.dp,
         verticalPadding = 4.dp,
-        elasticTravel = true,
         chipBackgroundColor = chipBackground,
     )
 }

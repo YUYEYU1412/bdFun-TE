@@ -25,6 +25,8 @@ internal class GeneralSettingsStateHolder(
     private val showSearchSuggestionsState =
         stateCell("showSearchSuggestionsState", prefs.getBoolean("show_search_suggestions", true))
 
+    private val showSpaceShopState = stateCell("showSpaceShopState", prefs.getBoolean("show_space_shop", true))
+
     private val autoCheckUpdateState = stateCell("autoCheckUpdateState", prefs.getBoolean("auto_check_update", true))
 
     private val launchPortraitFeedState = stateCell("launchPortraitFeedState", prefs.getBoolean("launch_portrait_feed", false))
@@ -106,6 +108,13 @@ internal class GeneralSettingsStateHolder(
         set(value) {
             showSearchSuggestionsState.value = value
             prefs.edit().putBoolean("show_search_suggestions", value).apply()
+        }
+
+    override var showSpaceShop: Boolean
+        get() = showSpaceShopState.value
+        set(value) {
+            showSpaceShopState.value = value
+            prefs.edit().putBoolean("show_space_shop", value).apply()
         }
 
     override var autoCheckUpdate: Boolean

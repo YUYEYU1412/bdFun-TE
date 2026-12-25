@@ -10,12 +10,12 @@ import com.aritxonly.bdfun.ui.LibraryNavigation
 
 @Composable
 internal fun LibraryScreenRoute(
-    context: Context, fixedMode: Int = 0, title: String = "收藏",
+    context: Context, fixedMode: Int = 0, title: String = "收藏", initialFolderId: Long = 0L,
     searchOverlayHost: com.aritxonly.bdfun.ui.LibrarySearchOverlayHost? = null,
 ) {
     val owner = AppGraph.session.value?.mid
     LibraryScreen(
-        LibraryScreenRequest(owner != null, owner, fixedMode, title, AppGraph.session.identity.revision),
+        LibraryScreenRequest(owner != null, owner, fixedMode, title, AppGraph.session.identity.revision, initialFolderId),
         LibraryNavigation({ navigateToLogin(context) }, { (context as? android.app.Activity)?.finish() },
             { navigateToVideo(context, it) }),
         AppGraph.libraryDependencies,

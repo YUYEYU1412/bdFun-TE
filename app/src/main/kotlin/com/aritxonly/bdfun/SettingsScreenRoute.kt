@@ -3,9 +3,7 @@ package com.aritxonly.bdfun
 import com.aritxonly.bdfun.navigateToOnboarding
 import com.aritxonly.bdfun.navigateToLiveRoom
 import com.aritxonly.bdfun.navigateToHelp
-import com.aritxonly.bdfun.navigateToDonation
 import com.aritxonly.bdfun.navigateToCredits
-import com.aritxonly.bdfun.navigateToChangelog
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.ComponentActivity
@@ -26,7 +24,7 @@ internal fun SettingsScreenRoute(activity: ComponentActivity) {
     SettingsScreen(AppGraph.settings,
         SettingsNavigation({ activity.finish() }, { AppGraph.logout(); activity.finish() },
             { destination -> openSettingsDestination(activity, destination) },
-            { url -> openSettingsWebLink(activity, url) }, { activity.showToast(it) }),
+            { activity.showToast(it) }),
         dependencies, AppGraph.api.isLoggedIn, AppGraph.settings.indexed,
         extensions = recommendationSettingsExtensions(dependencies.recommendation) { activity.showToast(it) },
     )
@@ -37,14 +35,15 @@ private fun openSettingsDestination(context: ComponentActivity, destination: Set
         SettingsDestination.Update -> context.startActivity(Intent(context, UpdateActivity::class.java))
         SettingsDestination.Discussion -> openSettingsTelegramGroup(context)
         SettingsDestination.QqGroup -> openSettingsQqGroup(context)
-        SettingsDestination.Changelog -> navigateToChangelog(context)
         SettingsDestination.Help -> navigateToHelp(context)
         SettingsDestination.Onboarding -> navigateToOnboarding(context)
-        SettingsDestination.Donation -> navigateToDonation(context)
         SettingsDestination.Credits -> navigateToCredits(context)
-        SettingsDestination.Project -> openSettingsWebLink(context, "https://github.com/QxTeak/bdFun")
+        SettingsDestination.Project -> openSettingsWebLink(context, "https://github.com/YUYEYU1412/bdFun-TE")
         SettingsDestination.Logs -> openLogs(context)
         SettingsDestination.LivePreview -> navigateToLiveRoom(context)
+        // 内嵌设置二级页，由 SettingsBrowserPane 拦截，不会走到这里。
+        SettingsDestination.ScrollTopPages, SettingsDestination.HomeChannels,
+        SettingsDestination.DynamicTabs, SettingsDestination.MineLayout -> Unit
     }
 }
 

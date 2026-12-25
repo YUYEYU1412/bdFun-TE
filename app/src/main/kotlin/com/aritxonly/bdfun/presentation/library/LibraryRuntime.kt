@@ -43,7 +43,12 @@ internal class LibraryRuntime(
             )
         }
     }
-    fun selectFolder(index: Int) { interaction.selectFolder(); scope.launch { data.loadFolder(index) } }
+    fun selectFolder(index: Int) {
+        interaction.selectFolder()
+        // 同步进入圆圈加载态，再异步拉新一页，避免胶囊先动、旧视频留一帧。
+        val revision = data.beginFolderSwitch(index) ?: return
+        scope.launch { data.loadFolder(index, revision) }
+    }
     fun completeFavoritePlaylist(bvid: String, title: String) {
         val queue = dependencies.playbackQueue
         val generation = queue.generation()

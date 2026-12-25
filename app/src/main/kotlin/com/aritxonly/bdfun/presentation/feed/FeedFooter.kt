@@ -33,13 +33,8 @@ internal fun androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridSco
             )
         }
     }
-    if (state.hasMore && state.items.isNotEmpty() && !state.activeLoading && !state.refreshing && state.error == null) {
-        item(key = "more", span = StaggeredGridItemSpan.FullLine) {
-            val colors = MiuixTheme.colorScheme
-            Text("加载更多", color = colors.primary, modifier = Modifier
-                .fillMaxWidth().clickable { actions.loadMore() }.padding(16.dp))
-        }
-    }
+    // 动态列表与 UP 预览页都由 FeedPaginationEffects 滚动到底自动分页，
+    // 不再额外挂一个手动「加载更多」文本项（在 UP 页末尾显得像误加的入口）。
     state.error?.let { message ->
         item(key = "error", span = StaggeredGridItemSpan.FullLine) {
             val colors = MiuixTheme.colorScheme

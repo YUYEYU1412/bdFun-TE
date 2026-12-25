@@ -31,7 +31,9 @@ internal fun SpaceWideTopChrome(
             Row(Modifier.fillMaxWidth().statusBarsPadding().height(56.dp).padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BoxWithConstraints(Modifier.weight(1f)) {
-                    if (state.visible) tabs(((maxWidth - 8.dp) / 4).coerceAtMost(74.dp))
+                    if (state.visible) tabs(((maxWidth - 8.dp) / spaceTabCount(
+                        com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings.current.showSpaceShop,
+                    )).coerceAtMost(74.dp))
                 }
                 actions(pageGlyph)
             }

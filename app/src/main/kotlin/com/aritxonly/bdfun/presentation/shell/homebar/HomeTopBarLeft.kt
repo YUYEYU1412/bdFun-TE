@@ -1,6 +1,6 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teakui.chrome.TeakGlassBackButton
+import com.aritxonly.bdfun.ui.HomeSearchBackButton
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -21,11 +21,8 @@ internal fun HomeTopBarLeft(content: HomeTopBarContent, search: HomeTopBarSearch
         label = "left-slot",
     ) { searching ->
         if (searching) {
-            // 搜索态和设置、收藏页共用当前主题的返回键尺寸。
-            TeakGlassBackButton(
-                onClick = onCancelSearch,
-                revealed = true,
-            )
+            // 搜索态返回键独立绑定旁边的搜索栏，不跟随全局返回键的滚动门控。
+            HomeSearchBackButton(onClick = onCancelSearch)
         } else {
             TeakAvatar(faceUrl = profile?.face, onClick = onOpenProfile, size = 38.dp)
         }

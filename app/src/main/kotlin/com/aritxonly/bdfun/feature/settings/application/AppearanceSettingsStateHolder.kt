@@ -20,17 +20,7 @@ internal class AppearanceSettingsStateHolder(
             prefs.edit().putBoolean("tab_click_refresh", value).apply()
         }
 
-    private val bottomBarRaiseState = stateCell("bottomBarRaiseState", prefs.getBoolean("bottom_bar_raise", false))
-
     private val darkModeState = stateCell("darkModeState", prefs.getInt("dark_mode", 0))
-    /** 色彩风格：0 = AC 粉（B 站粉），1 = Hyper 蓝（Miuix 默认蓝）。 */
-
-    private val colorStyleState = stateCell("colorStyleState", prefs.getInt("color_style", 0))
-
-    private val designStyleState = stateCell("designStyleState", prefs.getInt("design_style", 0).takeIf { it in 0..3 } ?: 0)
-
-    /** 界面风格：0 官方，1 经典，2 HyperOS 4（底部搜索）。 */
-    private val interfaceStyleState = stateCell("interfaceStyleState", prefs.getInt("interface_style", 2))
     /** 首页卡片样式：0 = 双排小卡，1 = 大卡（动态页视频卡同款）。 */
 
     private val homeChannelsState = stateCell("homeChannelsState",
@@ -178,7 +168,8 @@ internal class AppearanceSettingsStateHolder(
         }
     }
 
-    private val blurState = stateCell("blurState", prefs.getBoolean("blur", true))
+    /** bdFun TE：玻璃材质始终开启，统一使用官方 MIUIX 柔光玻璃。 */
+    private val blurState = stateCell("blurState", true)
 
     private val vibrationState = stateCell("vibrationState", prefs.getBoolean("vibration", true))
 
@@ -209,18 +200,12 @@ internal class AppearanceSettingsStateHolder(
             prefs.edit().putBoolean("dynamic_color", value).apply()
         }
 
+    /** 玻璃折射固定开启，由官方 MIUIX 玻璃统一处理。 */
     override var refractionEnabled: Boolean
-        get() = refractionState.value
+        get() = true
         set(value) {
-            refractionState.value = value
-            prefs.edit().putBoolean("refraction", value).apply()
-        }
-
-    override var bottomBarRaise: Boolean
-        get() = bottomBarRaiseState.value
-        set(value) {
-            bottomBarRaiseState.value = value
-            prefs.edit().putBoolean("bottom_bar_raise", value).apply()
+            refractionState.value = true
+            prefs.edit().putBoolean("refraction", true).apply()
         }
 
     override var animationsEnabled: Boolean
@@ -244,26 +229,28 @@ internal class AppearanceSettingsStateHolder(
             prefs.edit().putInt("dark_mode", value).apply()
         }
 
+    // bdFun TE 兼容层：以下三个旧风格字段保留在 SettingsRepository 接口中，
+    // 只为让外壳里既有的 TeakStyle / interfaceStyle 读取点继续命中固定 HyperOS4 分支，
+    // 不产生任何用户可见的风格分叉；写入一律忽略并清掉旧偏好键。
+    /** bdFun TE：固定 AC 粉，忽略旧版保存的色彩风格。 */
     override var colorStyle: Int
-        get() = colorStyleState.value
+        get() = 0
         set(value) {
-            colorStyleState.value = value.coerceIn(0, 3)
-            prefs.edit().putInt("color_style", colorStyleState.value).apply()
+            prefs.edit().remove("color_style").apply()
         }
 
-    /** 设计风格独立于页面布局，旧版本没有保存此项时按设备选择材质。 */
+    /** 设计风格固定 Hyper（MIUIX），忽略任何外部写入。 */
     override var designStyle: Int
-        get() = designStyleState.value
+        get() = 1
         set(value) {
-            designStyleState.value = value.takeIf { it in 0..3 } ?: 0
-            prefs.edit().putInt("design_style", designStyleState.value).apply()
+            prefs.edit().remove("design_style").apply()
         }
 
+    /** bdFun TE：固定 HyperOS 4（2），忽略旧版保存的界面风格。 */
     override var interfaceStyle: Int
-        get() = interfaceStyleState.value
+        get() = 2
         set(value) {
-            interfaceStyleState.value = value.coerceIn(0, 2)
-            prefs.edit().putInt("interface_style", interfaceStyleState.value).apply()
+            prefs.edit().remove("interface_style").apply()
         }
 
     /** 首页卡片样式：0 双排，1 大卡。 */
@@ -334,11 +321,11 @@ internal class AppearanceSettingsStateHolder(
         }
 
     override var blurEnabled: Boolean
-        get() = blurState.value
+        get() = true
         set(value) {
-            blurState.value = value
+            blurState.value = true
             prefs.edit()
-                .putBoolean("blur", value)
+                .putBoolean("blur", true)
                 .putBoolean("blur_pending", false)
                 .apply()
         }

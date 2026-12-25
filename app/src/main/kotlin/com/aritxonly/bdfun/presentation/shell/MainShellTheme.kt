@@ -22,8 +22,8 @@ internal fun rememberMainShellTheme(settings: SettingsBindings): MainShellTheme 
         2 -> true
         else -> systemDark
     }
-    val light = remember(settings.colorStyle) { hyperLightColors() }
-    val darkColors = remember(settings.colorStyle) { hyperDarkColors() }
+    val light = hyperLightColors()
+    val darkColors = hyperDarkColors()
     val materialColors = appMaterialColors(dark)
 
     val view = LocalView.current

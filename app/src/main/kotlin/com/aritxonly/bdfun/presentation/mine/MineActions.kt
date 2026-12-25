@@ -36,7 +36,7 @@ internal fun MineQuickActions(cardShape: androidx.compose.ui.graphics.Shape, nav
             .fillMaxWidth()
             .clip(cardShape)
             .background(colors.surfaceContainer)
-            .padding(vertical = 18.dp),
+            .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         QuickAction("离线缓存", Modifier.weight(1f), onClick = navigation.onOpenCache) {
@@ -45,7 +45,7 @@ internal fun MineQuickActions(cardShape: androidx.compose.ui.graphics.Shape, nav
         QuickAction("历史记录", Modifier.weight(1f), onClick = navigation.onOpenHistory) {
             androidx.compose.material3.Icon(teakIcons.Recent, null, Modifier.size(26.dp), tint = MineBlue)
         }
-        QuickAction("我的收藏", Modifier.weight(1f), onClick = navigation.onOpenLibrary) {
+        QuickAction("我的收藏", Modifier.weight(1f), onClick = { navigation.onOpenLibrary(0L) }) {
             ResourceGlyph(res = TeakIcon.Star, tint = MineBlue, size = 26.dp)
         }
         QuickAction("稍后再看", Modifier.weight(1f), onClick = navigation.onOpenWatchLater) {
@@ -85,9 +85,9 @@ private fun QuickAction(
         modifier = modifier.clickable(interactionSource = null, indication = null) { haptics.tap(); onClick() },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(modifier = Modifier.size(34.dp), contentAlignment = Alignment.Center) { icon() }
-        Spacer(Modifier.height(11.dp))
-        Text(text = label, color = colors.onBackground, fontSize = 11.5.sp)
+        Box(modifier = Modifier.size(30.dp), contentAlignment = Alignment.Center) { icon() }
+        Spacer(Modifier.height(8.dp))
+        Text(text = label, color = colors.onBackground, fontSize = 12.sp)
     }
 }
 

@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -38,6 +39,7 @@ internal fun LibraryFolderBar(
     folders: List<FavoriteFolder>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
+    scrollState: ScrollState? = null,
 ) {
     val selectedId = folders.getOrNull(selectedIndex)?.id
     // 稳定 chips 列表，避免每次重组都让 TeakSlidingChipRow 重新量文字。
@@ -48,6 +50,7 @@ internal fun LibraryFolderBar(
             folders.indexOfFirst { it.id == chip.key }.takeIf { it >= 0 }?.let(onSelect)
         },
         chips = chips,
+        scrollState = scrollState,
     )
 }
 
@@ -56,6 +59,7 @@ internal fun LibraryFolderBar(
 internal fun LibraryHistoryCategoryBar(
     selected: HistoryCategory,
     onSelect: (HistoryCategory) -> Unit,
+    scrollState: ScrollState? = null,
 ) {
     val categories = HistoryCategory.entries
     val chips = remember { categories.map { TeakChip(it.name, it.label) } }
@@ -63,6 +67,7 @@ internal fun LibraryHistoryCategoryBar(
         selectedKey = selected.name,
         onSelect = { chip -> categories.firstOrNull { it.name == chip.key }?.let(onSelect) },
         chips = chips,
+        scrollState = scrollState,
     )
 }
 
@@ -79,11 +84,11 @@ private fun LibraryChipRow(
     chips: List<TeakChip>,
     selectedKey: Any?,
     onSelect: (TeakChip) -> Unit,
+    scrollState: ScrollState? = null,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val fullWidth = maxWidth + LibraryGridInset * 2
         TeakSlidingChipRow(
-            elasticTravel = true,
             chips = chips,
             selectedKey = selectedKey,
             onSelect = onSelect,
@@ -91,6 +96,7 @@ private fun LibraryChipRow(
             // 容器整体左移了 12dp，起点再补 24dp：净位移 12dp，和原来的首枚标签位置一致。
             contentStartPadding = LibraryGridInset * 2,
             verticalPadding = 6.dp,
+            scrollState = scrollState,
             modifier = Modifier.offset(x = -LibraryGridInset).requiredWidth(fullWidth),
         )
     }

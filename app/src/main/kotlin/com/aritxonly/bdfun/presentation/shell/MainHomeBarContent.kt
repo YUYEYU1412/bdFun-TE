@@ -1,7 +1,5 @@
 package com.aritxonly.bdfun
 
-import com.aritxonly.teakui.theme.TeakStyle
-
 import com.aritxonly.bdfun.navigateToMessages
 import com.aritxonly.bdfun.navigateToLogin
 import androidx.compose.runtime.Composable
@@ -15,7 +13,7 @@ import com.aritxonly.bdfun.ui.HomeTopBarTabs
 import com.aritxonly.bdfun.ui.rememberTeakHaptics
 
 @Composable
-internal fun MainHomeBarContent(settings: SettingsBindings, shell: MainShellState, bottomSearch: Boolean = false, tabsCollapseProgress: () -> Float = { 0f }, resultActions: (@Composable () -> Unit)? = null) {
+internal fun MainHomeBarContent(settings: SettingsBindings, shell: MainShellState, bottomSearch: Boolean = false, resultActions: (@Composable () -> Unit)? = null) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val ui = shell.ui
@@ -28,9 +26,9 @@ internal fun MainHomeBarContent(settings: SettingsBindings, shell: MainShellStat
     val searchChrome = shell.chrome.search
     val haptics = rememberTeakHaptics()
     val tabs = homeBarTabs(
-        settings = settings, channels = channels, channelIndex = channelIndex,
+        channels = channels, channelIndex = channelIndex,
         position = ui.homeSectionPosition, bottomSearch = bottomSearch,
-    ) { haptics.tap(); ui.homeSection = channels[it].ordinal }
+    ) { ui.homeSection = channels[it].ordinal }
     // 搜索框里贴视频链接时直接跳视频；普通关键词才进入搜索结果。
     val submitWord = rememberSearchLinkSubmitter(context) { word ->
         settings.addSearchHistory(word)
@@ -83,38 +81,17 @@ internal fun MainHomeBarContent(settings: SettingsBindings, shell: MainShellStat
         ),
         tabs = tabs,
         resultActions = resultActions,
-        tabsCollapseProgress = tabsCollapseProgress,
-        singleRowSearchTabs = com.aritxonly.bdfun.ui.officialHomeBarSingleRow(settings.interfaceStyle),
         modifier = Modifier,
     )
 }
 
-/**
- * HyperOS 4：分段替换搜索框；哔哩哔哩（官方）与经典：搜索框保留，分段放在它下面一行。
- * 只做数据拼装，放在主函数外面，避免主函数体过长。
- */
+/** HyperOS 4：分段替换搜索框；底部搜索展开时隐藏顶部分段。 */
 private fun homeBarTabs(
-    settings: SettingsBindings,
     channels: List<com.aritxonly.bdfun.core.model.home.HomeChannel>,
     channelIndex: Int,
     position: androidx.compose.runtime.State<Float>,
     bottomSearch: Boolean,
     onSelect: (Int) -> Unit,
-): HomeTopBarTabs? = when {
-    bottomSearch -> null
-    TeakStyle.fromStoredValue(settings.interfaceStyle).layout.hasBottomSearch -> HomeTopBarTabs(
-        options = channels.map { it.title }, selected = channelIndex, position = position, onSelect = onSelect,
-    )
-    // 哔哩哔哩（官方）布局：顶部分段不再直接绑 pager 连续位置，
-    // 交给控件用和底栏同款的弹簧追选中项，切换时才有弹性。
-    settings.interfaceStyle == 0 -> HomeTopBarTabs(
-        options = channels.map { it.title }, selected = channelIndex,
-        belowSearch = true, fillWidthOnPhone = true, onSelect = onSelect,
-    )
-    // 经典布局保持原来的连续位置跟随（下划线指示器）。
-    settings.interfaceStyle == 1 -> HomeTopBarTabs(
-        options = channels.map { it.title }, selected = channelIndex, position = position,
-        belowSearch = true, onSelect = onSelect,
-    )
-    else -> null
-}
+): HomeTopBarTabs? = if (bottomSearch) null else HomeTopBarTabs(
+    options = channels.map { it.title }, selected = channelIndex, position = position, onSelect = onSelect,
+)

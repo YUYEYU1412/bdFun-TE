@@ -21,6 +21,12 @@ class MineLayoutStateHolder(private val preferences: MineLayoutPreferences) {
         save(layout.copy(order = order))
     }
 
+    fun setOrder(order: List<MineSection>) {
+        val normalized = (order + MineSection.entries).distinct()
+        if (normalized == mutable.value.order) return
+        save(mutable.value.copy(order = normalized))
+    }
+
     private fun save(layout: MineLayout) {
         preferences.write(layout)
         mutable.value = layout

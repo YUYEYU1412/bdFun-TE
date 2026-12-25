@@ -20,7 +20,7 @@ internal class MineDependencies(val createData: (UserProfile?) -> MineStateHolde
     val playbackQueue: com.aritxonly.bdfun.core.application.PlaybackQueueStateHolder,
 )
 internal class MineNavigation(
-    val onLogin: () -> Unit, val onOpenSettings: () -> Unit, val onOpenLibrary: () -> Unit,
+    val onLogin: () -> Unit, val onOpenSettings: () -> Unit, val onOpenLibrary: (Long) -> Unit,
     val onOpenHistory: () -> Unit, val onOpenWatchLater: () -> Unit, val onOpenCache: () -> Unit,
     val onOpenSentHistory: () -> Unit, val onOpenSpace: (Long) -> Unit,
     val onOpenRelation: (Long, Boolean) -> Unit, val onOpenVideo: (com.aritxonly.bdfun.core.model.video.VideoItem) -> Unit,

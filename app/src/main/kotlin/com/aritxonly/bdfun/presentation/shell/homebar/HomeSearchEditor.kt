@@ -19,7 +19,11 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.sp
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+
+/** 对齐 MIUIX `textStyles.body1`（16sp），沿用 Composer 的居中基线。 */
+private val SearchEditorTextStyle = ComposerTextStyle.copy(fontSize = 16.sp, lineHeight = 19.sp)
 
 
 @Composable
@@ -59,8 +63,8 @@ internal fun androidx.compose.foundation.layout.RowScope.HomeSearchEditor(search
             if (value.text != searchQuery) onQueryChange(value.text)
         },
         singleLine = true,
-        textStyle = ComposerTextStyle.copy(
-            color = MiuixTheme.colorScheme.onBackground,
+        textStyle = SearchEditorTextStyle.copy(
+            color = MiuixTheme.colorScheme.onSurface,
         ),
         cursorBrush = SolidColor(MiuixTheme.colorScheme.primary),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -71,7 +75,7 @@ internal fun androidx.compose.foundation.layout.RowScope.HomeSearchEditor(search
                 Text(
                     text = search.placeholder,
                     color = MiuixTheme.colorScheme.onBackgroundVariant,
-                    style = ComposerTextStyle,
+                    style = SearchEditorTextStyle,
                     maxLines = 1,
                 )
             }

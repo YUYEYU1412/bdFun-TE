@@ -64,12 +64,11 @@ internal fun FeedContent(
     state: FeedState, statusTop: Dp,
     actions: FeedActions,
     media: FeedMedia,
-    ring: FeedAvatarRingState,
     onSelectUp: (Long) -> Unit,
     onExitUp: () -> Unit,
     items: List<com.aritxonly.bdfun.core.model.feed.FeedItem> = state.items,
     listState: androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState = state.listState,
 ) {
-    FeedGrid(state, statusTop, actions, media, ring, onSelectUp, onExitUp,
+    FeedGrid(state, statusTop, actions, media, onSelectUp, onExitUp,
         items, listState)
 }

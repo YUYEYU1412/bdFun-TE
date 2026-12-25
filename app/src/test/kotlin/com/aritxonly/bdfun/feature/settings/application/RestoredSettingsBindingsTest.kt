@@ -6,20 +6,24 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RestoredSettingsBindingsTest {
-    @Test fun designStyleBindingReadsAndPersistsSelectionIndependently() {
+    @Test fun fixedTeStyleIgnoresLegacyPreferencesAndRemovesTheirKeys() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         try {
-            val prefs = MemorySettingsPreferences(mutableMapOf("color_style" to 1, "interface_style" to 2))
+            val prefs = MemorySettingsPreferences(mutableMapOf(
+                "design_style" to 0, "color_style" to 1, "interface_style" to 0,
+            ))
             val settings = SettingsStateHolder.create(prefs, TestHistoryCodec, scope)
-            val binding = indexedSettingBindings(settings).getValue("design_style")
-            assertEquals(SettingValue.Number(0), binding.read())
-            binding.write(SettingValue.Number(1))
-            assertEquals(SettingValue.Number(1), binding.read())
-            assertEquals(1, prefs.values["design_style"])
-            binding.write(SettingValue.Number(3))
-            assertEquals(3, SettingsStateHolder.create(prefs, TestHistoryCodec, scope).designStyle)
-            assertEquals(1, settings.colorStyle)
+            assertFalse(indexedSettingBindings(settings).containsKey("design_style"))
+            assertEquals(1, settings.designStyle)
+            assertEquals(0, settings.colorStyle)
             assertEquals(2, settings.interfaceStyle)
+            // 兼容层忽略写入并顺手清掉旧版遗留的偏好键。
+            settings.designStyle = 0
+            settings.colorStyle = 1
+            settings.interfaceStyle = 0
+            assertFalse(prefs.contains("design_style"))
+            assertFalse(prefs.contains("color_style"))
+            assertFalse(prefs.contains("interface_style"))
         } finally { scope.cancel() }
     }
 

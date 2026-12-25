@@ -36,13 +36,12 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.searchSuggestionItem
             SectionHeader(title = "搜索建议", action = null, onAction = null)
         }
         item(key = "suggest-list") {
-            val classic = TeakUiStyle.isClassic
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(TeakUiStyle.design.cardShape(teakContainerShape(18.dp)))
+                    .clip(TeakUiStyle.design.cardShape(teakContainerShape(20.dp)))
                     .background(colors.surfaceContainer)
-                    .padding(horizontal = if (classic) 16.dp else 14.dp, vertical = 4.dp),
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
             ) {
                 suggestions.forEachIndexed { index, word ->
                     Row(
@@ -50,15 +49,15 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.searchSuggestionItem
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
                             .clickable(interactionSource = null, indication = null) { onPickKeyword(word) }
-                            .padding(vertical = 8.dp, horizontal = 2.dp),
+                            .padding(vertical = 10.dp, horizontal = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         SearchSuggestGlyph()
                         Spacer(Modifier.width(10.dp))
                         Text(
                             text = word,
-                            color = colors.onBackground,
-                            fontSize = 13.5.sp,
+                            color = colors.onSurface,
+                            fontSize = 15.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
@@ -76,7 +75,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.searchSuggestionItem
 }
 
 /** 板块之间的留白：热搜 / 搜索记录 / 搜索发现三块统一用它，避免看起来挤在一起。 */
-private val SearchSectionGap = 22.dp
+private val SearchSectionGap = 24.dp
 
 /** 热搜：两列（每行两个）排列，和搜索发现共用同一套网格。 */
 internal fun androidx.compose.foundation.lazy.LazyListScope.searchHotItems(
@@ -88,18 +87,17 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.searchHotItems(
         SectionHeader(title = "热搜", action = null, onAction = null)
     }
     item(key = "hot-grid") {
-        val classic = TeakUiStyle.isClassic
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(TeakUiStyle.design.cardShape(teakContainerShape(18.dp)))
+                .clip(TeakUiStyle.design.cardShape(teakContainerShape(20.dp)))
                 .background(colors.surfaceContainer)
-                .padding(horizontal = if (classic) 16.dp else 14.dp, vertical = 6.dp),
+                .padding(horizontal = 16.dp, vertical = 6.dp),
         ) {
             hot.chunked(2).forEach { row ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     row.forEach { word ->
                         HotWordCell(
@@ -149,12 +147,15 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.searchHistoryItems(
                 actionDanger = true,
                 primaryAction = "取消",
                 onPrimaryAction = onCancelEdit,
+                bottomPadding = 2.dp,
             )
         } else {
             SectionHeader(
                 title = "搜索记录",
                 action = "清空",
                 onAction = onClearHistory,
+                clearIcon = true,
+                bottomPadding = 2.dp,
             )
         }
     }
@@ -164,7 +165,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.searchHistoryItems(
             Text(
                 text = "搜索记录已全部删除",
                 color = colors.onBackgroundVariant,
-                fontSize = 13.sp,
+                fontSize = 14.sp,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
             Spacer(Modifier.height(SearchSectionGap))
@@ -172,33 +173,15 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.searchHistoryItems(
         return
     }
     item(key = "history-pills") {
-        val classic = TeakUiStyle.isClassic
+        // MIUIX / Megurine 搜索历史不套大卡片：胶囊直接铺在页面背景上，
+        // 也不对内容做 clip，第一行勾选图标能完整压在胶囊右上外沿。
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(
-                    if (flat) Modifier
-                    else Modifier
-                        // 顶部不留 padding、也不对内容做 clip：第一行的勾选图标本来就要
-                        // 压在胶囊上沿外，clip 会把它切掉。圆角只画在背景上。
-                        .background(
-                            colors.surfaceContainer,
-                            TeakUiStyle.design.cardShape(teakContainerShape(18.dp)),
-                        )
-                        .padding(
-                            start = if (classic) 16.dp else 14.dp,
-                            end = if (classic) 16.dp else 14.dp,
-                            bottom = 12.dp,
-                        ),
-                )
-                // 删除后卡片高度也平滑收缩，避免最后一行被瞬间裁掉。
                 .animateContentSize(
                     animationSpec = tween(320, easing = FastOutSlowInEasing),
                 ),
         ) {
-            // 顶部 padding 去掉后，用普通占位把记录顶回原位；Spacer 不参与任何裁剪，
-            // 第一行勾选图标仍能压在胶囊上沿外。
-            if (!flat) Spacer(Modifier.height(12.dp))
             HistoryPillsFlow(
                 history = history,
                 colors = colors,
@@ -234,18 +217,17 @@ private fun KeywordGrid(
     colors: top.yukonga.miuix.kmp.theme.Colors,
     onPickKeyword: (String) -> Unit,
 ) {
-    val classic = TeakUiStyle.isClassic
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(TeakUiStyle.design.cardShape(teakContainerShape(18.dp)))
+            .clip(TeakUiStyle.design.cardShape(teakContainerShape(20.dp)))
             .background(colors.surfaceContainer)
-            .padding(horizontal = if (classic) 16.dp else 14.dp, vertical = 6.dp),
+            .padding(horizontal = 16.dp, vertical = 6.dp),
     ) {
         words.chunked(2).forEach { row ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 row.forEach { word ->
                     HotWordCell(

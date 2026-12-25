@@ -15,6 +15,10 @@ import com.aritxonly.bdfun.feature.message.application.MessageSessionsUiState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -65,6 +69,15 @@ private fun MessagePrivateSessionMenu(
     onMutate: (SessionAction) -> Unit,
 ) {
     val target = menu.selected
+    // 玻璃菜单外壳会在 visible=false 后保留约 480ms 播完退场弹簧，而 dismiss 会立刻清空
+    // menu.selected；退场期间必须继续渲染最后一次目标，否则菜单项先瞬间变空、只剩空壳收缩。
+    var exitTarget by remember { mutableStateOf(target) }
+    if (target != null) exitTarget = target
+    val renderTarget = target ?: exitTarget
+    val menuVisible = menu.sessionMenuVisible && target != null
+    var exitEnabled by remember { mutableStateOf(enabled) }
+    if (menuVisible) exitEnabled = enabled
+    val renderEnabled = if (target != null) enabled else exitEnabled
     val dismiss = {
         menu.sessionMenuVisible = false
         menu.selected = null
@@ -74,28 +87,29 @@ private fun MessagePrivateSessionMenu(
         onMutate(it)
     }
     TeakGlassMenu(
-        visible = menu.sessionMenuVisible && target != null,
+        visible = menuVisible,
         onDismiss = dismiss,
         anchorInWindow = menu.sessionAnchor,
     ) {
-        if (target != null) {
+        val item = renderTarget
+        if (item != null) {
             TeakMenuItem(
-                text = if (target.pinned) "取消置顶" else "置顶会话", enabled = enabled,
+                text = if (item.pinned) "取消置顶" else "置顶会话", enabled = renderEnabled,
                 onClick = { select(SessionAction.Pin) },
             )
-            if (target.sessionType == 1) {
+            if (item.sessionType == 1) {
                 TeakMenuItem(
-                    text = if (target.muted) "关闭免打扰" else "消息免打扰", enabled = enabled,
+                    text = if (item.muted) "关闭免打扰" else "消息免打扰", enabled = renderEnabled,
                     onClick = { select(SessionAction.Mute) },
                 )
             }
-            if (target.talkerId > 0) {
+            if (item.talkerId > 0) {
                 TeakMenuItem(
                     text = "标为已读",
-                    enabled = enabled && (target.unread > 0 || target.preferences.unreadDot),
+                    enabled = renderEnabled && (item.unread > 0 || item.preferences.unreadDot),
                     onClick = { select(SessionAction.Read) },
                 )
-                TeakMenuItem(text = "删除会话", enabled = enabled, onClick = {
+                TeakMenuItem(text = "删除会话", enabled = renderEnabled, onClick = {
                     menu.sessionMenuVisible = false
                     menu.confirmDelete = true
                 })

@@ -56,7 +56,15 @@ class SpaceActivity : BdFunActivity() {
         val page = ViewModelProvider(this, viewModelFactory {
             initializer { SpacePageViewModel(AppGraph.spacePageResources(mid)) }
         })[SpacePageViewModel::class.java]
-        setContent { SpacePageContent(mid, route, page, this@SpaceActivity) }
+        setContent {
+            // UP 主页是独立 Compose 树，需要像直播间一样显式装配设置投影与富文本依赖。
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings provides AppGraph.settings,
+                com.aritxonly.bdfun.ui.LocalRichTextDependencies provides AppGraph.richTextDependencies,
+            ) {
+                SpacePageContent(mid, route, page, this@SpaceActivity)
+            }
+        }
     }
 }
 

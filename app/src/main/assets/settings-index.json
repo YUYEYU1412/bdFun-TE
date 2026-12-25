@@ -25,76 +25,12 @@
                 "value": 2
               }
             ]
-          },
-          {
-            "pref_name": "color_style",
-            "type": "dropdown",
-            "title": "色彩风格",
-            "default": 0,
-            "options": [
-              {
-                "title": "AC 粉",
-                "value": 0
-              },
-              {
-                "title": "Hyper 蓝",
-                "value": 1
-              },
-              {
-                "title": "XM 橙",
-                "value": 2
-              },
-              {
-                "title": "OP 绿",
-                "value": 3
-              }
-            ]
-          },
-          {
-            "pref_name": "design_style",
-            "type": "dropdown",
-            "title": "设计风格",
-            "cloud_managed": true,
-            "default": 0,
-            "options": [
-              { "title": "自动", "value": 0 },
-              { "title": "HyperOS（推荐）", "value": 1 },
-              { "title": "ColorOS", "value": 2 },
-              { "title": "OriginOS", "value": 3 }
-            ]
-          },
-          {
-            "pref_name": "interface_style",
-            "type": "dropdown",
-            "title": "界面风格",
-            "default": 2,
-            "options": [
-              {
-                "title": "现代",
-                "value": 2
-              },
-              {
-                "title": "哔哩哔哩",
-                "value": 0
-              },
-              {
-                "title": "经典",
-                "value": 1
-              }
-            ]
           }
         ]
       },
       {
         "title": "界面效果",
         "settings": [
-          {
-            "pref_name": "blur",
-            "type": "switch",
-            "title": "高级材质",
-            "subtitle": "Deadliner 自研玻璃渲染管线，如使用时卡顿可尝试关闭",
-            "default": true
-          },
           {
             "pref_name": "animations_enabled",
             "type": "switch",
@@ -120,13 +56,6 @@
             "type": "switch",
             "title": "点击底栏回顶并刷新",
             "default": true
-          },
-          {
-            "pref_name": "bottom_bar_raise",
-            "type": "switch",
-            "title": "抬高底栏",
-            "default": false,
-            "subtitle": "解决未开启安卓导航条时底栏位置过低的问题"
           },
           {
             "pref_name": "font_scale",
@@ -170,22 +99,11 @@
             "visible_when": "scroll_top_enabled"
           },
           {
-            "pref_name": "scroll_top_pages",
-            "type": "page_switches",
+            "pref_name": "scroll_top_pages_entry",
+            "type": "action",
             "title": "回到顶部控件显示页面",
-            "storage": "settings",
-            "default": [
-              "home",
-              "dynamic",
-              "live",
-              "pgc",
-              "comment",
-              "space",
-              "library",
-              "message",
-              "message_detail",
-              "video_detail"
-            ],
+            "storage": "none",
+            "default": "",
             "visible_when": "scroll_top_enabled"
           }
         ]
@@ -861,6 +779,13 @@
             "storage": "none",
             "default": "",
             "visible_when": "extension:recommendation_error"
+          },
+          {
+            "pref_name": "home_channels_entry",
+            "type": "action",
+            "title": "首页频道",
+            "storage": "none",
+            "default": ""
           }
         ]
       },
@@ -911,6 +836,19 @@
               }
             ],
             "visible_when": "dynamic_auto_play"
+          },
+          {
+            "pref_name": "dynamic_tabs_entry",
+            "type": "action",
+            "title": "动态类型",
+            "storage": "none",
+            "default": ""
+          },
+          {
+            "pref_name": "show_space_shop",
+            "type": "switch",
+            "title": "显示 UP 主页小店",
+            "default": true
           }
         ]
       },
@@ -950,169 +888,51 @@
     "route": "settings/mine",
     "groups": [
       {
-        "title": "入口与预览",
+        "title": "板块显示与顺序",
         "settings": [
           {
-            "pref_name": "history",
-            "type": "mine_switch",
-            "title": "展开历史记录",
-            "storage": "mine_layout",
-            "default": false
-          },
-          {
-            "pref_name": "favorites",
-            "type": "mine_switch",
-            "title": "展开我的收藏",
-            "storage": "mine_layout",
-            "default": false
-          },
-          {
-            "pref_name": "watch_later",
-            "type": "mine_switch",
-            "title": "展开稍后再看",
-            "storage": "mine_layout",
-            "default": false
-          },
-          {
-            "pref_name": "sent_history_entry",
-            "type": "switch",
-            "title": "显示「我的评论与弹幕」入口",
-            "default": true
+            "pref_name": "mine_layout_entry",
+            "type": "action",
+            "title": "我的页板块",
+            "storage": "none",
+            "default": ""
           }
         ]
       }
     ]
   },
   {
+    "name": "检查更新",
+    "route": "settings/update",
+    "groups": [
+      {
+        "title": "更新",
+        "settings": [
+          {
+            "pref_name": "update_entry",
+            "type": "action",
+            "title": "检查更新",
+            "storage": "none",
+            "default": ""
+          }
+        ]
+      }
+    ],
+    "layout": "settings"
+  },
+  {
     "name": "关于",
     "route": "settings/about",
     "groups": [
       {
-        "title": "应用信息",
-        "settings": [
-          {
-            "pref_name": "app_identity",
-            "type": "app_identity",
-            "title": "bdFun",
-            "storage": "none",
-            "default": ""
-          }
-        ]
-      },
-      {
-        "title": "开发者",
-        "settings": [
-          {
-            "pref_name": "developer_aritx",
-            "type": "developer",
-            "title": "AritxOnly",
-            "storage": "none",
-            "default": ""
-          },
-          {
-            "pref_name": "developer_teak",
-            "type": "developer",
-            "title": "Teak",
-            "storage": "none",
-            "default": ""
-          }
-        ]
-      },
-      {
-        "title": "贡献者",
-        "settings": [
-          {
-            "pref_name": "contributor_xubu",
-            "type": "developer",
-            "title": "xu-bu",
-            "storage": "none",
-            "default": ""
-          },
-          {
-            "pref_name": "contributor_maochenyu",
-            "type": "developer",
-            "title": "maochenyu-me",
-            "storage": "none",
-            "default": ""
-          }
-        ]
-      },
-      {
-        "title": "版本信息",
-        "settings": [
-          {
-            "pref_name": "version",
-            "type": "version",
-            "title": "版本",
-            "storage": "none",
-            "default": ""
-          },
-          {
-            "pref_name": "version_snapshot",
-            "type": "version",
-            "title": "快照",
-            "storage": "none",
-            "default": ""
-          },
-          {
-            "pref_name": "build_time",
-            "type": "version",
-            "title": "编译时间",
-            "storage": "none",
-            "default": ""
-          }
-        ]
-      },
-      {
         "title": "关于",
         "settings": [
           {
-            "pref_name": "discussion",
+            "pref_name": "about_entry",
             "type": "action",
-            "title": "加入 Telegram 群组",
+            "title": "关于 bdFun TE",
             "storage": "none",
             "default": ""
-          },
-          {
-            "pref_name": "qq_group",
-            "type": "action",
-            "title": "加入 QQ 群聊",
-            "storage": "none",
-            "default": ""
-          },
-          {
-            "pref_name": "help",
-            "type": "action",
-            "title": "帮助中心",
-            "storage": "none",
-            "default": ""
-          },
-          {
-            "pref_name": "credits",
-            "type": "action",
-            "title": "引用",
-            "storage": "none",
-            "default": ""
-          },
-          {
-            "pref_name": "project",
-            "type": "action",
-            "title": "项目地址",
-            "storage": "none",
-            "default": ""
-          }
-        ]
-      },
-      {
-        "title": "调试",
-        "settings": [
-          {
-            "pref_name": "logs",
-            "type": "action",
-            "title": "日志抓取",
-            "storage": "none",
-            "default": "",
-            "visible_when": "debug"
           }
         ]
       }

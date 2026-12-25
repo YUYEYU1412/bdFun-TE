@@ -72,7 +72,8 @@ internal fun SpaceTopChrome(state: SpaceChromeState, onBack: () -> Unit) {
         }
     }
     val tabs: @Composable (Dp) -> Unit = { itemWidth ->
-        TeakPagerTabs(options = listOf("主页", "动态", "投稿", "小店"), selected = state.selected,
+        val options = spaceTabOptions(com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings.current.showSpaceShop)
+        TeakPagerTabs(options = options, selected = state.selected.coerceIn(0, options.lastIndex),
             onSelect = { state.onSelect(it) }, position = state.position, itemWidth = itemWidth,
             materialProgress = if (state.wide) 1f
                 else com.aritxonly.teakui.chrome.rememberManualProgress(state.headerProgress, 280f))

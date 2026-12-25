@@ -17,8 +17,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -54,8 +54,6 @@ internal class FeedUpVisual(
     /** 退让层要画的「切页前那一份列表」及其滚动位置。 */
     val underlayItems: List<FeedItem>,
     val underlayList: LazyStaggeredGridState,
-    /** 动态页那张头像卡片用的环：固定停在「全部动态」，和 UP 页的动环是两份状态。 */
-    val cardRing: FeedAvatarRingState,
     /** 顶部下拉退出手势：跟手倒放同一套一镜到底。 */
     val pull: FeedUpPullController,
     val enterUp: (Long) -> Unit,
@@ -140,11 +138,8 @@ internal fun rememberFeedUpTransition(
 ): FeedUpVisual {
     val upFocus = state.filterMid != null
     val control = rememberFeedUpControl(state, tabKey, loggedIn, scope, upFocus, onProgress)
-    // 卡片顶上边距是「顶栏高 + 8dp」、内部还有 14dp，新顶栏只有 4dp：
-    // 把 UP 页整块下移这个差值起步，头像看起来就是从列表里那张卡片升上来的。
+    // 头像行固定在分段栏下方，UP 页整块从那一行升到顶栏；起步下移同一段距离。
     val risePx = with(LocalDensity.current) { (FeedTopBarHeight + 16.dp).toPx() }
-    // 转场期间新旧两行头像同时在场：卡片静态环和 UP 页的动环必须是两份状态。
-    val cardRing = remember { FeedAvatarRingState() }
     return FeedUpVisual(
         upFocus = upFocus,
         entryMid = control.entryMid,
@@ -154,7 +149,6 @@ internal fun rememberFeedUpTransition(
         risePx = risePx,
         underlayItems = control.underlayItems,
         underlayList = control.underlayList,
-        cardRing = cardRing,
         pull = control.pull,
         enterUp = control.enterUp,
         exitUp = control.exitUp,
@@ -215,12 +209,15 @@ private fun rememberFeedUpControl(
         tween(0)
     }
     var progress by remember { mutableFloatStateOf(if (upFocus) 1f else 0f) }
-    // 主壳顶部 segment 不能自己跑一条补间：这里把内容正在用的进度原样上报。
+    // 主壳顶部 segment 不能自己跑一条补间：每次写进度就同帧同步上报，
+    // 不走 snapshotFlow 异步中转，避免一镜到底时顶栏比内容晚一帧。
     val reportProgress by rememberUpdatedState(onProgress)
-    val readProgress = remember { { progress } }
-    LaunchedEffect(readProgress) {
-        snapshotFlow { readProgress() }.collect { reportProgress(it) }
+    val updateProgress: (Float) -> Unit = { value ->
+        progress = value
+        reportProgress(value)
     }
+    SideEffect { reportProgress(progress) }
+    val readProgress = remember { { progress } }
     val density = LocalDensity.current
     val distancePx = with(density) { FeedUpExitPullDistance.toPx() }
     val flingPx = with(density) { FeedUpExitFlingVelocity.toPx() }
@@ -228,7 +225,7 @@ private fun rememberFeedUpControl(
         FeedUpPullController(
             scope = scope,
             progress = { progress },
-            setProgress = { progress = it },
+            setProgress = updateProgress,
             distancePx = distancePx,
             flingVelocityPx = flingPx,
             spec = spec,
@@ -282,13 +279,14 @@ internal fun FeedUpLayers(
                 .teakSearchUnderlay(up.progress, alpha = { 1f - up.progress() }),
         ) {
             val content: @Composable () -> Unit = {
-                FeedContent(state, statusTop, actions, underlayMedia, up.cardRing, up.enterUp, up.exitUp,
+                FeedContent(state, statusTop, actions, underlayMedia, up.enterUp, up.exitUp,
                     items = if (up.upFocus) up.underlayItems else state.items,
                     listState = if (up.upFocus) up.underlayList else state.listState)
             }
             if (up.upFocus) {
                 content()
             } else {
+                val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 736
                 com.aritxonly.bdfun.feature.home.presentation.AppPullToRefresh(
                     isRefreshing = showRefresh.value && state.refreshing,
                     onRefresh = {
@@ -298,7 +296,10 @@ internal fun FeedUpLayers(
                         }
                     },
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(top = statusTop + FeedTopBarHeight),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                        top = statusTop + FeedTopBarHeight + if (wide) 8.dp
+                            else FeedAvatarCardGap + FeedAvatarCardHeight + FeedAvatarCardGap,
+                    ),
                     content = content,
                 )
             }

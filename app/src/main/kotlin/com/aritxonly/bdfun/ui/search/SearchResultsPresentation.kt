@@ -8,8 +8,14 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlin.math.abs
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -36,14 +42,31 @@ internal data class SearchResultsPresentation(
 @Composable
 internal fun rememberSearchResultsPresentation(tab: Int, onTabChange: (Int) -> Unit): SearchResultsPresentation {
     val pagerState = rememberPagerState(pageCount = { 5 })
+    val latestOnTabChange by rememberUpdatedState(onTabChange)
+    // 点击 tab 是唯一驱动：tab 变则取消上一段翻页动画并滑向新目标。
+    // 不能只比 currentPage：取消动画后可能停在两页之间（currentPage 已是目标但偏移未归零），
+    // 必须连 currentPageOffsetFraction 一起判，否则页面会卡在半路。
+    var animating by remember { mutableStateOf(false) }
     LaunchedEffect(tab) {
-        if (pagerState.currentPage != tab) pagerState.animateScrollToPage(tab, animationSpec = PageClickSpec)
+        if (pagerState.currentPage == tab && abs(pagerState.currentPageOffsetFraction) < .001f) return@LaunchedEffect
+        animating = true
+        try {
+            pagerState.animateScrollToPage(tab, animationSpec = PageClickSpec)
+        } finally {
+            animating = false
+        }
     }
-    // 只认稳定落页，避免从「视频」快速点到「用户」时，把动画中间页写回 tab 造成两页各露一半。
-    // 不能在 effect 启动时拿当前 settledPage 和 tab 比较：点 Tab 的瞬间两者必然不同，
-    // 会把刚设置的 tab 立刻改回去，动画还没开始就被取消了。
+    // 只在非程序动画触发的滚动结束时回写 tab：用户手横滑分页时同步选中项；
+    // 快速连点取消上一段动画产生的 currentPage/settledPage 绝不回写，避免覆盖刚点的选项。
     LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }.collect(onTabChange)
+        var trackingUserScroll = false
+        snapshotFlow { pagerState.isScrollInProgress }.distinctUntilChanged().collect { scrolling ->
+            if (scrolling && !animating) trackingUserScroll = true
+            if (!scrolling && trackingUserScroll) {
+                trackingUserScroll = false
+                latestOnTabChange(pagerState.currentPage)
+            }
+        }
     }
     // 指示器跟随手指：左右滑时不是等松手才跳过去。
     val position = remember {

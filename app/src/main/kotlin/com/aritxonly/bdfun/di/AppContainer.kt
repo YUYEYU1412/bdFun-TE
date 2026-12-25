@@ -16,7 +16,6 @@ import com.aritxonly.bdfun.infra.bili.BiliAccountRepository
 import com.aritxonly.bdfun.infra.bili.BiliCommentRepository
 import com.aritxonly.bdfun.infra.bili.BiliFeedRepository
 import com.aritxonly.bdfun.BuildConfig
-import com.aritxonly.bdfun.AppThemePalette
 import com.aritxonly.bdfun.core.application.rollout.RemoteSettingsController
 import com.aritxonly.bdfun.data.*
 import com.aritxonly.teakui.settings.TeakDebugLog
@@ -28,7 +27,6 @@ internal class AppContainer(
     context: Context?,
     private val remoteSettings: RemoteSettingsController,
 ) {
-    val themePalette = AppThemePalette { settings.colorStyle }
     private var closed = false
     private val presentationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val videoCache = context?.let { app ->
@@ -332,11 +330,6 @@ internal class AppContainer(
             mid, com.aritxonly.bdfun.infra.bili.BiliSpaceRepository(api),
             { !closed && sessionController.identity == identity })
     }, { it.close() })
-    fun onboardingStateHolder(scope: CoroutineScope, step: Int) =
-        com.aritxonly.bdfun.feature.onboarding.application.OnboardingStateHolder(
-            settings.repository.appearance, settings.repository.general,
-            settings.state.map { Unit }, scope, step,
-        )
     val videoStateFactory by lazy {
         com.aritxonly.bdfun.feature.video.application.VideoStateFactory(
             videoEntryRepository, videoRepository, videoPlaybackRepository, videoMetadataRepository,

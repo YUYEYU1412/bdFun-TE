@@ -16,7 +16,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import com.aritxonly.teakui.chrome.ProgressiveTopBarMaterial
 import com.aritxonly.teakui.chrome.TeakPageMaterialFrom
-import com.aritxonly.teakui.chrome.TeakPageScrollState
 import com.aritxonly.teakui.material.LocalTeakBackdrop
 import kotlin.math.abs
 
@@ -37,8 +36,6 @@ internal fun BoxScope.MainTopBarChrome(
     /** 这个顶栏属于 pager 的第几页：首页三段都是 0，动态页是 1。 */
     pageIndex: Int,
     pageFloat: () -> Float,
-    /** 该页自己的滚动进度（直播/番剧用各自的 chrome）。 */
-    surface: TeakPageScrollState,
     /** 本页没有搜索框时（动态页），搜索页盖上来要把顶栏一起淡掉，而不是硬切。 */
     fadesWhenSearchOpens: Boolean = false,
     /**
@@ -48,6 +45,8 @@ internal fun BoxScope.MainTopBarChrome(
     extraAlpha: () -> Float = { 1f },
     /** 多行顶栏只让背景材质按单行高度铺；null 表示按内容高度（默认）。 */
     materialContentHeightLimit: androidx.compose.ui.unit.Dp? = null,
+    /** 由页面内部横滑位置算出的平滑模糊进度（首页分段左右划用）。 */
+    materialScrollProgress: Float? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val ui = shell.ui
@@ -86,7 +85,10 @@ internal fun BoxScope.MainTopBarChrome(
                     },
             ) {
                 ProgressiveTopBarMaterial(
-                    scrollProgress = if (ui.showSearch) shell.chrome.search.materialProgress else surface.materialProgress,
+                    // 页面内左右划按手指位置在相邻分段间插值；主壳换页两页顶栏共用插值进度，
+                    // 模糊都在切换过程中渐变，而不是等落页才跳变。
+                    scrollProgress = if (ui.showSearch) shell.chrome.search.materialProgress
+                    else materialScrollProgress ?: shell.blendedTopBarMaterialProgress(),
                     onMaterialHeightPx = { px -> if (px != materialHeightPx) materialHeightPx = px },
                     materialContentHeightLimit = materialContentHeightLimit,
                     modifier = Modifier.fillMaxWidth(),

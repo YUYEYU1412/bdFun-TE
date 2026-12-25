@@ -770,7 +770,7 @@ scrollable 默认 false，maxVisibleItems 默认 3；开启并超限时启用内
 
 哔哩哔哩布局（`TeakStyle.Official`）的首页推荐网格，首行卡片与分段 Tab 之间额外加 5dp（`HomeVideoGrid` 的 `sectionGap`）；HyperOS 4 与经典布局保持原间距。
 
-头像点缀与大会员胶囊统一在 `ui/AccountBadges.kt`：`AccountVipBadge` 是个人空间与「我的」页共用的粉底白字/灰底胶囊（8.5sp、5×1dp 内边距），`BoxScope.AvatarAccent(outerSize)` 负责弧线+圆点并按外径等比缩放（canvas = outer−2dp、stroke = outer×0.03125、dot = outer×0.0833、dot 偏移 = 0.401/0.281 倍外径）。个人空间用 96dp，我的页用 76dp；不要再在任何页面单独复制弧线或大会员样式。
+大会员胶囊统一在 `ui/AccountBadges.kt`：`AccountVipBadge` 是个人空间与「我的」页共用的粉底白字/灰底胶囊（8.5sp、5×1dp 内边距），不要在页面里单独复制。头像外原先的 `AvatarAccent` 弧线+圆点点缀已于 2026-12-25 按用户要求整体移除（`AccountBadges.kt`、`MineProfileCard.kt`、`SpaceProfileAvatar.kt`），仅保留与页面背景同色的 5dp 留白描边与直播角标 `LiveBadge`；不要再恢复弧线。
 
 ### 2026-11-18 首页影视页
 
@@ -784,7 +784,7 @@ scrollable 默认 false，maxVisibleItems 默认 3；开启并超限时启用内
 
 宽屏限宽：`ui/FeedLayout.kt` 新增 `RecommendedCardMinWidth/MaxWidth`（180/260），与首页推荐、直播共用；收藏/历史/稍后再看和收藏内搜索的宽屏网格由 280..560 改为这组常量，只加列不拉长卡片。
 
-横屏个人空间：`WideSpaceProfile` 改为直接复用 `SpaceProfileAvatar`（含 `AvatarAccent` 弧线点缀）和 `SpaceProfileBadges`（LV 图片、大会员胶囊、粉丝牌同一行），竖屏组件不变。
+横屏个人空间：`WideSpaceProfile` 改为直接复用 `SpaceProfileAvatar`（弧线点缀后已移除，现为纯头像+直播角标）和 `SpaceProfileBadges`（LV 图片、大会员胶囊、粉丝牌同一行），竖屏组件不变。
 
 验证：`:app:compileDebugKotlin`、`:app:lintDebug`、`:app:assembleDebug`、`:app:assembleRelease`、`:app:testDebugUnitTest`、`:core:domain:test`、`:core:application:test`、`checkLayering` 全部通过；模拟器实测热门分页/加载更多、收藏页顶部下拉时标题不动、上滑时标题正常推走、横屏空间头像点缀与三种标识。Windows 下直接跑 `checkLayering` 会被 Python 默认 GBK 读 UTF-8 源码卡住，需设置 `PYTHONUTF8=1`（CI 的 Linux 环境不需要）。
 
@@ -1107,3 +1107,21 @@ bdFun 通用图标使用 `TeakIcons.*`，已有的 `AdaptiveTeakUIIcons.current`
 - 个人空间投稿“播放全部”先用已加载第一页起播，后台用队列 generation 补全分页并更新本地合集，不再导航前 await 全部投稿；mode 2 合集保持原行为。
 - `InAppWebActivity` 删除；`openInAppWebPage` 仅走默认浏览器 CustomTab/ACTION_VIEW，只有登录 `WebLoginScreen` 保留 WebView。
 - 验证：`:app:assembleDebug`、`:app:testDebugUnitTest`、`:feature:video:testDebugUnitTest`、`:infra:bili:testDebugUnitTest`、`:core:domain:test`、`checkLayering`（PSI 0 violations）通过。UI 效果与起播手感需真机复核。
+
+### 2026-12-25 小窗边界：不做自动迷你画中画
+
+- 不模拟 PiliPlus 的「整应用连续缩小成迷你画中画」：不接管自由小窗系统返回、不调用 goHome 收任务、不设置 `PictureInPictureParams.setAutoEnterEnabled(true)`，也不给 MainActivity 加 `resizeableActivity`/`supportsPictureInPicture`。退出行为保持原版：画中画只由「退出视频页播放控件」「全屏画中画按钮」以及用户主动勾选的「后台播放默认画中画」触发。
+- 保留自由小窗的系统适配修复：`FreeformWindowState` + `BdFunActivity.applyFreeformBarColors` 让底部三按钮可见、根节点 `WindowInsets.systemBars` 避让顶部操作杆和底部三按钮、`Insets.kt` 在自由窗下不叠加状态栏兜底高度。
+- 画中画参数统一走 `SmallWindowPip.pipParams()`（PiliPlus 三枚图标），`observePipPlaybackState()` 随播放状态刷新暂停/播放图标；`MediaActionReceiver` 保持 `exported=true` 以接收系统控制。
+
+### 2026-12-25 正式版 1.0.0 与发布签名
+
+- `app/build.gradle.kts` 默认 `releaseVersion = 1.0.0`（versionCode 10000）；正式签名读项目根目录 `keystore.properties`，指向 `bdfunte-release.jks`（别名 `bdfunte`，RSA 4096 / PKCS12，有效期至 2054-05-12，SHA1 `C9:41:7D:AC:09:B5:F4:BC:B1:9F:CB:D0:1E:30:8B:7A:DD:6A:47:1A`）。两者均被 `.gitignore` 忽略；后续正式版必须用同一证书签名，否则无法覆盖安装。
+- 正式包命令 `:app:assembleRelease`；若离线缓存缺 `org.jetbrains.kotlin:compose-group-mapping:2.4.21`，需在联网模式构建，并用当前代理端口覆盖全局 `~/.gradle/gradle.properties` 里可能失效的 `systemProp.https.proxyPort`。
+### 2026-12-25 开屏 OOBE 与检查更新（bdFun TE）
+
+- 开屏改为 Megurine TE 同款单次展开 OOBE：`presentation/onboarding/TeakOobeHost.kt` 包住 `MainActivity` 的 `BdFunApp`，极光背景 + `OobeLightShader` 流光 + 从屏幕正中字标向外扩散的粉色光晕 + 直接复用现成纯白字母图标 `bdfun_about_mark`（不加 tint、`fillMaxWidth(0.52f).aspectRatio(1368f / 646f)` 按整屏几何中心居中，不套 `WindowInsets.safeDrawing` 以免顶部状态栏/底部导航非对称 inset 把视觉中心往下推；仅底部继续按钮单独避让安全区，不显示额外 `bdFun TE` 文字；`bdfun_splash` 仍保留给 `SplashWallpaper`）+ 圆形继续按钮，点击后截取主界面首帧并走 `NavTransitions.Expansion` 展开进入主页；`OobeStore` 按 `versionCode@OobeRevision` 每版本展示一次，`MainActivity.EXTRA_FORCE_OOBE` 用于设置里回放。MainActivity 直接是 LAUNCHER；旧的 `TermsActivity`、`OnboardingStateHolder` 与全部多步引导页（重要提醒 / 条款 / 基础设置 / 完成页）已删除，不要恢复。
+- 更新逻辑删除上游 `QxTeak/bdFun` 检查（`GithubUpdateRepository`、`UpdateStartupCheck`、`StartupUpdateDialog`、`UpdateStateHolder`、`ChangelogActivity` 及旧 `UpdatePage`/`ChangelogScreen`），改为 Megurine TE 版式：`presentation/update/TeakUpdateChecker.kt` + `TeakUpdatePage.kt`，由 `UpdateScreenRoute.kt` 装配；设置索引新增 `route = "settings/update"` 的「检查更新」一级分类直达更新页（layout 仍须在 `settings/about/root_footer` 合法集合内），不再藏进关于页二级菜单，也不再提供测试版开关。`TeakUpdateChecker.RELEASES_API` 已指向 bdFun TE 自己的 `https://api.github.com/repos/YUYEYU1412/bdFun-TE/releases?per_page=10`，启用远端检查、镜像下载与系统安装；应用内「项目主页」（`SettingsAboutContent` / `SettingsScreenRoute`）与「GitHub Issue」（`HelpScreen`）也指向该仓库，不再连接上游 `QxTeak/bdFun`。
+- `SettingsSeperationIndex` 要求 `settings-seperation.json` 的路由集合**恰好等于** `settings-index.json` 中所有非 `root_footer` 分类；新增或删除二级分类时必须同步增删一级入口，否则一级索引整体校验失败、`loadSettingsSeperation` 退化为空列表，设置首页只剩「设置」标题而列表全空。一级「检查更新」放在「应用信息」分组「关于」之后，使用 Megurine 同款 `SystemUpdate` 符号 + 紫色徽章 `#7468F0`（`SettingsSeperationIndex.Icons` 与 `SettingsCategoryIcon` 已同步登记）。
+- 消息页快捷入口卡（`MessageShortcutGroup` / `MessageShortcuts` / `MessageGlyphs`）与我的页 `MineQuickActions` 对齐 MIUIX 规格：卡片上下 12dp、图标框 30dp、矢量 26dp / 位图 24dp、图标与文字间距 8dp，不再给单条目叠加竖向 padding 或 48dp 图标框；Tab 与卡片间距仍为 14dp。
+- `TeakAnchoredGlassMenu` 在 `visible=false` 后会保留 Dialog 约 480ms 播完 Miuix 退场弹簧；因此 `MessageSessionSheets.MessagePrivateSessionMenu` 与 `MessageFeedSheet` 的 `dismiss` 虽然立刻清空 `menu.selected`，组合内必须用 `exitTarget` / `exitEnabled` 保活最后一次目标和可用态，否则退场期间菜单项瞬间变空或变灰、只剩空壳收缩。

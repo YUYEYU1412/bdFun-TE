@@ -1,5 +1,22 @@
 --- a/components/src/main/kotlin/com/aritxonly/teakui/theme/TeakContentTheme.kt
 +++ b/components/src/main/kotlin/com/aritxonly/teakui/theme/TeakContentTheme.kt
+@@ -36,7 +36,7 @@
+  * 只有显式判断 [isClassic] 的地方才会改变，没判断的地方仍然保持官方样式。
+  */
+ object TeakUiStyle {
+-    var style by mutableStateOf(0)
++    var style by mutableStateOf(2)
+ 
+     /** 0 = 官方，1 = 经典，2 = HyperOS 4（新底栏 + 搜索一镜到底）。 */
+     val current: TeakStyle get() = TeakStyle.fromStoredValue(style)
+@@ -99,5 +99,6 @@
+     val materialSpec = remember(blurEnabled, refractionEnabled) {
+         TeakMaterialSpec(
+-            enabled = blurEnabled,
++            useOfficialMiuixGlass = true,
++            enabled = true,
+             blurEnabled = blurEnabled && Build.VERSION.SDK_INT >= 33,
+             navigationTintAlpha = 0.72f,
 @@ -130,7 +130,11 @@
                  remember(base) { OriginTextStyles.applyTo(base) }
              } else base
@@ -81,18 +98,98 @@
              shape = RectangleShape,
              blurRadius = blurRadius,
              gradient = TeakBarProgressiveBlur,
+diff --git a/theme-hyper/src/main/kotlin/com/aritxonly/teakui/hyper/HyperProgressiveTopBar.kt b/theme-hyper/src/main/kotlin/com/aritxonly/teakui/hyper/HyperProgressiveTopBar.kt
+index 7083f1b..55100bc 100644
 --- a/theme-hyper/src/main/kotlin/com/aritxonly/teakui/hyper/HyperProgressiveTopBar.kt
 +++ b/theme-hyper/src/main/kotlin/com/aritxonly/teakui/hyper/HyperProgressiveTopBar.kt
-@@ -17,7 +17,7 @@
+@@ -7,22 +7,19 @@ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.State
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.draw.drawWithContent
+-import androidx.compose.ui.graphics.BlendMode
+ import androidx.compose.ui.graphics.Brush
+ import androidx.compose.ui.graphics.Color
+-import androidx.compose.ui.graphics.CompositingStrategy
+ import androidx.compose.ui.graphics.RectangleShape
+ import androidx.compose.ui.graphics.graphicsLayer
+ import androidx.compose.ui.graphics.luminance
  import com.aritxonly.teakui.adapter.ProgressiveTopBarLayers
  import com.aritxonly.teakui.adapter.ThemeImplementation
  import com.aritxonly.teakui.chrome.TeakChromeDefaults
 -import com.aritxonly.teakui.chrome.progressiveTopBarBackdrop
 +import com.aritxonly.teakui.chrome.sharedProgressiveTopBarBackdrop
  import com.aritxonly.teakui.chrome.progressiveTopBarEdgeLayer
- import com.aritxonly.teakui.material.GlassSurfaceRole
+-import com.aritxonly.teakui.material.GlassSurfaceRole
  import com.aritxonly.teakui.material.LocalTeakBackdrop
-@@ -71,7 +71,7 @@
+ import com.aritxonly.teakui.material.LocalTeakMaterialSpec
+-import com.aritxonly.teakui.material.officialMiuixGlassMaterial
++import top.yukonga.miuix.kmp.blur.progressiveTextureBlur
+ 
+ @OptIn(ThemeImplementation::class)
+ internal object HyperProgressiveTopBar : ProgressiveTopBarLayers {
+@@ -41,26 +38,42 @@ internal object HyperProgressiveTopBar : ProgressiveTopBarLayers {
+         val backdrop = LocalTeakBackdrop.current
+         if (advancedMaterial.useOfficialMiuixGlass && advancedMaterial.textureBlurEnabled &&
+             backdrop != null && top.yukonga.miuix.kmp.material.isRuntimeShaderSupported()) {
+-            // Keep the app's edge fade and scroll ownership, with the official action-bar body.
+-            Box(modifier.graphicsLayer {
+-                alpha = progress.value.coerceIn(0f, 1f)
+-                compositingStrategy = CompositingStrategy.Offscreen
+-            }.drawWithContent {
+-                drawContent()
+-                drawRect(
+-                    brush = Brush.verticalGradient(
+-                        0f to Color.White,
+-                        TeakChromeDefaults.BarBlurStartFraction to Color.White,
+-                        1f to Color.Transparent,
+-                    ),
+-                    blendMode = BlendMode.DstIn,
++            // 对齐 MIUIX GlassTopAppBar.ProgressiveTopAppBarBand：
++            // 只用一层 progressiveTextureBlur，模糊半径沿纵向从满强度平滑归零，
++            // 再叠一条多段 scrim 收尾；不再套固定半径 glass(actionBarMask) + DstIn
++            // 二次裁剪，否则会出现上下两层模糊和中间一道可见的边缘。
++            val surfaceColor = MaterialTheme.colorScheme.surface
++            val blendColors = androidx.compose.runtime.remember(surfaceColor) {
++                listOf(top.yukonga.miuix.kmp.blur.BlendColorEntry(surfaceColor.copy(alpha = 0.2f)))
++            }
++            val blurColors = top.yukonga.miuix.kmp.blur.BlurDefaults.blurColors(blendColors = blendColors)
++            val scrimBrush = androidx.compose.runtime.remember(surfaceColor) {
++                Brush.verticalGradient(
++                    0f to surfaceColor.copy(alpha = 0.50f),
++                    0.25f to surfaceColor.copy(alpha = 0.44f),
++                    0.5f to surfaceColor.copy(alpha = 0.32f),
++                    0.75f to surfaceColor.copy(alpha = 0.16f),
++                    0.9f to surfaceColor.copy(alpha = 0.05f),
++                    1f to Color.Transparent,
+                 )
+-            }.officialMiuixGlassMaterial(
+-                backdrop = backdrop,
+-                shape = RectangleShape,
+-                isDark = MaterialTheme.colorScheme.onSurface.luminance() > 0.5f,
+-                role = GlassSurfaceRole.TopBar,
+-            ))
++            }
++            Box(
++                modifier.graphicsLayer { alpha = progress.value.coerceIn(0f, 1f) }
++                    .progressiveTextureBlur(
++                        backdrop = backdrop,
++                        shape = RectangleShape,
++                        gradient = top.yukonga.miuix.kmp.blur.ProgressiveBlur.Top.copy(
++                            startFraction = TeakChromeDefaults.BarBlurStartFraction,
++                        ),
++                        blurRadius = 32f,
++                        colors = blurColors,
++                        enabled = true,
++                    )
++                    .drawWithContent {
++                        drawContent()
++                        drawRect(brush = scrimBrush)
++                    },
++            )
+             return
+         }
+         val usesBackdrop = advancedMaterial.enabled && backdrop != null
+@@ -71,7 +84,7 @@ internal object HyperProgressiveTopBar : ProgressiveTopBarLayers {
                  Box(
                      modifier = Modifier
                          .matchParentSize()
@@ -101,3 +198,557 @@
                  )
              }
              Box(
+diff --git a/components/src/main/kotlin/com/aritxonly/teakui/navigation/TeakFloatingTabBar.kt b/components/src/main/kotlin/com/aritxonly/teakui/navigation/TeakFloatingTabBar.kt
+index 388736c..b02b403 100644
+--- a/components/src/main/kotlin/com/aritxonly/teakui/navigation/TeakFloatingTabBar.kt
++++ b/components/src/main/kotlin/com/aritxonly/teakui/navigation/TeakFloatingTabBar.kt
+@@ -48,8 +48,8 @@ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.draw.clip
+ import androidx.compose.ui.graphics.Color
+-import androidx.compose.ui.graphics.TransformOrigin
+ import androidx.compose.ui.graphics.graphicsLayer
++import androidx.compose.ui.layout.layout
+ import androidx.compose.ui.graphics.luminance
+ import androidx.compose.ui.graphics.painter.Painter
+ import androidx.compose.ui.input.pointer.PointerEventPass
+@@ -121,10 +121,10 @@ fun TeakFloatingTabBar(
+     val isDark = themedContentColor.luminance() > 0.5f
+     val contentColor = if (isDark) Color.White else Color.Black
+     val currentSelectedIndex by androidx.compose.runtime.rememberUpdatedState(selectedIndex)
+-    val motion = remember { FloatingTabMotionState(selectedIndex) }
++    val motionScope = rememberCoroutineScope()
++    val motion = remember(motionScope) { FloatingTabMotionState(selectedIndex, motionScope) }
+     val panelReturnOffset = remember { Animatable(0f) }
+     var directPanelDragOffset: Float? by remember { mutableStateOf(null) }
+-    val motionScope = rememberCoroutineScope()
+     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
+ 
+     LaunchedEffect(selectedIndex) {
+@@ -138,8 +138,9 @@ fun TeakFloatingTabBar(
+             1f
+         },
+         animationSpec = spring(
+-            dampingRatio = Spring.DampingRatioMediumBouncy,
+-            stiffness = Spring.StiffnessMedium,
++            dampingRatio = 1f,
++            stiffness = 986.96f,
++            visibilityThreshold = 0.001f,
+         ),
+         label = "floating_tab_indicator_press_scale",
+     )
+@@ -164,17 +165,6 @@ fun TeakFloatingTabBar(
+             .height(TeakFloatingTabBarDefaults.CurrentHeight),
+     ) {
+         val panelWidthPx = constraints.maxWidth.toFloat()
+-        val stretch by animateFloatAsState(
+-            targetValue = floatingTabStretch(
+-                velocityPxPerSecond = motion.velocityPxPerSecond,
+-                tabWidthPx = constraints.maxWidth.toFloat() / items.size,
+-            ),
+-            animationSpec = spring(
+-                dampingRatio = Spring.DampingRatioNoBouncy,
+-                stiffness = Spring.StiffnessHigh,
+-            ),
+-            label = "floating_tab_indicator_velocity_stretch",
+-        )
+         Box(
+             modifier = Modifier
+                 .fillMaxSize()
+@@ -212,6 +202,9 @@ fun TeakFloatingTabBar(
+                 ) {
+                     val itemWidth = maxWidth / items.size
+                     val itemWidthPx = with(LocalDensity.current) { itemWidth.toPx() }
++                    val overhangPx = with(LocalDensity.current) {
++                        TeakFloatingTabBarDefaults.IndicatorHorizontalOverflow.toPx()
++                    }
+                     val indicatorColor = if (isDark) {
+                         Color.White.copy(alpha = 0.13f)
+                     } else {
+@@ -219,24 +212,31 @@ fun TeakFloatingTabBar(
+                     }
+                     Box(
+                         modifier = Modifier
+-                            .offset {
+-                                // 弹簧只移动指示器，在放置阶段读取位置可避免整行 Tab 逐帧重组。
+-                                val x = itemWidth * motion.visualPosition -
+-                                    TeakFloatingTabBarDefaults.IndicatorHorizontalOverflow
+-                                IntOffset(x.roundToPx(), 0)
++                            .layout { measurable, constraints ->
++                                // 前缘/后缘各自弹性回弹；统一加设计溢出后逐帧 clamp 在胶囊内：
++                                // 静止态与原版完全同位，回弹撞到边界时一边停住、另一边继续回弹。
++                                val minLeft = -overhangPx
++                                val maxRight = constraints.maxWidth.toFloat() + overhangPx
++                                val startTab = if (motion.isDragging) motion.visualPosition else motion.chipStart.value
++                                val endTab = if (motion.isDragging) motion.visualPosition + 1f else motion.chipEnd.value
++                                val start = (startTab * itemWidthPx - overhangPx)
++                                    .coerceIn(minLeft, maxRight).roundToInt()
++                                val endMin = (start + itemWidthPx).coerceAtMost(maxRight)
++                                val end = (endTab * itemWidthPx + overhangPx)
++                                    .coerceIn(endMin, maxRight).roundToInt()
++                                val width = (end - start).coerceAtLeast(0)
++                                val placeable = measurable.measure(
++                                    constraints.copy(minWidth = width, maxWidth = width),
++                                )
++                                layout(constraints.maxWidth, placeable.height) {
++                                    placeable.placeRelative(start, 0)
++                                }
+                             }
+-                            .width(
+-                                itemWidth +
+-                                    TeakFloatingTabBarDefaults.IndicatorHorizontalOverflow * 2,
+-                            )
+                             .fillMaxHeight()
+                             .graphicsLayer {
+                                 alpha = selectionAlpha
+-                                scaleX = indicatorPressScale * (1f + stretch)
++                                scaleX = indicatorPressScale
+                                 scaleY = indicatorPressScale
+-                                transformOrigin = TransformOrigin(
+-                                    floatingTabTransformOriginX(motion.velocityPxPerSecond, stretch), 0.5f,
+-                                )
+                             }
+                             .clip(TeakFloatingTabBarDefaults.IndicatorShape)
+                             .background(indicatorColor),
+@@ -373,8 +373,9 @@ private fun FloatingTabItemContent(
+     val animatedIconScale by animateFloatAsState(
+         targetValue = floatingTabSelectedIconScale(selectedPressProgress),
+         animationSpec = spring(
+-            dampingRatio = Spring.DampingRatioMediumBouncy,
+-            stiffness = Spring.StiffnessMedium,
++            dampingRatio = 0.8f,
++            stiffness = 438.65f,
++            visibilityThreshold = 0.001f,
+         ),
+         label = "floating_tab_selected_icon_scale",
+     )
+@@ -399,8 +400,13 @@ private fun FloatingTabItemContent(
+                 },
+                 targetState = selected,
+                 transitionSpec = {
+-                    (fadeIn() + scaleIn(initialScale = 0.88f))
+-                        .togetherWith(fadeOut() + scaleOut(targetScale = 1.06f))
++                    val spec = spring<Float>(
++                        dampingRatio = 0.8f,
++                        stiffness = 438.65f,
++                        visibilityThreshold = 0.001f,
++                    )
++                    (fadeIn(animationSpec = spec) + scaleIn(initialScale = 0.88f, animationSpec = spec))
++                        .togetherWith(fadeOut(animationSpec = spec) + scaleOut(targetScale = 1.06f, animationSpec = spec))
+                 },
+                 label = "floating_tab_icon",
+             ) { isSelected ->
+diff --git a/components/src/main/kotlin/com/aritxonly/teakui/navigation/TeakFloatingTabMotion.kt b/components/src/main/kotlin/com/aritxonly/teakui/navigation/TeakFloatingTabMotion.kt
+index f494705..15f76c2 100644
+--- a/components/src/main/kotlin/com/aritxonly/teakui/navigation/TeakFloatingTabMotion.kt
++++ b/components/src/main/kotlin/com/aritxonly/teakui/navigation/TeakFloatingTabMotion.kt
+@@ -1,13 +1,16 @@
+ package com.aritxonly.teakui.navigation
+ 
+ import androidx.compose.animation.core.Animatable
+-import androidx.compose.animation.core.Spring
++import androidx.compose.animation.core.SpringSpec
+ import androidx.compose.animation.core.spring
+ import androidx.compose.runtime.Stable
+ import androidx.compose.runtime.getValue
+ import androidx.compose.runtime.mutableFloatStateOf
+ import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.setValue
++import kotlinx.coroutines.CoroutineScope
++import kotlinx.coroutines.coroutineScope
++import kotlinx.coroutines.launch
+ import kotlin.math.abs
+ import kotlin.math.roundToInt
+ 
+@@ -20,6 +23,16 @@ internal object FloatingTabMotionDefaults {
+     const val SelectedIconPressedScale = 0.90f
+ }
+ 
++/**
++ * 对齐 Miuix 官方 `GlassMotion.navIndicator()` / `navIndicatorTrail()`：
++ * 前缘更快更弹、后缘略慢，形成果冻拉伸；实际绘制逐帧 clamp 在胶囊内，绝不越界。
++ */
++internal fun floatingTabEdgeSpring(leading: Boolean): SpringSpec<Float> = if (leading) {
++    spring(dampingRatio = 0.7f, stiffness = 246.74f, visibilityThreshold = 0.001f)
++} else {
++    spring(dampingRatio = 0.75f, stiffness = 157.91f, visibilityThreshold = 0.001f)
++}
++
+ internal fun floatingTabSelectedIconScale(pressProgress: Float): Float {
+     val progress = pressProgress.coerceIn(0f, 1f)
+     return 1f + (FloatingTabMotionDefaults.SelectedIconPressedScale - 1f) * progress
+@@ -63,16 +76,6 @@ internal fun floatingTabStretch(
+         ).coerceIn(0f, FloatingTabMotionDefaults.MaximumStretch)
+ }
+ 
+-internal fun floatingTabTransformOriginX(
+-    velocityPxPerSecond: Float,
+-    stretch: Float,
+-): Float {
+-    if (stretch <= 0f || velocityPxPerSecond == 0f) return 0.5f
+-    val direction = if (velocityPxPerSecond > 0f) 1f else -1f
+-    val normalizedStretch = (stretch / FloatingTabMotionDefaults.MaximumStretch).coerceIn(0f, 1f)
+-    return (0.5f + direction * normalizedStretch * 0.35f).coerceIn(0.15f, 0.85f)
+-}
+-
+ internal class FloatingTabSelectionSync {
+     private var pendingCommittedIndex: Int? = null
+ 
+@@ -97,8 +100,13 @@ internal class FloatingTabSelectionSync {
+ @Stable
+ internal class FloatingTabMotionState(
+     initialIndex: Int,
++    private val scope: CoroutineScope,
+ ) {
+     val position = Animatable(initialIndex.toFloat(), visibilityThreshold = 0.001f)
++    /** 指示器前后缘，单位为 tab，0..items.size 对应内容区；弹性回弹，布局阶段统一加溢出并 clamp。 */
++    val chipStart = Animatable(initialIndex.toFloat(), visibilityThreshold = 0.001f)
++    val chipEnd = Animatable((initialIndex + 1).toFloat(), visibilityThreshold = 0.001f)
++
+     private var directPosition: Float? by mutableStateOf(null)
+ 
+     val visualPosition: Float
+@@ -113,6 +121,14 @@ internal class FloatingTabMotionState(
+ 
+     private val selectionSync = FloatingTabSelectionSync()
+ 
++    /** snapTo 无挂起点，在 Main.immediate 作用域中同步生效，供非 suspend 手势回调使用。 */
++    private fun snapChip(start: Float, end: Float) {
++        scope.launch {
++            chipStart.snapTo(start)
++            chipEnd.snapTo(end)
++        }
++    }
++
+     fun press() {
+         isPressed = true
+     }
+@@ -120,6 +136,7 @@ internal class FloatingTabMotionState(
+     fun startDrag() {
+         directPosition = position.value
+         isDragging = true
++        snapChip(position.value, position.value + 1f)
+     }
+ 
+     fun dragTo(
+@@ -128,7 +145,9 @@ internal class FloatingTabMotionState(
+         velocityPxPerSecond: Float,
+     ) {
+         if (tabCount <= 0) return
+-        directPosition = positionInTabs.coerceIn(0f, (tabCount - 1).toFloat())
++        val clamped = positionInTabs.coerceIn(0f, (tabCount - 1).toFloat())
++        directPosition = clamped
++        snapChip(clamped, clamped + 1f)
+         this.velocityPxPerSecond = velocityPxPerSecond
+     }
+ 
+@@ -137,6 +156,7 @@ internal class FloatingTabMotionState(
+         isPressed = false
+         isDragging = false
+         velocityPxPerSecond = 0f
++        snapChip(visualPosition, visualPosition + 1f)
+     }
+ 
+     fun cancelGesture() {
+@@ -144,6 +164,7 @@ internal class FloatingTabMotionState(
+         isDragging = false
+         velocityPxPerSecond = 0f
+         selectionSync.clear()
++        snapChip(position.value, position.value + 1f)
+     }
+ 
+     suspend fun settleTo(index: Int) {
+@@ -151,19 +172,33 @@ internal class FloatingTabMotionState(
+             position.snapTo(draggedPosition)
+             directPosition = null
+         }
+-        animateTo(index)
++        coroutineScope {
++            // 命中位置用临界阻尼保持稳定，回弹只交给指示器前后缘。
++            launch { animateTo(index) }
++            launch { animateChip(index) }
++        }
+     }
+ 
+     private suspend fun animateTo(index: Int) {
+         position.animateTo(
+             targetValue = index.toFloat(),
+             animationSpec = spring(
+-                dampingRatio = Spring.DampingRatioLowBouncy,
+-                stiffness = Spring.StiffnessMediumLow,
++                dampingRatio = 1f,
++                stiffness = 438.65f,
++                visibilityThreshold = 0.001f,
+             ),
+         )
+     }
+ 
++    private suspend fun animateChip(index: Int) {
++        val targetStart = index.toFloat()
++        val targetEnd = index + 1f
++        coroutineScope {
++            launch { chipStart.animateTo(targetStart, floatingTabEdgeSpring(targetStart <= chipStart.value)) }
++            launch { chipEnd.animateTo(targetEnd, floatingTabEdgeSpring(targetEnd >= chipEnd.value)) }
++        }
++    }
++
+     suspend fun syncExternalSelection(index: Int) {
+         if (isDragging) return
+         if (!selectionSync.shouldAnimateExternalSelection(index)) {
+
+diff --git a/components/src/main/kotlin/com/aritxonly/teakui/chrome/TeakGlassBackButton.kt b/components/src/main/kotlin/com/aritxonly/teakui/chrome/TeakGlassBackButton.kt
+index c0b5df9..c987e05 100644
+--- a/components/src/main/kotlin/com/aritxonly/teakui/chrome/TeakGlassBackButton.kt
++++ b/components/src/main/kotlin/com/aritxonly/teakui/chrome/TeakGlassBackButton.kt
+@@ -13,24 +13,19 @@ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.draw.clip
+ import androidx.compose.ui.graphics.Color
+-import androidx.compose.ui.graphics.Path
+-import androidx.compose.ui.graphics.StrokeCap
+-import androidx.compose.ui.graphics.StrokeJoin
+-import androidx.compose.ui.graphics.drawscope.Stroke
+-import androidx.compose.ui.graphics.graphicsLayer
+ import androidx.compose.ui.unit.Dp
+-import com.aritxonly.teakui.material.LocalTeakBackdrop
+-import com.aritxonly.teakui.material.LocalTeakMaterialSpec
++import androidx.compose.ui.unit.dp
++import androidx.compose.foundation.layout.offset
+ import com.aritxonly.teakui.material.TeakGlassIconButton
+-import com.aritxonly.teakui.material.TeakGlassRecipes
+-import top.yukonga.miuix.kmp.basic.Icon
+ import com.aritxonly.teakui.icons.teakBackIcon
++import top.yukonga.miuix.kmp.basic.Icon
+ 
+ /**
+  * 页面级返回键：progress = 0 时只有箭头（无背景），滚出顶部后逐渐露出玻璃底。
+  *
+- * 按钮组件为 Teak 新写；玻璃背景和 recipe 直接复用 HyperPiliPlus 的玻璃材质实现。
+- * 来源记录见 docs/PROVENANCE.md。
++ * 玻璃分支与顶栏右侧搜索按钮逐参数、逐层级一致：
++ * 箭头直接放在 TeakGlassIconButton 的 content 里，不再用外部 Box 叠一层兄弟 Icon，
++ * 避免玻璃圆与箭头错位、左侧出现偏移白弧。
+  *
+  * `revealed` 为 true 时与底栏、顶栏使用同一套 recipe / 同一块 backdrop；
+  * [light] = true 时固定使用白色箭头，适用于在独立渲染表面上叠加返回按钮。
+@@ -48,14 +43,12 @@ fun TeakGlassBackButton(
+     glyphColor: Color? = null,
+     flatBackgroundAlpha: Float = 0f,
+ ) {
+-    val advancedMaterial = LocalTeakMaterialSpec.current
+-    val recipe = TeakGlassRecipes.floatingNavigation(advancedMaterial.fineTuning)
+     val glyph = glyphColor ?: if (light) Color.White else teakGlassGlyphColor()
+     // 固定速率淡入/淡出（300ms），与页面滚动速度无关。
+     val fallbackReveal = rememberManualProgress(topBarToolMaterialProgress(if (revealed) 1f else 0f), 300f)
+-    // 经典顶栏常驻，返回键也常驻平面圆底，不随滚动淡入。
+     // 顶栏宿主内：alpha 只在绘制阶段读取，避免滚动渐显每帧重组。
+     val hostedAlpha = topBarToolScrollState()
++    // 与 MIUIX GlassTopAppBar 一致：静止在顶部时为平铺裸箭头，上滑后才渐显玻璃圆底。
+     val revealVisible = if (hostedAlpha != null) {
+         val visible by remember(hostedAlpha) { derivedStateOf { hostedAlpha.value > 0.01f } }
+         visible
+@@ -63,43 +56,52 @@ fun TeakGlassBackButton(
+         fallbackReveal > 0.01f
+     }
+ 
+-    Box(modifier = modifier.size(size)) {
+-        val classic = com.aritxonly.teakui.theme.TeakUiStyle.isClassic
+-        if (classic) {
++    val arrow: @Composable () -> Unit = {
++        Icon(
++            imageVector = teakBackIcon(),
++            contentDescription = "返回",
++            tint = glyph,
++            // ChevronBackward 两条臂向右展开，视觉重心偏右；轻微左移让箭头在圆心里视觉居中。
++            modifier = Modifier.size(TeakChromeDefaults.currentTopBarIconSize).offset(x = (-1).dp),
++        )
++    }
++    val classic = com.aritxonly.teakui.theme.TeakUiStyle.isClassic
++    when {
++        classic -> {
+             // 经典顶栏：返回键只保留图标，不加任何圆底。
+             Box(
+-                modifier = Modifier
+-                    .matchParentSize()
++                modifier = modifier
++                    .size(size)
+                     .clickable(interactionSource = null, indication = null, onClick = onClick),
++                contentAlignment = Alignment.Center,
++                content = { arrow() },
+             )
+-        } else if (revealVisible) {
++        }
++        revealVisible -> {
+             TeakGlassIconButton(
+                 onClick = onClick,
++                modifier = modifier,
+                 size = size,
+                 topBarTool = true,
+-                recipe = recipe,
+-                backdrop = LocalTeakBackdrop.current,
+                 materialAlpha = if (hostedAlpha == null) fallbackReveal else 1f,
+-                materialAlphaProvider = hostedAlpha?.let { state -> { state.value } },
+-                flatBackgroundAlpha = flatBackgroundAlpha,
+-            ) {}
++                materialAlphaProvider = topBarMaterialAlphaProvider(),
++                content = arrow,
++            )
+         }
+-        Icon(
+-            imageVector = teakBackIcon(),
+-            contentDescription = "返回",
+-            tint = glyph,
+-            modifier = Modifier
+-                .size(TeakChromeDefaults.currentTopBarIconSize)
+-                .align(Alignment.Center),
+-        )
+-        // 透明热区：没有背景时也能点。
+-        if (!revealVisible) {
++        else -> {
++            // 透明热区：没有背景时也能点。
+             Box(
+-                modifier = Modifier
+-                    .matchParentSize()
+-                    .background(top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer.copy(alpha = flatBackgroundAlpha.coerceIn(0f, 1f)), androidx.compose.foundation.shape.CircleShape)
+-                    .clip(androidx.compose.foundation.shape.CircleShape)
++                modifier = modifier
++                    .size(size)
++                    .background(
++                        top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer
++                            .copy(alpha = flatBackgroundAlpha.coerceIn(0f, 1f)),
++                        CircleShape,
++                    )
++                    .clip(CircleShape)
+                     .clickable(interactionSource = null, indication = null, onClick = onClick),
++                contentAlignment = Alignment.Center,
++                content = { arrow() },
+             )
+         }
+     }
+
+diff --git a/components/src/main/kotlin/com/aritxonly/teakui/chrome/TeakTopOverlay.kt b/components/src/main/kotlin/com/aritxonly/teakui/chrome/TeakTopOverlay.kt
+index ed4a18c..9e83835 100644
+--- a/components/src/main/kotlin/com/aritxonly/teakui/chrome/TeakTopOverlay.kt
++++ b/components/src/main/kotlin/com/aritxonly/teakui/chrome/TeakTopOverlay.kt
+@@ -24,9 +24,7 @@ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.graphics.graphicsLayer
+ import com.aritxonly.teakui.material.LocalTeakBackdrop
+-import com.aritxonly.teakui.material.LocalTeakMaterialSpec
+ import com.aritxonly.teakui.material.TeakGlassIconButton
+-import com.aritxonly.teakui.material.TeakGlassRecipes
+ 
+ /** 顶部玻璃按钮共享的“是否已露出玻璃底”状态。 */
+ 
+@@ -109,10 +107,6 @@ fun TeakTopGlassButton(
+         return
+     }
+     val revealed = LocalTeakTopOverlayRevealed.current
+-    val advancedMaterial = LocalTeakMaterialSpec.current
+-    val recipe = remember(advancedMaterial) {
+-        TeakGlassRecipes.floatingNavigation(advancedMaterial.fineTuning)
+-    }
+     val fallbackReveal = rememberManualProgress(topBarToolMaterialProgress(if (revealed) 1f else 0f), 300f)
+     val hostedAlpha = topBarToolScrollState()
+     val revealVisible = if (hostedAlpha != null) {
+@@ -136,10 +130,9 @@ fun TeakTopGlassButton(
+             TeakGlassIconButton(
+                 onClick = onClick,
+                 size = buttonSize,
+-                recipe = recipe,
+                 backdrop = LocalTeakBackdrop.current,
+                 materialAlpha = if (hostedAlpha == null) fallbackReveal else 1f,
+-                materialAlphaProvider = hostedAlpha?.let { state -> { state.value } },
++                materialAlphaProvider = topBarMaterialAlphaProvider(),
+             ) {}
+         } else {
+             Box(
+diff --git a/components/src/main/kotlin/com/aritxonly/teakui/material/OfficialMiuixGlassMaterial.kt b/components/src/main/kotlin/com/aritxonly/teakui/material/OfficialMiuixGlassMaterial.kt
+index 8ebe4a9..ef0059e 100644
+--- a/components/src/main/kotlin/com/aritxonly/teakui/material/OfficialMiuixGlassMaterial.kt
++++ b/components/src/main/kotlin/com/aritxonly/teakui/material/OfficialMiuixGlassMaterial.kt
+@@ -36,7 +36,9 @@ fun Modifier.officialMiuixGlassMaterial(
+         else -> GlassShape(CornerSize(50), CornerSize(50), CornerSize(50), CornerSize(50))
+     }
+     val material = when (role) {
+-        GlassSurfaceRole.Control -> null
++        // 对齐官方 GlassIconButton：按钮自带 puredThinGlass 实底，关闭折射，
++        // 否则卡片圆角会被透镜折射成与按钮错位的白弧。
++        GlassSurfaceRole.Control -> GlassMaterials.puredThinGlass(isDark)
+         GlassSurfaceRole.FloatingBar -> GlassMaterials.puredThinGlass(isDark)
+         GlassSurfaceRole.Panel -> GlassMaterials.popupViewGlass(isDark)
+         GlassSurfaceRole.TopBar -> GlassMaterials.actionBarMask(isDark)
+@@ -47,7 +49,7 @@ fun Modifier.officialMiuixGlassMaterial(
+         style = GlassDefaults.style(isDark),
+         material = material,
+         stroke = if (role == GlassSurfaceRole.TopBar) null else GlassEdgeStrokes.forTheme(isDark),
+-        shading = role == GlassSurfaceRole.Control,
++        shading = false,
+         tint = tint,
+     )
+ }
+diff --git a/theme-hyper/src/main/kotlin/com/aritxonly/teakui/hyper/HyperForm.kt b/theme-hyper/src/main/kotlin/com/aritxonly/teakui/hyper/HyperForm.kt
+index 70d294c..0c9a8c8 100644
+--- a/theme-hyper/src/main/kotlin/com/aritxonly/teakui/hyper/HyperForm.kt
++++ b/theme-hyper/src/main/kotlin/com/aritxonly/teakui/hyper/HyperForm.kt
+@@ -96,7 +96,7 @@ internal object HyperForm : TeakFormControls {
+     @Composable override fun PreferenceSurface(modifier: Modifier, containerAlpha: Float, content: @Composable ColumnScope.() -> Unit) {
+         val base = MiuixTheme.colorScheme.surfaceContainer
+         val color = base.copy(alpha = base.alpha * containerAlpha.coerceIn(0f, 1f))
+-        Column(modifier.teakSectionSurface(TeakUiStyle.design, teakContainerShape(22.dp), color), content = { TeakSectionContent { content() } })
++        Column(modifier.teakSectionSurface(TeakUiStyle.design, teakContainerShape(20.dp), color), content = { TeakSectionContent { content() } })
+     }
+ 
+     @Composable override fun Card(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) =
+
+diff --git a/adapter/src/main/kotlin/com/aritxonly/teakui/chrome/TopBarMaterial.kt b/adapter/src/main/kotlin/com/aritxonly/teakui/chrome/TopBarMaterial.kt
+index b8263fd..0090d66 100644
+--- a/adapter/src/main/kotlin/com/aritxonly/teakui/chrome/TopBarMaterial.kt
++++ b/adapter/src/main/kotlin/com/aritxonly/teakui/chrome/TopBarMaterial.kt
+@@ -1,8 +1,8 @@
+ package com.aritxonly.teakui.chrome
+ 
+-import androidx.compose.animation.core.FastOutSlowInEasing
++import androidx.compose.animation.core.Spring
+ import androidx.compose.animation.core.animateFloatAsState
+-import androidx.compose.animation.core.tween
++import androidx.compose.animation.core.spring
+ import androidx.compose.runtime.*
+ import com.aritxonly.teakui.adapter.LocalThemeAdapter
+ import com.aritxonly.teakui.adapter.ThemeImplementation
+@@ -22,10 +22,32 @@ val LocalTopBarButtonMaterialProgress = staticCompositionLocalOf<State<Float>> {
+     mutableStateOf(0f)
+ }
+ 
++/**
++ * 顶栏渐进模糊的平滑跟随（非对称节奏）。
++ *
++ * 直接透传滚动进度会让左右切页、顶部换段时模糊瞬间跳变；原来 280ms 的
++ * FastOutSlowIn 起始斜率为 0，快速上滑后立刻切页又会慢半拍。临界阻尼弹簧
++ * 第一帧就有可见位移（跟手、不滞后），且无过冲。
++ *
++ * 按目标走向选刚度：向上（透明 → 模糊）要快，几乎贴手立即起玻璃；
++ * 向下（模糊 → 透明）放慢，让玻璃柔和地褪成平铺，不一下擦掉。
++ */
+ @Composable
+-fun rememberTopBarEdgeProgress(target: Float? = LocalTopBarScrollProgress.current): State<Float> =
+-    animateFloatAsState((target ?: 0f).coerceIn(0f, 1f), tween(280, easing = FastOutSlowInEasing),
+-        label = "progressive-top-bar-material")
++fun rememberTopBarEdgeProgress(target: Float? = LocalTopBarScrollProgress.current): State<Float> {
++    val targetValue = (target ?: 0f).coerceIn(0f, 1f)
++    val lastTarget = remember { floatArrayOf(targetValue) }
++    val becomingGlass = targetValue >= lastTarget[0]
++    lastTarget[0] = targetValue
++    return animateFloatAsState(
++        targetValue = targetValue,
++        animationSpec = spring(
++            dampingRatio = Spring.DampingRatioNoBouncy,
++            stiffness = if (becomingGlass) 2600f else 140f,
++            visibilityThreshold = 0.002f,
++        ),
++        label = "progressive-top-bar-material",
++    )
++}
+ 
+ @Composable
+ @OptIn(ThemeImplementation::class)

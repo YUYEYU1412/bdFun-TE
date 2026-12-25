@@ -32,8 +32,7 @@ internal fun CommentComposerBody(
     field: @Composable (Boolean) -> Unit,
 ) {
     if (expandedVideoStyle) {
-        val raise = if (com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings.current.bottomBarRaise)
-            TeakChromeDefaults.RaisedBottomBarExtra else 0.dp
+        val raise = com.aritxonly.bdfun.design.BottomDockMetrics.RaisedExtra
         CommentEditorSheet(
             expanded = content.snapshot.editing, showEmoji = content.snapshot.showEmoji, bottomRaise = raise,
             modifier = modifier,
@@ -74,12 +73,8 @@ internal fun CommentComposerBody(
     val imeBottom = WindowInsets.ime.getBottom(density)
     val imeDp = with(density) { imeBottom.toDp().value }
     val navDp = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding().value
-    val raiseDp = if (com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings.current.bottomBarRaise) {
-        TeakChromeDefaults.RaisedBottomBarExtra.value
-    } else {
-        0f
-    }
-    // 跟随系统 IME inset（不做自定义动画）；未开导航条时按设置额外抬高。
+    val raiseDp = com.aritxonly.bdfun.design.BottomDockMetrics.RaisedExtra.value
+    // 跟随系统 IME inset（不做自定义动画）；未开导航条时保持固定额外抬高。
     val animatedBottom = if (imeDp > navDp) imeDp else navDp + raiseDp
 
 

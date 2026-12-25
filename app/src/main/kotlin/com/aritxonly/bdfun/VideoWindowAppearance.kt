@@ -11,4 +11,5 @@ internal fun VideoActivity.applyVideoEdgeToEdge() {
         navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { usesDarkPageTheme() },
     )
     window.isNavigationBarContrastEnforced = false
+    applyFreeformBarColors(inFreeformState.value)
 }

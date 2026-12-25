@@ -2,11 +2,14 @@ package com.aritxonly.bdfun.ui
 
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.aritxonly.teakui.TeakSearchDock
 import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import com.aritxonly.teakui.material.TeakGlassIconButton
@@ -29,6 +32,9 @@ internal fun BoxScope.SettingsSearchDock(session: SettingsBrowserSession) {
         activePlaceholder = if (session.navigation.searchRoute == null) "搜索全部设置" else "搜索当前分类",
         onActivate = { session.browser.search() },
         onQueryChange = session.browser::query,
-        modifier = Modifier.align(Alignment.BottomStart),
+        modifier = Modifier
+            .align(Alignment.TopStart)
+            .statusBarsPadding()
+            .padding(top = 8.dp, start = 12.dp, end = 12.dp),
     )
 }

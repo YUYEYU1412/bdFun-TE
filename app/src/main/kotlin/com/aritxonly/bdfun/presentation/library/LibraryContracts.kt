@@ -7,7 +7,7 @@ import com.aritxonly.bdfun.core.model.video.VideoItem
 import com.aritxonly.bdfun.feature.library.application.*
 
 internal val MODES = listOf("收藏", "历史", "稍后再看")
-internal data class LibraryScreenRequest(val loggedIn: Boolean, val owner: Long?, val fixedMode: Int? = null, val title: String = "收藏", val sessionRevision: Long = 0)
+internal data class LibraryScreenRequest(val loggedIn: Boolean, val owner: Long?, val fixedMode: Int? = null, val title: String = "收藏", val sessionRevision: Long = 0, val initialFolderId: Long = 0L)
 internal class LibraryNavigation(val onNeedLogin: () -> Unit, val onBack: () -> Unit, val onOpenVideo: (VideoItem) -> Unit)
 internal class LibraryDependencies(
     val createData: () -> LibraryStateHolder,
@@ -15,12 +15,19 @@ internal class LibraryDependencies(
     val playbackQueue: com.aritxonly.bdfun.core.application.PlaybackQueueStateHolder,
     val localCollection: com.aritxonly.bdfun.core.application.LocalVideoCollectionStateHolder,
 )
+/** 稍后再看整页队列与收藏夹切换态，收拢为零碎字段之外的单一附加状态。 */
+internal data class LibraryModeExtras(
+    /** 稍后再看的完整列表：进视频时整页加入播放队列，连播不会只覆盖当前已加载的前 20 条。 */
+    val allWatchLater: List<VideoItem> = emptyList(),
+    /** 换收藏夹请求在途：列表区显示圆圈加载，不闪旧视频也不闪空态。 */
+    val folderSwitching: Boolean = false,
+)
+
 internal data class LibraryModeContent(
     val folders: List<FavoriteFolder>, val foldersReady: Boolean, val folderIndex: Int,
     val folderVideos: List<VideoItem>, val historyEntries: List<HistoryItem>, val watchLaterEntries: List<HistoryItem>,
     val loading: Boolean, val error: String?, val batchMode: Boolean, val selected: Set<String>, val canLoadMore: Boolean,
-    /** 稍后再看的完整列表：进视频时整页加入播放队列，连播不会只覆盖当前已加载的前 20 条。 */
-    val allWatchLater: List<VideoItem> = emptyList(),
+    val extras: LibraryModeExtras = LibraryModeExtras(),
 )
 /** 用户手动删除的 key 与序号：只用来触发删除粒子，换页/刷新时不带。 */
 internal data class LibraryRemoval(val seq: Int, val keys: Set<String>)

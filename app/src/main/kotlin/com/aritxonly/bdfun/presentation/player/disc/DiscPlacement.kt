@@ -42,11 +42,7 @@ internal fun rememberDiscPlacement(settings: SettingsBindings, tabCount: Int = 3
         // 而是浮在栏上方留 8dp 缝隙，底栏和 Tab 保持原样。
         (-(58 + 8)).dp
     } else {
-        4.dp - if (settings.bottomBarRaise) {
-            TeakChromeDefaults.RaisedBottomBarExtra
-        } else {
-            0.dp
-        }
+        4.dp - com.aritxonly.bdfun.design.BottomDockMetrics.RaisedExtra
     }
     return DiscPlacement(
         endPadding = endPadding,

@@ -92,7 +92,7 @@ internal fun TeakActivityScaffold(
             ),
             overlays = TeakRootOverlays(
                 content = {
-                    if (slots.bottomShade) PageBottomShade(settings)
+                    if (slots.bottomShade) PageBottomShade()
                     // 唱片抬到页面底部控件上方时会和「回到顶部」抢同一块位置；
                     // 统一把按钮顶到唱片之上，而不是把唱片翻到左下角。
                     if (showScrollTop) ScrollTopButton(
@@ -169,28 +169,30 @@ fun TeakBareTheme(
         2 -> true
         else -> systemDark
     }
-    val lightColors = remember(settings.colorStyle) { hyperLightColors() }
-    val darkColors = remember(settings.colorStyle) { hyperDarkColors() }
+    val lightColors = hyperLightColors()
+    val darkColors = hyperDarkColors()
     val materialColors = appMaterialColors(dark)
     androidx.compose.runtime.SideEffect {
-        com.aritxonly.teakui.theme.TeakUiStyle.style = settings.interfaceStyle
+        com.aritxonly.teakui.theme.TeakUiStyle.style = 2
     }
-    TeakUITheme(
-        mode = settings.designThemeMode,
-        cornerRadius = BdFunContainerRadius,
-        dark = dark,
-        lightColors = lightColors,
-        darkColors = darkColors,
-        materialColors = materialColors,
-        blurEnabled = settings.blurEnabled,
-        refractionEnabled = settings.refractionEnabled,
-        fontScale = settings.fontScale,
-        hapticsEnabled = settings.vibrationEnabled,
+    ProvideMiSansFont {
+        TeakUITheme(
+            mode = settings.designThemeMode,
+            cornerRadius = BdFunContainerRadius,
+            dark = dark,
+            lightColors = lightColors,
+            darkColors = darkColors,
+            materialColors = materialColors,
+            blurEnabled = settings.blurEnabled,
+            refractionEnabled = settings.refractionEnabled,
+            fontScale = settings.fontScale,
+            hapticsEnabled = settings.vibrationEnabled,
             predictiveBackEnabled = settings.predictiveBackEnabled,
-    ) {
-        androidx.compose.runtime.CompositionLocalProvider(
-            com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings provides settings,
-            LocalRichTextDependencies provides com.aritxonly.bdfun.AppGraph.richTextDependencies,
-        ) { content(dark, androidx.compose.material3.MaterialTheme.colorScheme) }
+        ) {
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings provides settings,
+                LocalRichTextDependencies provides com.aritxonly.bdfun.AppGraph.richTextDependencies,
+            ) { content(dark, androidx.compose.material3.MaterialTheme.colorScheme) }
+        }
     }
 }

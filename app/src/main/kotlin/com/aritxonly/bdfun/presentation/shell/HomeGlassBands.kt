@@ -42,6 +42,7 @@ internal fun BoxScope.HomeGlassSources(settings: SettingsBindings, shell: MainSh
         Log.isLoggable("BdFunGlassBands", Log.VERBOSE) && !Log.isLoggable("BdFunGlassLegacy", Log.VERBOSE)
     }
     val pager = shell.navigation.pager
+    // settings.interfaceStyle 是固定 HyperOS4 的兼容层读取（见 AppearanceSettingsStateHolder），非风格分叉。
     if (!compareBands || LocalTeakThemeMode.current != ThemeMode.Hyper ||
         TeakStyle.fromStoredValue(settings.interfaceStyle) != TeakStyle.HyperOs4 ||
         !settings.blurEnabled || !settings.refractionEnabled || shell.backdrops.wideNavigation ||
@@ -52,12 +53,12 @@ internal fun BoxScope.HomeGlassSources(settings: SettingsBindings, shell: MainSh
     val window = LocalWindowInfo.current.containerSize
     val density = LocalDensity.current
     val topInset = WindowInsets.statusBars.getTop(density)
-    val bottomInset = WindowInsets.navigationBars.getBottom(density)
+    val dockInset = com.aritxonly.bdfun.ui.rememberBottomDockInset()
     val bands = with(density) {
         homeGlassGeometry(
             window.width, window.height, 600.dp.roundToPx(),
             topInset + HomeTopBarHeight.roundToPx(),
-            bottomInset + (TeakFloatingTabBarDefaults.Height + TeakChromeDefaults.RaisedBottomBarExtra + 4.dp).roundToPx(),
+            dockInset.roundToPx() + TeakFloatingTabBarDefaults.Height.roundToPx(),
             32.dp.roundToPx(),
         )
     } ?: return null

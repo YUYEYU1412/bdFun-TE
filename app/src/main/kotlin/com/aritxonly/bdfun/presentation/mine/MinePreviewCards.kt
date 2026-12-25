@@ -35,7 +35,7 @@ internal fun MinePreviewCard(kind: MinePreviewKind, section: MinePreviewSection,
     prepareQueue: (List<com.aritxonly.bdfun.core.model.video.VideoItem>, String) -> Unit, retry: () -> Unit) {
     val openAll = when (kind) {
         MinePreviewKind.History -> navigation.onOpenHistory
-        MinePreviewKind.Favorites -> navigation.onOpenLibrary
+        MinePreviewKind.Favorites -> { { navigation.onOpenLibrary(0L) } }
         MinePreviewKind.WatchLater -> navigation.onOpenWatchLater
     }
     val title = when (kind) {
@@ -44,7 +44,7 @@ internal fun MinePreviewCard(kind: MinePreviewKind, section: MinePreviewSection,
         MinePreviewKind.WatchLater -> "稍后再看"
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(TeakUiStyle.design.itemSpacing(12.dp, 6.dp))) {
+    Column(verticalArrangement = Arrangement.spacedBy(TeakUiStyle.design.itemSpacing(8.dp, 4.dp))) {
         MinePreviewHeader(title, openAll)
         Column(
             Modifier.fillMaxWidth().clip(TeakUiStyle.design.cardShape(teakContainerShape(22.dp)))
@@ -60,10 +60,10 @@ internal fun MinePreviewHeader(title: String, onClick: () -> Unit) {
     val color = MiuixTheme.colorScheme.onBackgroundVariant
     Row(
         Modifier.fillMaxWidth().clickable(interactionSource = null, indication = null, onClick = onClick)
-            .padding(horizontal = if (TeakUiStyle.isClassic) 16.dp else 7.dp),
+            .padding(horizontal = if (TeakUiStyle.isClassic) 16.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, Modifier.weight(1f), fontSize = 12.sp, color = color)
+        Text(title, Modifier.weight(1f), fontSize = 13.sp, color = color)
         Text("查看全部", fontSize = 12.sp, color = color)
         Spacer(Modifier.width(4.dp))
         AppGlyph(teakIcons.ChevronForward, color, size = 14.dp)
@@ -89,7 +89,9 @@ private fun MinePreviewBody(kind: MinePreviewKind, section: MinePreviewSection, 
                     color = MiuixTheme.colorScheme.primary, fontSize = 13.sp)
                 !section.loaded -> MiuixLoadingRow(verticalPadding = 0.dp)
                 kind == MinePreviewKind.Favorites -> Column(Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)) { MineFolderPreviews(section, openAll, minOf(96.dp, videoWidth * 0.52f)) }
+                    verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    MineFolderPreviews(section, navigation, minOf(96.dp, videoWidth * 0.52f))
+                }
                 section.entries.isEmpty() -> MinePreviewMessage(
                     if (kind == MinePreviewKind.History) "还没有观看记录" else "还没有待看视频")
                 else -> MineVideoPreviews(section, kind == MinePreviewKind.History, navigation, prepareQueue, videoWidth)
@@ -99,12 +101,15 @@ private fun MinePreviewBody(kind: MinePreviewKind, section: MinePreviewSection, 
 }
 
 @Composable
-private fun MineFolderPreviews(section: MinePreviewSection, openAll: () -> Unit, coverWidth: Dp) {
+private fun MineFolderPreviews(section: MinePreviewSection, navigation: MineNavigation, coverWidth: Dp) {
     if (section.folders.isEmpty()) MinePreviewMessage("还没有收藏夹")
     section.folders.chunked(2).forEach { folders ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             folders.forEach { folder ->
-                Row(Modifier.weight(1f).reuseMediaCardLayer().clickable(interactionSource = null, indication = null, onClick = openAll),
+                Row(Modifier.weight(1f).reuseMediaCardLayer().clickable(
+                    interactionSource = null, indication = null,
+                    onClick = { navigation.onOpenLibrary(folder.id) },
+                ),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AsyncImage(rememberImageRequest(folder.cover), null, contentScale = ContentScale.Crop,
                         modifier = Modifier.width(coverWidth).aspectRatio(16f / 9f).clip(RoundedCornerShape(10.dp))

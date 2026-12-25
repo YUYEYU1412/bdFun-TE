@@ -62,7 +62,7 @@ internal fun MineProfileCard(shown: UserProfile, cardShape: androidx.compose.ui.
         modifier = Modifier
             .fillMaxWidth()
             .background(colors.surfaceContainer, cardShape)
-            .padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
+            .padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
     ) {
         Row(Modifier.fillMaxWidth().trimBottom(24.dp), verticalAlignment = Alignment.Bottom) {
             // 描边画在外侧，同时把头像缩到 66dp：整体外径仍是原来的 76dp，不会比内描边时更大。
@@ -83,8 +83,6 @@ internal fun MineProfileCard(shown: UserProfile, cardShape: androidx.compose.ui.
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.size(66.dp).clip(CircleShape).background(colors.surfaceContainerHigh),
                 )
-                // 与个人空间页同款弧线+圆点点缀，尺寸按 76dp 外径等比缩小。
-                AvatarAccent(outerSize = 76.dp)
             }
             Spacer(Modifier.weight(1f))
             TeakSlotButton(onClick = { navigation.onOpenSpace(shown.mid) }, modifier = Modifier.height(32.dp), cornerRadius = 16.dp, minWidth = 0.dp,
@@ -96,7 +94,7 @@ internal fun MineProfileCard(shown: UserProfile, cardShape: androidx.compose.ui.
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) { MineIdentity(shown) }
 
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(12.dp))
         Row(modifier = Modifier.fillMaxWidth()) {
             StatCell("关注", shown.following, Modifier.weight(1f).clickable(interactionSource = null, indication = null) { navigation.onOpenRelation(shown.mid, false) })
             StatCell("粉丝", shown.follower, Modifier.weight(1f).clickable(interactionSource = null, indication = null) { navigation.onOpenRelation(shown.mid, true) })
@@ -110,7 +108,7 @@ private fun androidx.compose.foundation.layout.RowScope.MineIdentity(shown: User
     val colors = MiuixTheme.colorScheme
     Column(modifier = Modifier.weight(1f)) {
         MineNameAndLevel(shown)
-        Spacer(Modifier.height(9.dp))
+        Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (shown.vip) {
                 // 与个人主页同一枚大会员胶囊，不再单独实现一套粉底浅色文字。

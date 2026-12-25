@@ -40,9 +40,10 @@ internal fun SpaceCompactProfile(
                     .padding(top = 9.dp, bottom = 6.dp),
                 horizontalArrangement = Arrangement.Center,
             ) {
+                val options = spaceTabOptions(com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings.current.showSpaceShop)
                 TeakPagerTabs(
-                    options = listOf("主页", "动态", "投稿", "小店"),
-                    selected = ui.selectedTab,
+                    options = options,
+                    selected = ui.selectedTab.coerceIn(0, options.lastIndex),
                     onSelect = actions.onSelectTab,
                     position = pagePosition,
                     // 这一份在页面内容里（会被录进页面 backdrop），不能再采样它

@@ -54,3 +54,9 @@ internal class SpaceFeedMenuActions(
     val onLongPress: (com.aritxonly.bdfun.core.model.feed.FeedItem, androidx.compose.ui.geometry.Offset) -> Unit,
     val onReport: (com.aritxonly.bdfun.core.model.feed.FeedItem, com.aritxonly.bdfun.core.domain.DynamicReportReason) -> Unit,
 )
+
+/** UP 主页分页：关闭「显示 UP 主页小店」后整页撤掉小店，只留主页/动态/投稿。 */
+internal fun spaceTabOptions(showShop: Boolean): List<String> =
+    if (showShop) listOf("主页", "动态", "投稿", "小店") else listOf("主页", "动态", "投稿")
+
+internal fun spaceTabCount(showShop: Boolean): Int = if (showShop) 4 else 3

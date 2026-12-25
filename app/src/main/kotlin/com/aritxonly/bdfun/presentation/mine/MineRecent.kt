@@ -28,7 +28,7 @@ import com.aritxonly.bdfun.feature.sent.application.formatSentAt
 internal fun MineRecent(cardShape: androidx.compose.ui.graphics.Shape, records: List<SentRecord>, navigation: MineNavigation) {
     val colors = MiuixTheme.colorScheme
     Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(
-        com.aritxonly.teakui.theme.TeakUiStyle.design.itemSpacing(12.dp, 6.dp),
+        com.aritxonly.teakui.theme.TeakUiStyle.design.itemSpacing(8.dp, 4.dp),
     )) {
         MinePreviewHeader("我的评论与弹幕", navigation.onOpenSentHistory)
         if (records.isNotEmpty()) {

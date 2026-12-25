@@ -50,6 +50,11 @@
         "route": "settings/about",
         "icon": "Info",
         "color": "#778795"
+      },
+      {
+        "route": "settings/update",
+        "icon": "SystemUpdate",
+        "color": "#7468F0"
       }
     ]
   }

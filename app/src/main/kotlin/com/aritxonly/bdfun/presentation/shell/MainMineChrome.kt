@@ -55,7 +55,8 @@ internal fun BoxScope.MainMineChrome(shell: MainShellState, pageFloat: () -> Flo
                 alpha = (page - 1f).coerceIn(0f, 1f)
             },
     ) {
-        ProgressiveTopBarMaterial(scrollProgress = shell.chrome.mine.materialProgress,
+        // 我的页顶栏不做滚动渐进模糊：下滑时保持平铺，仅右上角设置玻璃圆圈常驻。
+        ProgressiveTopBarMaterial(scrollProgress = 0f,
             onMaterialHeightPx = { px -> if (px != materialHeightPx) materialHeightPx = px },
             modifier = Modifier.fillMaxWidth(),
         ) {

@@ -28,7 +28,6 @@ open class SettingsBindings internal constructor(
     override var refractionEnabled: Boolean by projection.property("refractionState", { controller.refractionEnabled }, { controller.refractionEnabled = it })
     override var smartRefresh: Boolean by projection.property("smartRefreshState", { controller.smartRefresh }, { controller.smartRefresh = it })
     override var tabClickRefresh: Boolean by projection.property("tabClickRefreshState", { controller.tabClickRefresh }, { controller.tabClickRefresh = it })
-    override var bottomBarRaise: Boolean by projection.property("bottomBarRaiseState", { controller.bottomBarRaise }, { controller.bottomBarRaise = it })
     override var animationsEnabled: Boolean by projection.property("animationsEnabledState", { controller.animationsEnabled }, { controller.animationsEnabled = it })
     override var predictiveBackEnabled: Boolean by projection.property("predictiveBackEnabledState", { controller.predictiveBackEnabled }, { controller.predictiveBackEnabled = it })
     override var danmakuEnabled: Boolean by projection.property("danmakuState", { controller.danmakuEnabled }, { controller.danmakuEnabled = it })
@@ -137,6 +136,9 @@ open class SettingsBindings internal constructor(
     override var showSearchSuggestions: Boolean by projection.property(
         "showSearchSuggestionsState", { controller.showSearchSuggestions }, { controller.showSearchSuggestions = it },
     )
+    override var showSpaceShop: Boolean by projection.property(
+        "showSpaceShopState", { controller.showSpaceShop }, { controller.showSpaceShop = it },
+    )
     override var autoCheckUpdate: Boolean by projection.property("autoCheckUpdateState", { controller.autoCheckUpdate }, { controller.autoCheckUpdate = it })
     override var launchPortraitFeed: Boolean by projection.property("launchPortraitFeedState", { controller.launchPortraitFeed }, { controller.launchPortraitFeed = it })
     override var portraitModeDisabled: Boolean by projection.property("portraitModeDisabledState", { controller.portraitModeDisabled }, { controller.portraitModeDisabled = it })
@@ -173,7 +175,9 @@ open class SettingsBindings internal constructor(
     override var codecPreference: String by projection.property("codecPreferenceState", { controller.codecPreference }, { controller.codecPreference = it })
     override var cdnService: String by projection.property("cdnServiceState", { controller.cdnService }, { controller.cdnService = it })
     override val searchHistory: List<String> by projection.readOnly("searchHistory") { controller.searchHistory }
-    override fun isScrollTopPageEnabled(page: String): Boolean = controller.isScrollTopPageEnabled(page)
+    // 走投影属性读取，确保 Compose 订阅 scrollTopPagesState；直接读 controller 的 @Volatile 字段不会触发重组，
+    // 会导致二级页开关和回到顶部按钮要等退出重进才刷新。
+    override fun isScrollTopPageEnabled(page: String): Boolean = page in scrollTopPages
     override fun setScrollTopPageEnabled(page: String, enabled: Boolean) { controller.setScrollTopPageEnabled(page, enabled); projection.refresh() }
     override fun prepareBlurSession() { controller.prepareBlurSession(); projection.refresh() }
     override fun markBlurSessionHealthy() { controller.markBlurSessionHealthy(); projection.refresh() }

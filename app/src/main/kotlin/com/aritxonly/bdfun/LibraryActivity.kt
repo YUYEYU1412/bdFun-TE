@@ -18,6 +18,7 @@ class LibraryActivity : BdFunActivity() {
                     settings = settings,
                     title = "收藏",
                     fixedMode = 0,
+                    initialFolderId = intent.getLongExtra("folder_id", 0L),
                     onBack = { finish() },
                 )
             }

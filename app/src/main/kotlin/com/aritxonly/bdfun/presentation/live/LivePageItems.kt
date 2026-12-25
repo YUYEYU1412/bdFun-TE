@@ -134,7 +134,6 @@ private fun LiveAreaChips(state: LivePageStateHolder, scope: kotlinx.coroutines.
         },
         contentStartPadding = 12.dp,
         verticalPadding = 4.dp,
-        elasticTravel = true,
     )
 }
 

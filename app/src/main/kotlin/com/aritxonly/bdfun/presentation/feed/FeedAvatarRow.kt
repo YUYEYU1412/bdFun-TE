@@ -44,13 +44,25 @@ import kotlinx.coroutines.flow.collectLatest
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
- * 头像行本体（无卡片底）。
- *
- * [includeLive] = false 时是 UP 页的顶栏：不再把直播头像排在「全部动态」前面，
- * 「全部动态」退化成退出键；没有卡片底，头像本身就是这一页的顶栏。
- *
- * [ringAnimated] = false 时环固定在「全部动态」上（动态页）；
- * UP 页用 `snapRingOnEnter` 在进场第一帧直接把环套在选中的 UP 上，之后才播环绕动画。
+ * 固定头像行跨页面的状态：进 UP 页时头像行撤出组合，返回后仍保留横向滚动位置
+ * 和「直播头像已首刷」标记，不会跳回行首。
+ */
+internal class FeedAvatarStripState {
+    val listState = LazyListState()
+    val hadLiveUsers = mutableStateOf(false)
+}
+
+/** 头像行的可选布局与环进场配置，收拢零碎可选参数。 */
+internal data class FeedAvatarRowConfig(
+    val contentPadding: PaddingValues = PaddingValues(14.dp),
+    val horizontalSpacing: Dp = 12.dp,
+    val ringAnimated: Boolean = true,
+    val snapRingOnEnter: Boolean = false,
+)
+
+/**
+ * 头像行本体（无卡片底）。[includeLive] = false 时是 UP 页顶栏：不排直播头像，
+ * 「全部动态」退化为退出键；[config] 控制间距与环是否进场即套在选中 UP 上。
  */
 @Composable
 internal fun FeedAvatarRow(
@@ -61,16 +73,15 @@ internal fun FeedAvatarRow(
     onExitUp: () -> Unit,
     includeLive: Boolean,
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(14.dp),
-    horizontalSpacing: Dp = 12.dp,
-    ringAnimated: Boolean = true,
-    snapRingOnEnter: Boolean = false,
+    config: FeedAvatarRowConfig = FeedAvatarRowConfig(),
     upAuthors: List<com.aritxonly.bdfun.core.model.feed.FeedAuthor>? = null,
+    stripState: FeedAvatarStripState? = null,
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val haptics = rememberTeakHaptics()
-    val authorScroll = rememberLazyListState()
+    val localScroll = rememberLazyListState()
+    val authorScroll = stripState?.listState ?: localScroll
     val profile = AppGraph.session.value
     val liveUpVisible = LocalSettingsBindings.current.liveUpDisplay
     // 头像行此刻往哪边滚：头像被回收时用它兜底判断是从左边还是右边滑出去的。
@@ -80,12 +91,13 @@ internal fun FeedAvatarRow(
     val isUpHeader = LocalFeedAvatarScrollProgress.current != null
     // 直播 UP 比动态列表晚到：它们插到最前面时 LazyRow 会按原来的锚点停在「全部动态」，
     // 看起来就像直播头像没排到最前。第一次从无到有时主动回到行首。
-    var hadLiveUsers by remember { mutableStateOf(false) }
+    val localHadLive = remember { mutableStateOf(false) }
+    val hadLiveState = stripState?.hadLiveUsers ?: localHadLive
     val allLiveUsers = if (includeLive) state.liveUsers else emptyList()
     LaunchedEffect(allLiveUsers.isNotEmpty(), includeLive, liveUpVisible) {
         val hasLive = liveUpVisible && allLiveUsers.isNotEmpty()
-        if (hasLive && !hadLiveUsers) authorScroll.scrollToItem(0)
-        hadLiveUsers = hasLive
+        if (hasLive && !hadLiveState.value) authorScroll.scrollToItem(0)
+        hadLiveState.value = hasLive
     }
     LaunchedEffect(state) {
         snapshotFlow {
@@ -107,8 +119,8 @@ internal fun FeedAvatarRow(
             listOfNotNull(profile?.mid?.takeIf { it !in liveMids }) + authors.map { it.mid }
     }
     // 环只在 UP 页参与动画：动态页让它停在「全部动态」，不跟着点选移动。
-    var ringPrimed by remember { mutableStateOf(!snapRingOnEnter) }
-    if (!ringAnimated) {
+    var ringPrimed by remember { mutableStateOf(!config.snapRingOnEnter) }
+    if (!config.ringAnimated) {
         // 不做任何环绕动作，静态环由 FeedAvatarRingOverlay 按当前 selectedKey 画。
     } else if (!ringPrimed) {
         // 进 UP 页第一帧：直接把环套在这一颗上，并把头像行滚到它附近。
@@ -126,8 +138,8 @@ internal fun FeedAvatarRow(
         LazyRow(
             state = authorScroll,
             verticalAlignment = Alignment.CenterVertically,
-            contentPadding = contentPadding,
-            horizontalArrangement = Arrangement.spacedBy(horizontalSpacing),
+            contentPadding = config.contentPadding,
+            horizontalArrangement = Arrangement.spacedBy(config.horizontalSpacing),
         ) {
             dynamicAvatarItems(
                 state, liveUsers, authors, liveMids, profile, haptics, scope, context, ring,

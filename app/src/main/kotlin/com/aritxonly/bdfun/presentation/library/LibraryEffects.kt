@@ -37,10 +37,10 @@ internal fun LibraryEffects(runtime: LibraryRuntime) {
     LaunchedEffect(runtime.data, runtime.request.loggedIn, runtime.request.fixedMode) {
         if (!runtime.request.loggedIn) return@LaunchedEffect
         when(runtime.request.fixedMode) {
-            0 -> launch { runtime.data.loadFavorites() }
+            0 -> launch { runtime.data.loadFavorites(runtime.request.initialFolderId) }
             1 -> launch { runtime.data.loadHistory() }
             2 -> launch { runtime.loadWatchLater() }
-            else -> { launch { runtime.data.loadFavorites() }; launch { runtime.data.loadHistory() }; launch { runtime.loadWatchLater() } }
+            else -> { launch { runtime.data.loadFavorites(runtime.request.initialFolderId) }; launch { runtime.data.loadHistory() }; launch { runtime.loadWatchLater() } }
         }
     }
     LaunchedEffect(chrome.batchActionRequest) {

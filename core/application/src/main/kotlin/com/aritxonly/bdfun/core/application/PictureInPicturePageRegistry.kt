@@ -19,6 +19,8 @@ class PictureInPicturePageRegistry {
 
     fun exit(owner: Any) { entries.removeAll { it.owner === owner } }
 
+    fun hasActive(): Boolean = entries.isNotEmpty()
+
     /** 新视频页打开时调用：关闭其它页面的画中画，自身（例如从小窗展开）不受影响。 */
     fun closeOthers(owner: Any) {
         val others = entries.filter { it.owner !== owner }

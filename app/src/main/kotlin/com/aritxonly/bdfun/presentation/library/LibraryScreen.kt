@@ -114,7 +114,10 @@ internal fun libraryModeContent(
     interaction.visibleEntries(data.watchLater).take(ui.watchLaterVisibleCount), data.loading[mode] == true,
     data.errors[mode], ui.batchMode, ui.selected,
     when(mode) { 0 -> data.favorites.hasMore; 1 -> data.history.hasMore; else -> ui.watchLaterVisibleCount < data.watchLater.size },
-    allWatchLater = data.watchLater.map { it.toVideoItem() },
+    extras = LibraryModeExtras(
+        allWatchLater = data.watchLater.map { it.toVideoItem() },
+        folderSwitching = data.favorites.switching,
+    ),
 )
 
 @Composable

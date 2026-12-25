@@ -33,14 +33,16 @@ internal fun androidx.compose.foundation.layout.BoxScope.HomeSearchContents(sear
     val searchInteraction = material.searchInteraction
     val onOpenSearchPage = actions.onOpenSearchPage
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = if (searchActive) TeakChromeDefaults.currentTopBarButtonSize else 14.dp),
+        // 对齐 MIUIX SearchBarDefaults：16dp 起始内边距、22dp 图标、8dp 图标文字间距、
+        // body1（16sp）提示文字；右侧清空按钮与顶栏按钮等宽。
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = if (searchActive) TeakChromeDefaults.currentTopBarButtonSize else 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = teakIcons.Search,
             contentDescription = "搜索",
             tint = MiuixTheme.colorScheme.onBackgroundVariant,
-            modifier = Modifier.size(16.dp),
+            modifier = Modifier.size(22.dp),
         )
         Spacer(Modifier.width(8.dp))
         if (searchActive) {
@@ -49,7 +51,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.HomeSearchContents(sear
             Text(
                 text = "搜索视频、UP 主",
                 color = MiuixTheme.colorScheme.onBackgroundVariant,
-                fontSize = 13.sp,
+                fontSize = 16.sp,
                 maxLines = 1,
             )
         }

@@ -77,12 +77,15 @@ internal fun SettingsBrowserPane(session: SettingsBrowserSession, values: Map<St
             val embedded = SettingsNavigation(navigation.onBack, session.browser::requestLogout, { destination ->
                 if (destination in settingsEmbeddedDestinations) session.browser.openDetail(destination.name)
                 else navigation.onAbout(destination)
-            }, navigation.onDeveloper, navigation.onNotify)
+            }, navigation.onNotify)
             val localRuntime = SettingsPageRuntime(runtime.settings, runtime.cdn, runtime.cdnState, embedded, runtime.scope,
                 runtime.onPickWallpaper, runtime.mineLayout, runtime.extensions)
             SettingsPaneScaffold(runtime, pane, title, back, detail != null,
-                fullWidth = session.selected?.layout == "about",
-                search = if (!session.wide && detail == null && !categories && !searching && session.selected != null) ({ session.browser.search(session.selected.route) }) else null,
+                fullWidth = session.selected?.layout == "about" || session.selected?.route == "settings/update",
+                // 搜索入口统一放到顶栏右上角，首页与分类页都能直接触发。
+                search = if (!session.wide && detail == null && !searching &&
+                    session.selected?.layout != "about" && session.selected?.route != "settings/update")
+                    ({ session.browser.search(if (categories) null else session.selected?.route) }) else null,
                 // 搜索页不出现唱片；设置一级页的唱片与动态详情同一位置（右下、抬到搜索框上方）。
                 disc = ActivityDiscOptions(
                     showBackgroundDisc = !searching,
@@ -96,7 +99,7 @@ internal fun SettingsBrowserPane(session: SettingsBrowserSession, values: Map<St
                 if (detail != null) {
                     // 宽屏右栏可能远宽于 680dp；详情页仍按阅读宽度居中，和独立 Activity 保持一致。
                     Box(Modifier.fillMaxSize().centeredListWidth(maxWidth = 680.dp)) {
-                        SettingsDetailContent(detail, back)
+                        SettingsDetailContent(detail, back, runtime)
                     }
                 } else SettingsPaneBody(local, values, localRuntime, controller, categories, search)
                 if (categories) SettingsLogoutDialog(session.browser, runtime.navigation.onLogout)
@@ -137,7 +140,8 @@ private fun SettingsPaneScaffold(runtime: SettingsPageRuntime, pane: SettingsPan
     val searchTitleProgress = motion.titleProgress
     if (pane == SettingsPane.Single) {
         TeakActivityScaffold(runtime.settings, back,
-            options = ActivityPageOptions(title = title, limitContentWidth = !fullWidth,
+            options = ActivityPageOptions(title = title, limitContentWidth = !fullWidth, backRevealed = true,
+                showBackButton = !motion.searching,
                 underlay = PageUnderlayOptions(
                     searchTitle = searchTitle,
                     searchTitleProgress = searchTitleProgress,
@@ -147,7 +151,7 @@ private fun SettingsPaneScaffold(runtime: SettingsPageRuntime, pane: SettingsPan
     } else PageChromeScope {
         // 两栏共用主题，但外壳、滚动、弹层和玻璃采样各自持有，不能再套整页内容宽度限制。
         TeakRootPage(
-            bar = TeakRootBar(title, back, showBack = pane == SettingsPane.Categories || detail,
+            bar = TeakRootBar(title, back, showBack = !motion.searching && (pane == SettingsPane.Categories || detail), backRevealed = true,
                 slots = TeakRootBarSlots(actions = { if (search != null) SettingsCategorySearchButton(search) })),
             transition = TeakRootTransition(searchTitle = searchTitle, searchTitleProgress = searchTitleProgress),
             overlays = TeakRootOverlays(content = { ScrollTopButton(runtime.settings) }),
@@ -192,7 +196,8 @@ private fun SettingsPaneBody(session: SettingsBrowserSession, values: Map<String
                         } else Box(Modifier.fillMaxSize())
                     }
                 }
-                if (categories || session.navigation.searching) SettingsSearchDock(session)
+                // 首页不再常驻底部搜索胶囊；右上角搜索按钮进入后，输入框放在顶部。
+                if (session.navigation.searching) SettingsSearchDock(session)
             }
         }
     }

@@ -5,7 +5,6 @@ import com.aritxonly.teakui.chrome.TeakPageSourceBox
 import com.aritxonly.teakui.chrome.teakPageCapture
 
 import com.aritxonly.teakui.chrome.TeakChromeDefaults
-import com.aritxonly.teakui.chrome.isWideFoldTopBar
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -37,7 +36,7 @@ private fun MainScaffoldContent(settings: SettingsBindings, shell: MainShellStat
     val tabPagerState = shell.navigation.pager
     val backdrop = shell.backdrops.main
     val wideNavigation = shell.backdrops.wideNavigation
-    val floatingBottomSpacing = if (isWideFoldTopBar()) 0.dp else 4.dp
+    val bottomDockInset = com.aritxonly.bdfun.ui.rememberBottomDockInset()
     TeakRootLayerPage(
         backdrop = backdrop,
         modifier = modifier
@@ -77,11 +76,7 @@ private fun MainScaffoldContent(settings: SettingsBindings, shell: MainShellStat
                 ScrollTopButton(
                     settings,
                     bottomObstruction = if (ui.showSearch || shell.bottom.showBottomSearch) 0.dp else
-                    TeakFloatingTabBarDefaults.CurrentHeight + when {
-                        wideNavigation -> MainWideNavigationEdgePadding
-                        settings.bottomBarRaise -> floatingBottomSpacing + TeakChromeDefaults.RaisedBottomBarExtra
-                        else -> floatingBottomSpacing
-                    },
+                    TeakFloatingTabBarDefaults.CurrentHeight + if (wideNavigation) MainWideNavigationEdgePadding else bottomDockInset,
                 )
 
                 MainSearchLayer(settings, shell)
@@ -145,17 +140,7 @@ private fun MainStatusBarScrollToTop(shell: MainShellState) {
     // 回顶的点击区只能留在状态栏里，不然会把头像的点击吃掉。
     val upPage = page == 1 && AppGraph.dynamicFeedStateFor(ui.dynamicTab).filterMid != null
     com.aritxonly.teakui.chrome.TeakStatusBarScrollToTop(
-        pageState = when {
-            ui.showSearch -> shell.chrome.search
-            page == 1 -> shell.chrome.dynamic
-            page == 2 -> shell.chrome.mine
-            // 首页每一段都有自己的列表：漏掉一段就会回落到首页的滚动状态，状态栏点了像没反应。
-            ui.homeSection == 1 -> shell.chrome.live
-            ui.homeSection == 2 -> shell.chrome.popular
-            ui.homeSection == 3 -> shell.chrome.bangumi
-            ui.homeSection == 4 -> shell.chrome.cinema
-            else -> shell.chrome.home
-        },
+        pageState = if (ui.showSearch) shell.chrome.search else shell.chromeForPage(page),
         belowStatusBar = if (upPage) 0.dp else TeakChromeDefaults.TopBarHeight,
     )
 }

@@ -62,12 +62,13 @@ internal fun SearchLanding(
         state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
-            start = TeakUiStyle.design.contentInset(16.dp),
+            // 对齐 MIUIX GlassTopAppBarDefaults.HorizontalPadding = 12.dp 与设置页左右边距。
+            start = TeakUiStyle.design.contentInset(12.dp),
             // 顶栏高度放进列表留白：列表本身铺满窗口，滚上去的内容由顶栏做渐进模糊。
             // 媒体库搜索的输入栏是页面里真实占位的一行，不再额外留顶栏高度，
             // 搜索记录紧贴输入框下方（只留 6dp）。
             top = statusTop + style.topContentPadding + if (style.includeStatusBar) 14.dp else 6.dp,
-            end = TeakUiStyle.design.contentInset(16.dp),
+            end = TeakUiStyle.design.contentInset(12.dp),
             bottom = 32.dp,
         ),
     ) {

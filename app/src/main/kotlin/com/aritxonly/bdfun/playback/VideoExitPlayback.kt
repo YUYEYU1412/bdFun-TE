@@ -1,7 +1,5 @@
 package com.aritxonly.bdfun.playback
 
-import android.app.PictureInPictureParams
-import android.util.Rational
 import com.aritxonly.bdfun.AppGraph
 import com.aritxonly.bdfun.VideoActivity
 import com.aritxonly.bdfun.core.domain.shouldContinueOnVideoExit
@@ -22,11 +20,7 @@ internal fun VideoActivity.applyVideoExitPlayback(pause: () -> Unit) {
     }
     BackgroundPlayback.startKeepAlive(this)
     if (settings.exitVideoControl == 0) {
-        val ok = runCatching {
-            enterPictureInPictureMode(
-                PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build(),
-            )
-        }.getOrDefault(false)
+        val ok = runCatching { enterPictureInPictureMode(pipParams()) }.getOrDefault(false)
         if (ok) return
     }
     finish()
@@ -44,9 +38,5 @@ internal fun VideoActivity.tryEnterBackgroundPip() {
     val session = BackgroundPlayback.state.value
     if (!BackgroundPlayback.ownsForeground(this) || !session.active ||
         !session.playback.playWhenReady || session.playback.ended) return
-    runCatching {
-        enterPictureInPictureMode(
-            PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build(),
-        )
-    }
+    runCatching { enterPictureInPictureMode(pipParams()) }
 }

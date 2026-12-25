@@ -21,7 +21,8 @@ private fun createRemoteSettings(context: Context): RemoteSettingsController {
     val json = JsonRemoteSettingsCodec()
     val codec = RemoteSettingsCodec { content ->
         json.decode(content)?.takeUnless {
-            // 设计风格由整行显隐同时开放，避免单独下发 OriginUI 或 COUI 的选项。
+            // bdFun TE 固定 MIUIX / HyperOS4：云端若下发已移除的 design_style 选项整行丢弃，
+            // 避免旧风格规则进入索引（本地 AppearanceSettingsStateHolder 亦忽略写入）。
             it.rules["design_style"]?.options != null || it.rollout?.rules?.get("design_style")?.options != null
         }
     }

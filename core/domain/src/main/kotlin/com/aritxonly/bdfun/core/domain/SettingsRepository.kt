@@ -4,7 +4,6 @@ interface AppearanceSettings {
     var dynamicColor: Boolean
     var refractionEnabled: Boolean
     var tabClickRefresh: Boolean
-    var bottomBarRaise: Boolean
     var animationsEnabled: Boolean
     /** 预测性返回：手指返回手势过程中是否预览上一页；关闭时松手才提交。 */
     var predictiveBackEnabled: Boolean
@@ -158,6 +157,8 @@ interface GeneralSettings {
     var showSearchDiscovery: Boolean
     /** 搜索输入时是否展示搜索建议。 */
     var showSearchSuggestions: Boolean
+    /** UP 主页是否展示「小店」分页；关闭后只保留主页/动态/投稿。 */
+    var showSpaceShop: Boolean
     var autoCheckUpdate: Boolean
     /** 冷启动直接进入竖屏模式（与长按首页进入的是同一个竖屏信息流）；退出后回首页。 */
     var launchPortraitFeed: Boolean

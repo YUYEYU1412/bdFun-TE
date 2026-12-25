@@ -3,7 +3,6 @@ package com.aritxonly.bdfun.ui
 import com.aritxonly.teakui.teakContainerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -13,7 +12,7 @@ import com.aritxonly.teakui.theme.TeakUiStyle
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
- * 普通动态页的头像卡片：圆角矩形底 + 横向头像行。
+ * 动态页固定的头像卡片：圆角矩形底 + 横向头像行，在「全部 / 视频 / 番剧」之间共用一份。
  *
  * 行本体的实现已经抽到 [FeedAvatarRow]：UP 页把它直接当顶栏用（不要卡片底、不要直播头像），
  * 两边共用同一套环、滚动和「更多 UP」分页，不复制第二份。
@@ -32,6 +31,8 @@ internal fun FeedAvatarCard(
      * pager 一开始翻页环就走，数据等停稳再换。
      */
     selectedMid: Long? = state.filterMid,
+    /** 固定栏跨 UP 页进出保留横向滚动位置。 */
+    stripState: FeedAvatarStripState? = null,
 ) {
     val colors = MiuixTheme.colorScheme
     Box(
@@ -46,9 +47,9 @@ internal fun FeedAvatarCard(
             onSelectUp = onSelectUp,
             onExitUp = onExitUp,
             includeLive = true,
-            contentPadding = PaddingValues(14.dp),
             // 动态页的环固定在「全部动态」上：点 UP 是直接开新页，环不跟着走。
-            ringAnimated = false,
+            config = FeedAvatarRowConfig(ringAnimated = false),
+            stripState = stripState,
         )
     }
 }

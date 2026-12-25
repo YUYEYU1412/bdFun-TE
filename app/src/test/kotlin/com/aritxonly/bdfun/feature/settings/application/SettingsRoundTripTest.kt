@@ -17,10 +17,9 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             val cases = listOf(
             SettingCase("dynamicColor", false, true, { it.dynamicColor }, { s, v -> s.dynamicColor = v }),
             SettingCase("previewNoticeAcked", false, true, { it.previewNoticeAcked }, { s, v -> s.previewNoticeAcked = v }),
-            SettingCase("refractionEnabled", true, false, { it.refractionEnabled }, { s, v -> s.refractionEnabled = v }),
+            SettingCase("refractionEnabled", true, false, { it.refractionEnabled }, { s, v -> s.refractionEnabled = v }, fixed = true),
             SettingCase("smartRefresh", true, false, { it.smartRefresh }, { s, v -> s.smartRefresh = v }),
             SettingCase("tabClickRefresh", true, false, { it.tabClickRefresh }, { s, v -> s.tabClickRefresh = v }),
-            SettingCase("bottomBarRaise", false, true, { it.bottomBarRaise }, { s, v -> s.bottomBarRaise = v }),
             SettingCase("animationsEnabled", true, false, { it.animationsEnabled }, { s, v -> s.animationsEnabled = v }),
             SettingCase("predictiveBackEnabled", false, true, { it.predictiveBackEnabled }, { s, v -> s.predictiveBackEnabled = v }),
             SettingCase("danmakuEnabled", true, false, { it.danmakuEnabled }, { s, v -> s.danmakuEnabled = v }),
@@ -30,9 +29,9 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             SettingCase("cellularQualityPreference", 0, 64, { it.cellularQualityPreference }, { s, v -> s.cellularQualityPreference = v }),
             SettingCase("lowPower", false, true, { it.lowPower }, { s, v -> s.lowPower = v }),
             SettingCase("darkMode", 0, 1, { it.darkMode }, { s, v -> s.darkMode = v }),
-            SettingCase("colorStyle", 0, 1, { it.colorStyle }, { s, v -> s.colorStyle = v }),
-            SettingCase("designStyle", 0, 2, { it.designStyle }, { s, v -> s.designStyle = v }),
-            SettingCase("interfaceStyle", 2, 0, { it.interfaceStyle }, { s, v -> s.interfaceStyle = v }),
+            SettingCase("colorStyle", 0, 1, { it.colorStyle }, { s, v -> s.colorStyle = v }, fixed = true),
+            SettingCase("designStyle", 1, 0, { it.designStyle }, { s, v -> s.designStyle = v }, fixed = true),
+            SettingCase("interfaceStyle", 2, 0, { it.interfaceStyle }, { s, v -> s.interfaceStyle = v }, fixed = true),
             SettingCase("homeChannels", com.aritxonly.bdfun.core.domain.HomeChannelPolicy.defaults, setOf("recommend", "cinema"), { it.homeChannels }, { s, v -> s.homeChannels = v }),
             SettingCase("homeChannelOrder", com.aritxonly.bdfun.core.domain.HomeChannelPolicy.defaultOrder,
                 com.aritxonly.bdfun.core.domain.HomeChannelPolicy.defaultOrder.reversed(),
@@ -52,7 +51,7 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             SettingCase("scrollTopEnabled", true, false, { it.scrollTopEnabled }, { s, v -> s.scrollTopEnabled = v }),
             SettingCase("scrollTopSide", 1, 0, { it.scrollTopSide }, { s, v -> s.scrollTopSide = v }),
             SettingCase("scrollTopPages", allScrollTopPages, setOf("home"), { it.scrollTopPages }, { s, v -> s.scrollTopPages = v }),
-            SettingCase("blurEnabled", true, false, { it.blurEnabled }, { s, v -> s.blurEnabled = v }),
+            SettingCase("blurEnabled", true, false, { it.blurEnabled }, { s, v -> s.blurEnabled = v }, fixed = true),
             SettingCase("vibrationEnabled", true, false, { it.vibrationEnabled }, { s, v -> s.vibrationEnabled = v }),
             SettingCase("danmakuScale", 1f, 1.2f, { it.danmakuScale }, { s, v -> s.danmakuScale = v }),
             SettingCase("danmakuSpeed", 1f, 1.2f, { it.danmakuSpeed }, { s, v -> s.danmakuSpeed = v }),
@@ -109,6 +108,7 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
             SettingCase("showSearchHistory", true, false, { it.showSearchHistory }, { s, v -> s.showSearchHistory = v }),
             SettingCase("showSearchDiscovery", true, false, { it.showSearchDiscovery }, { s, v -> s.showSearchDiscovery = v }),
             SettingCase("showSearchSuggestions", true, false, { it.showSearchSuggestions }, { s, v -> s.showSearchSuggestions = v }),
+            SettingCase("showSpaceShop", true, false, { it.showSpaceShop }, { s, v -> s.showSpaceShop = v }),
             SettingCase("autoCheckUpdate", true, false, { it.autoCheckUpdate }, { s, v -> s.autoCheckUpdate = v }),
             SettingCase("launchPortraitFeed", false, true, { it.launchPortraitFeed }, { s, v -> s.launchPortraitFeed = v }),
             SettingCase("portraitModeDisabled", false, true, { it.portraitModeDisabled }, { s, v -> s.portraitModeDisabled = v }),
@@ -153,6 +153,8 @@ class SettingsRoundTripTest(private val case: SettingCase<*>) {
 class SettingCase<T>(
     private val name: String, private val default: T, private val changed: T,
     private val read: (SettingsRepository) -> T, private val write: (SettingsRepository, T) -> Unit,
+    /** bdFun TE 固定值兼容层属性：保留接口但忽略写入，校验值恒定。 */
+    private val fixed: Boolean = false,
 ) {
     override fun toString() = name
     fun verify() {
@@ -164,7 +166,11 @@ class SettingCase<T>(
             write(first, changed)
             first.flush()
             val expected = read(first)
-            assertNotEquals("写入必须生效：$name", default, expected)
+            if (fixed) {
+                assertEquals("固定值不可改：$name", default, expected)
+            } else {
+                assertNotEquals("写入必须生效：$name", default, expected)
+            }
             val restored = SettingsStateHolder.create(prefs, TestHistoryCodec, scope)
             assertEquals("往返：$name", expected, read(restored))
         } finally { scope.cancel() }

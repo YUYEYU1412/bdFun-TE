@@ -38,7 +38,7 @@ internal fun MessageShortcutGroup(unread: Map<String, Int>, events: MessageScree
                 else com.aritxonly.teakui.chrome.TeakContinuousCornerShape(22.dp),
             )
             .background(colors.surfaceContainer)
-            .padding(vertical = 10.dp),
+            .padding(vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         MessageShortcut(

@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -32,7 +31,6 @@ import top.yukonga.miuix.kmp.utils.overScrollVertical
 @Composable
 internal fun FeedGrid(
     state: FeedState, statusTop: Dp, actions: FeedActions, media: FeedMedia,
-    ring: FeedAvatarRingState,
     onSelectUp: (Long) -> Unit,
     onExitUp: () -> Unit,
     /**
@@ -73,8 +71,10 @@ internal fun FeedGrid(
                 columns = columns,
                 contentPadding = PaddingValues(
                     start = TeakUiStyle.design.contentInset(8.dp),
-                    // 固定顶栏显示分类分段栏；头像卡片已经放进列表里，会跟着一起滚走
-                    top = statusTop + FeedTopBarHeight + 8.dp,
+                    // 窄屏头像行固定在分段栏下方共用一份，列表从它下面开始；
+                    // 宽屏仍是作者侧栏，只需避开分类分段栏。
+                    top = statusTop + FeedTopBarHeight + if (wide) 8.dp
+                        else FeedAvatarCardGap + FeedAvatarCardHeight + FeedAvatarCardGap,
                     end = TeakUiStyle.design.contentInset(8.dp),
                     bottom = 100.dp,
                 ),
@@ -83,17 +83,7 @@ internal fun FeedGrid(
                     .weight(1f),
                 showSkeleton = state.items.isEmpty() && state.loading,
                 showFooter = true,
-            ) {
-                if (!wide) item(key = "avatar-card", span = StaggeredGridItemSpan.FullLine) {
-                    FeedAvatarCard(
-                        state = state,
-                        ring = ring,
-                        onSelectUp = onSelectUp,
-                        onExitUp = onExitUp,
-                        modifier = Modifier.padding(bottom = TeakUiStyle.design.contentInset(2.dp)),
-                    )
-                }
-            }
+            )
         }
     }
 }

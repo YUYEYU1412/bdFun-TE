@@ -36,6 +36,7 @@ internal fun rememberMainShellState(background: Color): MainShellState {
     val cinemaChrome = rememberTeakPageScrollState()
     val popularChrome = rememberTeakPageScrollState()
     val dynamicChrome = rememberTeakPageScrollState()
+    val dynamicTabChrome = rememberDynamicTabChrome(dynamicChrome)
     val searchChrome = rememberTeakPageScrollState()
     val mineChrome = rememberTeakPageScrollState()
     val mineList = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -58,24 +59,14 @@ internal fun rememberMainShellState(background: Color): MainShellState {
     } else 0
 
     BindMainSessionRefresh()
-    // 视频页收起态点「回首页」：主壳可能还在后面的栈里，这里消费一次跨页请求。
-    val mainTabRequests = AppGraph.mainTabRequests
-    LaunchedEffect(mainTabRequests.pendingHome) {
-        if (mainTabRequests.pendingHome) {
-            ui.dynamicTabRequested = false
-            ui.cancelTabTransition()
-            tabPagerState.scrollToPage(0)
-            ui.homeSection = 0
-            mainTabRequests.consumeHome()
-        }
-    }
+    ConsumePendingHomeRequest(AppGraph.mainTabRequests, ui, tabPagerState)
     // 首页数据放在 App 层：进视频/搜索/设置再返回时不会重新拉取，滚动位置也保留。
     val homeFeed = AppGraph.homeFeedState
     // 动态页每个分类独立状态；顶栏和滚动跟踪跟随当前分类。
     val dynamicFeed = rememberDynamicTabState(ui).feed
-    RegisterActiveScrollTop(tabPagerState, ui, homeFeed, dynamicFeed)
-    TrackMainShellPages(homeFeed, dynamicFeed, mineList, homeChrome, liveChrome,
-        bangumiChrome, cinemaChrome, popularChrome, dynamicChrome, mineChrome)
+    RegisterActiveScrollTop(tabPagerState, ui, homeFeed)
+    TrackMainShellPages(homeFeed, mineList, homeChrome, liveChrome,
+        bangumiChrome, cinemaChrome, popularChrome, dynamicTabChrome, mineChrome)
     // 参考 HyperIsland 的做法：整屏一块 backdrop，录制时先铺一层 surface 再画内容
     val backdrop = rememberLayerBackdrop { drawRect(background); drawContent() }
     // 搜索页自己一块：首页顶栏的渐变模糊和筛选菜单都采样它，复用同一套页面结构。
@@ -89,8 +80,10 @@ internal fun rememberMainShellState(background: Color): MainShellState {
     val wideNavigation = isWideFoldTopBar() && windowWidthDp >= 600f
     val bottom = remember { BottomSearchShellStateHolder(ui, appScope, { searchChrome.reset() }) { AppGraph.settings.animationsEnabled } }
     // 角标检查、选中页变化没有改变页面依赖时，复用主壳，避免三个常驻页一起重组。
-    val chrome = remember(homeChrome, liveChrome, bangumiChrome, cinemaChrome, popularChrome, dynamicChrome, searchChrome, mineChrome, mineList) {
-        MainShellChrome(homeChrome, liveChrome, bangumiChrome, cinemaChrome, popularChrome, dynamicChrome, searchChrome, mineChrome, mineList)
+    val chrome = remember(homeChrome, liveChrome, bangumiChrome, cinemaChrome, popularChrome,
+        dynamicChrome, dynamicTabChrome, searchChrome, mineChrome, mineList) {
+        MainShellChrome(homeChrome, liveChrome, bangumiChrome, cinemaChrome, popularChrome,
+            dynamicChrome, dynamicTabChrome, searchChrome, mineChrome, mineList)
     }
     val navigation = remember(tabPagerState, destinations, tabItems, appScope) {
         MainShellNavigation(tabPagerState, destinations, tabItems, appScope)
@@ -106,14 +99,57 @@ internal fun rememberMainShellState(background: Color): MainShellState {
     }
 }
 
+/** 动态页各分类独立一份滚动/材质进度；「全部」复用 dynamicChrome，主壳换页 blended 仍可用。 */
+@Composable
+private fun rememberDynamicTabChrome(
+    dynamicChrome: com.aritxonly.teakui.chrome.TeakPageScrollState,
+): Map<String, com.aritxonly.teakui.chrome.TeakPageScrollState> {
+    val pool = remember(dynamicChrome) { mutableMapOf("all" to dynamicChrome) }
+    val enabledKeys = remember(
+        AppGraph.settings.dynamicFeedTabs, AppGraph.settings.dynamicFeedTabOrder,
+    ) {
+        com.aritxonly.bdfun.core.domain.DynamicTabPolicy.ordered(
+            AppGraph.settings.dynamicFeedTabs, AppGraph.settings.dynamicFeedTabOrder,
+        ).map { it.key }.toSet()
+    }
+    // 分类被用户隐藏后清掉其滚动/模糊状态，再显示时从干净进度开始，不带回旧玻璃。
+    LaunchedEffect(enabledKeys) {
+        pool.keys.retainAll(enabledKeys + "all")
+    }
+    return remember(pool, enabledKeys) {
+        enabledKeys.associate { key ->
+            key to pool.getOrPut(key) {
+                com.aritxonly.teakui.chrome.TeakPageScrollState()
+            }
+        }
+    }
+}
+
+/** 视频页收起态点「回首页」：主壳可能还在后面的栈里，这里消费一次跨页请求。 */
+@Composable
+private fun ConsumePendingHomeRequest(
+    requests: MainTabRequestStateHolder,
+    ui: MainShellUiStateHolder,
+    tabPagerState: MainTabMotion,
+) {
+    LaunchedEffect(requests.pendingHome) {
+        if (requests.pendingHome) {
+            ui.dynamicTabRequested = false
+            ui.cancelTabTransition()
+            tabPagerState.scrollToPage(0)
+            ui.homeSection = 0
+            requests.consumeHome()
+        }
+    }
+}
+
 @Composable
 private fun RegisterActiveScrollTop(
     pager: MainTabMotion,
     ui: MainShellUiStateHolder,
     homeFeed: com.aritxonly.bdfun.feature.home.presentation.HomeFeedState,
-    dynamicFeed: com.aritxonly.bdfun.feature.feed.presentation.FeedState,
 ) {
-    // 首页三段各自注册回到顶部；动态页注册自己的列表。
+    // 首页三段各自注册回到顶部；动态页注册当前分类自己的列表。
     when (pager.currentPage) {
         0 -> when (ui.homeSection) {
             1 -> com.aritxonly.bdfun.ui.RegisterScrollTop(AppGraph.livePageState.gridState, "live")
@@ -122,7 +158,9 @@ private fun RegisterActiveScrollTop(
             4 -> com.aritxonly.bdfun.ui.RegisterScrollTop(AppGraph.cinemaPageState.gridState, "cinema")
             0 -> com.aritxonly.bdfun.ui.RegisterScrollTop(homeFeed.gridState, "home")
         }
-        1 -> com.aritxonly.bdfun.ui.RegisterScrollTop(dynamicFeed.listState, "dynamic")
+        1 -> com.aritxonly.bdfun.ui.RegisterScrollTop(
+            AppGraph.dynamicFeedStateFor(ui.dynamicTab).listState, "dynamic",
+        )
     }
 }
 
@@ -160,22 +198,23 @@ internal class DynamicTabState(
     val feed: com.aritxonly.bdfun.feature.feed.presentation.FeedState,
 )
 
-/** 首页各段 / 动态 / 我的各自绑定滚动进度；拆出来让主函数保持在尺寸门槛内。 */
+/** 首页各段 / 动态各分类 / 我的各自绑定滚动进度；拆出来让主函数保持在尺寸门槛内。 */
 @Composable
 private fun TrackMainShellPages(
     homeFeed: com.aritxonly.bdfun.feature.home.presentation.HomeFeedState,
-    dynamicFeed: com.aritxonly.bdfun.feature.feed.presentation.FeedState,
     mineList: androidx.compose.foundation.lazy.LazyListState,
     home: com.aritxonly.teakui.chrome.TeakPageScrollState,
     live: com.aritxonly.teakui.chrome.TeakPageScrollState,
     bangumi: com.aritxonly.teakui.chrome.TeakPageScrollState,
     cinema: com.aritxonly.teakui.chrome.TeakPageScrollState,
     popular: com.aritxonly.teakui.chrome.TeakPageScrollState,
-    dynamic: com.aritxonly.teakui.chrome.TeakPageScrollState,
+    dynamicTabs: Map<String, com.aritxonly.teakui.chrome.TeakPageScrollState>,
     mine: com.aritxonly.teakui.chrome.TeakPageScrollState,
 ) {
     TrackTeakPageScroll(homeFeed.gridState, home)
-    TrackTeakPageScroll(dynamicFeed.listState, dynamic)
+    dynamicTabs.forEach { (key, chrome) ->
+        TrackTeakPageScroll(AppGraph.dynamicFeedStateFor(key).listState, chrome)
+    }
     TrackTeakPageScroll(mineList, mine)
     TrackTeakPageScroll(AppGraph.livePageState.gridState, live)
     TrackTeakPageScroll(AppGraph.popularPageState.gridState, popular)

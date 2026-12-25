@@ -32,8 +32,7 @@ import com.aritxonly.teakui.icons.AppGlyph
 import com.kyant.shapes.Capsule
 
 @Composable
-internal fun liveInputBottomRaise() =
-    if (LocalSettingsBindings.current.bottomBarRaise) TeakChromeDefaults.RaisedBottomBarExtra else 0.dp
+internal fun liveInputBottomRaise() = com.aritxonly.bdfun.design.BottomDockMetrics.RaisedExtra
 
 @Composable
 internal fun BoxScope.LiveInputBar(

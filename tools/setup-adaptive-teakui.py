@@ -25,9 +25,16 @@ def migrate_preblur_cache():
 
 
 def apply_component_patches():
-    """同步固定组件库的交互、图标和玻璃采样补丁。"""
+    """同步固定组件库的交互、图标和玻璃采样补丁。
+
+    四个 patch（含 37KB 的 shared-glass.patch，触达 11 个 AdaptiveTeakUI 文件）
+    均以 gradle/adaptive-teakui/revision 记录的基线 commit 生成：
+    acc79d339a0ad9e71a275719c0ab1d87f58cc48a。同步上游时须先按该基线重放，
+    再逐项处理冲突，避免把本机的 TE/MIUIX 玻璃采样改动覆盖掉。
+    """
     command = ['git', '-C', TARGET, 'apply', '--ignore-space-change']
-    for name in ('selected-chip-drag.patch', 'settings-glyph-shape.patch', 'shared-glass.patch'):
+    for name in ('selected-chip-drag.patch', 'settings-glyph-shape.patch', 'shared-glass.patch',
+                 'external-chip-scroll.patch'):
         patch = ROOT / 'gradle/adaptive-teakui' / name
         if subprocess.run(command + ['--reverse', '--check', patch], stderr=subprocess.DEVNULL).returncode:
             if name == 'shared-glass.patch':

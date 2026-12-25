@@ -65,7 +65,7 @@ private fun MinePage(
             state = listState, overscrollEffect = null,
             contentPadding = if (wide) PaddingValues(start = 22.dp, top = statusBarTop + 25.dp, end = 22.dp, bottom = 110.dp)
                 else PaddingValues(bottom = 110.dp),
-            verticalArrangement = Arrangement.spacedBy(TeakUiStyle.design.itemSpacing(16.dp, 8.dp))) {
+            verticalArrangement = Arrangement.spacedBy(TeakUiStyle.design.itemSpacing(12.dp, 8.dp))) {
             if (request.profile == null && request.loggedIn && request.sessionLoading) {
                 item { Text("正在加载账号资料…", Modifier.padding(24.dp), color = MiuixTheme.colorScheme.onBackgroundVariant) }
             } else if (request.profile == null) {
@@ -137,8 +137,8 @@ private fun MineContentInset(content: @Composable () -> Unit) {
 @Composable
 private fun MineShortcuts(navigation: MineNavigation) {
     val classic = TeakUiStyle.isClassic
-    Column(verticalArrangement = Arrangement.spacedBy(TeakUiStyle.design.itemSpacing(12.dp, 6.dp))) {
-        Text("常用功能", Modifier.padding(horizontal = if (classic) 16.dp else 7.dp), fontSize = 12.sp,
+    Column(verticalArrangement = Arrangement.spacedBy(TeakUiStyle.design.itemSpacing(8.dp, 4.dp))) {
+        Text("常用功能", Modifier.padding(horizontal = if (classic) 16.dp else 10.dp), fontSize = 13.sp,
             color = MiuixTheme.colorScheme.onBackgroundVariant)
         MineQuickActions(
             TeakUiStyle.design.cardShape(teakContainerShape(22.dp)),
