@@ -249,23 +249,19 @@ private fun TeakUpdateCard(
                     }
                 }
             } else {
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
+                Column(Modifier.fillMaxSize().padding(24.dp)) {
                     Image(
                         painter = painterResource(R.drawable.bdfun_about_mark),
                         contentDescription = null,
                         colorFilter = ColorFilter.tint(cardText),
                         modifier = Modifier.size(112.dp),
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(20.dp))
                     Text(
                         text = "bdFun TE ${info.version}",
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = cardText,
-                        textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(4.dp))
@@ -279,8 +275,6 @@ private fun TeakUpdateCard(
                         text = sizeText,
                         fontSize = 14.sp,
                         color = cardText.copy(alpha = 0.7f),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
                     )
                     Box(
                         modifier = Modifier.weight(1f).fillMaxWidth(),
