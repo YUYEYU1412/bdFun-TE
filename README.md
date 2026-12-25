@@ -18,7 +18,7 @@
 
 ## 相较于原版有哪些优化
 
-基于 QxTeak/bdFun 上游 `e0d8e34` 深度定制，统一 MIUIX / HyperOS 4 视觉与交互，新增正式版签名与独立更新源
+基于 QxTeak/bdFun 上游 `e0d8e34` 深度定制，统一 MIUIX / HyperOS 4 视觉与交互
 
 ## 一、底部 Dock 与全局几何
 
