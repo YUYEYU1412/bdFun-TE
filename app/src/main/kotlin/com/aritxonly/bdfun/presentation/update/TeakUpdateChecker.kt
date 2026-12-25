@@ -312,6 +312,7 @@ internal object TeakUpdateChecker {
                     }
                 }.getOrDefault(false)
                 if (ok) {
+                    withContext(Dispatchers.Main) { onProgress(1f) }
                     values.clear()
                     values.put(MediaStore.MediaColumns.IS_PENDING, 0)
                     resolver.update(uri, values, null, null)
