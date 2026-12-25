@@ -14,6 +14,8 @@
   <img src="https://img.shields.io/badge/build-Gradle-02303A?logo=gradle&logoColor=white&style=flat-square" alt="build">
 </p>
 
+<p align="center">bdFun TE - 基于原版bdFun多项优化，让使用体验视觉风格更加进一步</p>
+
 ## 相较于原版有哪些优化
 
 基于 QxTeak/bdFun 上游 `e0d8e34` 深度定制，统一 MIUIX / HyperOS 4 视觉与交互，新增正式版签名与独立更新源
