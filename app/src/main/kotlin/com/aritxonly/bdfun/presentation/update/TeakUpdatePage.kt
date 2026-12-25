@@ -74,6 +74,7 @@ internal fun TeakUpdatePage(
     onCheck: () -> Unit,
     onDownload: () -> Unit,
     animationsEnabled: Boolean = true,
+    hasPendingInstall: Boolean = false,
 ) {
     val scheme = MiuixTheme.colorScheme
     val available = result is TeakUpdateResult.Available
@@ -186,10 +187,10 @@ internal fun TeakUpdatePage(
                         colors = ButtonDefaults.buttonColorsPrimary(),
                     ) {
                         Text(
-                            text = if (downloading) {
-                                "下载更新 ${(progress * 100).toInt()}%"
-                            } else {
-                                "下载更新"
+                            text = when {
+                                downloading -> "下载更新 ${(progress * 100).toInt()}%"
+                                hasPendingInstall -> "安装已下载的更新"
+                                else -> "下载更新"
                             },
                         )
                     }
