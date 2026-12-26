@@ -2,16 +2,12 @@ package com.aritxonly.bdfun.infra.bili.mapper
 
 import com.aritxonly.bdfun.core.model.feed.FeedItemAuthor
 import com.aritxonly.bdfun.core.model.feed.FeedCounts
-import com.aritxonly.bdfun.core.model.feed.FeedAuthor
 import com.aritxonly.bdfun.core.model.feed.FeedAttachments
 import org.json.JSONObject
 import com.aritxonly.bdfun.core.model.feed.*
 import com.aritxonly.bdfun.core.model.video.*
 import com.aritxonly.bdfun.infra.bili.biliImage as image
 import com.aritxonly.bdfun.infra.bili.biliAvatar as avatar
-import com.aritxonly.bdfun.infra.bili.parseBiliCountText as parseCountText
-import com.aritxonly.bdfun.infra.bili.parseBiliDurationText as parseDurationText
-import com.aritxonly.bdfun.infra.bili.cancellableCatching
 
 internal fun parseFeedItem(item: JSONObject, allowOrig: Boolean = true): FeedItem? {
     val modules = item.optJSONObject("modules") ?: return null

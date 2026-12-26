@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.Orientation
@@ -45,7 +46,7 @@ internal fun FeedUpExitGrabber(
     if (hidden && !pressed) return
     val width by animateDpAsState(
         targetValue = if (pressed) 55.dp else 45.dp,
-        animationSpec = tween(if (pressed) 100 else 150),
+        animationSpec = Motion.tween(if (pressed) 100 else 150),
         label = "feedUpGrabberWidth",
     )
     Box(

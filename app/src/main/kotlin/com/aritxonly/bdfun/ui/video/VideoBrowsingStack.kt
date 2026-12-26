@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import android.graphics.Rect
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -95,16 +96,16 @@ internal fun VideoBrowsingStack(
     val entrance = updateTransition(visible, label = "视频堆叠")
     val spread = entrance.animateFloat(
         transitionSpec = {
-            if (targetState) spring(dampingRatio = 0.86f, stiffness = 380f, visibilityThreshold = 0.002f)
-            else tween(180, easing = StackEntranceEasing)
+            if (targetState) Motion.spring(dampingRatio = 0.86f, stiffness = 380f, visibilityThreshold = 0.002f)
+            else Motion.tween(180, easing = StackEntranceEasing)
         },
         label = "卡片展开",
     ) { if (it) 1f else 0f }
     Box(Modifier.fillMaxSize()) {
         entrance.AnimatedVisibility(
             visible = { it },
-            enter = fadeIn(tween(200, easing = StackEntranceEasing)),
-            exit = fadeOut(tween(160)),
+            enter = fadeIn(Motion.tween(200, easing = StackEntranceEasing)),
+            exit = fadeOut(Motion.tween(160)),
         ) {
             val background = if (backdrop != null) {
                 Modifier.drawBackdrop(
@@ -124,8 +125,8 @@ internal fun VideoBrowsingStack(
         entrance.AnimatedVisibility(
             visible = { it },
             modifier = Modifier.align(Alignment.Center),
-            enter = fadeIn(tween(260, easing = StackEntranceEasing)),
-            exit = fadeOut(tween(160)),
+            enter = fadeIn(Motion.tween(260, easing = StackEntranceEasing)),
+            exit = fadeOut(Motion.tween(160)),
         ) {
             CompositionLocalProvider(LocalTeakBackdrop provides null, LocalVideoCardMorphMenu provides null) {
                 VideoBrowsingCards(session, largeCards, spread, animateSelection, onRemove) { item, bounds ->
@@ -190,7 +191,7 @@ private fun VideoBrowsingCards(
                                 try {
                                     scroll.scroll(MutatePriority.PreventUserInput) {
                                         if (abs(index - focus) > 0.01f) {
-                                            animate(focus, index.toFloat(), animationSpec = tween(190, easing = StackEntranceEasing)) { value, _ ->
+                                            animate(focus, index.toFloat(), animationSpec = Motion.tween(190, easing = StackEntranceEasing)) { value, _ ->
                                                 focus = value
                                             }
                                             withFrameNanos { }
@@ -289,12 +290,12 @@ private fun Modifier.dismissStackCard(enabled: Boolean, onRemove: () -> Unit): M
         onDragStopped = { velocity ->
             if (drag < -height * 0.2f || drag < -flingDistance && velocity < -flingSpeed) {
                 removing = true
-                animate(drag, -height, animationSpec = tween(360, easing = StackEntranceEasing)) { value, _ ->
+                animate(drag, -height, animationSpec = Motion.tween(360, easing = StackEntranceEasing)) { value, _ ->
                     drag = value
                 }
                 latestRemove()
             } else {
-                animate(drag, 0f, animationSpec = spring(dampingRatio = 0.84f, stiffness = 470f)) { value, _ ->
+                animate(drag, 0f, animationSpec = Motion.spring(dampingRatio = 0.84f, stiffness = 470f)) { value, _ ->
                     drag = value
                 }
             }

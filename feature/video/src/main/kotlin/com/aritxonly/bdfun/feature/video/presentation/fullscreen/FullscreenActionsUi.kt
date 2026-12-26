@@ -1,6 +1,5 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teakui.icons.AppGlyph
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -22,7 +21,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -85,26 +83,6 @@ internal fun BadgeStatAction(
                     .align(Alignment.TopStart)
                     .offset(x = 23.dp, y = countYOffset),
             )
-        }
-    }
-}
-
-@Composable
-internal fun IconOnlyAction(
-    icon: ImageVector,
-    xOffset: androidx.compose.ui.unit.Dp = 0.dp,
-    onClick: () -> Unit,
-) {
-
-    Box(
-        modifier = Modifier
-            .size(width = 30.dp, height = 40.dp)
-            .offset(x = xOffset, y = (-7).dp)
-            .clickable(interactionSource = null, indication = null, onClick = onClick),
-        contentAlignment = Alignment.BottomStart,
-    ) {
-        Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-            AppGlyph(icon, Color.White, size = FullscreenActionGlyphSize)
         }
     }
 }

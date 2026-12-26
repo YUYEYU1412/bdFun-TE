@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -56,7 +57,7 @@ internal fun FeedViewerFooter(
 ) {
     val transition = updateTransition(expanded, label = "feed-photo-info")
     val progress = transition.animateFloat(
-        transitionSpec = { if (animationsEnabled) tween(FeedInfoDurationMs) else snap() },
+        transitionSpec = { if (animationsEnabled) Motion.tween(FeedInfoDurationMs) else snap() },
         label = "feed-photo-info-progress",
     ) { if (it) 1f else 0f }
 
@@ -69,8 +70,8 @@ internal fun FeedViewerFooter(
             Box(Modifier.weight(1f)) {
                 transition.AnimatedVisibility(
                     visible = { it },
-                    enter = if (animationsEnabled) fadeIn(tween(FeedInfoDurationMs)) else EnterTransition.None,
-                    exit = if (animationsEnabled) fadeOut(tween(FeedInfoDurationMs)) else ExitTransition.None,
+                    enter = if (animationsEnabled) fadeIn(Motion.tween(FeedInfoDurationMs)) else EnterTransition.None,
+                    exit = if (animationsEnabled) fadeOut(Motion.tween(FeedInfoDurationMs)) else ExitTransition.None,
                 ) {
                     FeedViewerAuthor(item)
                 }
@@ -80,9 +81,9 @@ internal fun FeedViewerFooter(
         transition.AnimatedVisibility(
             visible = { it },
             modifier = Modifier.blockTouches(!expanded),
-            enter = if (animationsEnabled) expandVertically(tween(FeedInfoDurationMs), expandFrom = Alignment.Top)
+            enter = if (animationsEnabled) expandVertically(Motion.tween(FeedInfoDurationMs), expandFrom = Alignment.Top)
                 else EnterTransition.None,
-            exit = if (animationsEnabled) shrinkVertically(tween(FeedInfoDurationMs), shrinkTowards = Alignment.Top)
+            exit = if (animationsEnabled) shrinkVertically(Motion.tween(FeedInfoDurationMs), shrinkTowards = Alignment.Top)
                 else ExitTransition.None,
         ) {
             Column(Modifier.fillMaxWidth()) {

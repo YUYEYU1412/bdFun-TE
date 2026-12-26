@@ -9,7 +9,6 @@ import com.aritxonly.bdfun.infra.bili.biliAidToBvid as aidToBvid
 import com.aritxonly.bdfun.infra.bili.parseBiliCountText as parseCountText
 import com.aritxonly.bdfun.infra.bili.parseBiliDurationText as parseDurationText
 import org.json.JSONObject
-import org.json.JSONArray
 
 internal class AppRecommendationMapping(val items: List<VideoItem>, val rawCount: Int)
 

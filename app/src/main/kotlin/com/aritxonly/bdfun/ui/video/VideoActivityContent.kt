@@ -42,6 +42,7 @@ internal fun VideoActivityContent(
         directFeed.items.value.firstOrNull() ?: return
     } else rememberVideoActivityEntry(route?.snapshot, requestedBvid, requestedAid, host, page.dependencies.controllers) ?: return
     LaunchedEffect(initialVideo) { browsing.start(initialVideo) }
+    LaunchedEffect(pipMode) { if (pipMode) page.hotDanmakuSend.close() } // 弹窗画在页面顶层，进小窗时收起
     val session by browsing.state.collectAsState()
     val video = session.current?.video ?: initialVideo
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -188,6 +189,7 @@ private fun VideoBrowsingScene(
                                 }
                             },
                         )
+                        if (!pipMode) HotDanmakuSendDialogHost(page.hotDanmakuSend, fullscreen)
                     },
                 ),
             ) {

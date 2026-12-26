@@ -1,13 +1,9 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,8 +28,9 @@ import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.domain.DanmakuVote
 import com.aritxonly.bdfun.core.domain.fittingHotDanmakuIndices
 import com.aritxonly.bdfun.core.model.video.DanmakuItem
+import com.aritxonly.bdfun.design.Motion
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.icons.AppGlyph
-import kotlinx.coroutines.launch
 import kotlin.math.roundToLong
 
 data class HotDanmakuPresentation(val heightPx: Int = 0, val reservedTopPx: Int = 0)
@@ -41,6 +38,7 @@ data class HotDanmakuPresentation(val heightPx: Int = 0, val reservedTopPx: Int 
 @Composable
 internal fun BoxScope.PlayerHotDanmakuOverlay(
     ui: VideoPlayerUiStateHolder, fullscreen: Boolean, picture: VideoPictureSettings, danmakuVisible: Boolean,
+    hotDanmakuSend: HotDanmakuSendState,
 ) {
     val hit = ui.danmakuHit
     if (!picture.hotDanmakuEnabled || !danmakuVisible || ui.fsAudioOnly.value) return
@@ -52,15 +50,13 @@ internal fun BoxScope.PlayerHotDanmakuOverlay(
     // 中间档位略提高不透明度，同时保留全透明与全不透明的端点。
     val opacity = baseOpacity + (1f - baseOpacity) * (baseOpacity * 0.2f)
     val measurer = rememberTextMeasurer()
-    val scope = rememberCoroutineScope()
-    var pending by remember(hit.sendSame) { mutableStateOf<String?>(null) }
-    var sending by remember { mutableStateOf(false) }
+    val showAction = picture.hotDanmakuSendSame
     DisposableEffect(hit) { onDispose { hit.hotPresentation.value = HotDanmakuPresentation() } }
     BoxWithConstraints(Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
         val window by ui.hotDanmaku
         val topPadding = if (fullscreen) 10.dp else 4.dp
-        val measurements = remember(window, votes, maxWidth, measurer, density, textStyle) {
-            HotDanmakuMeasurement(measurer, density, textStyle, maxWidth)
+        val measurements = remember(window, votes, maxWidth, measurer, density, textStyle, showAction) {
+            HotDanmakuMeasurement(measurer, density, textStyle, maxWidth, showAction)
                 .measure(window.visible, window.upcoming, votes)
         }
         val widths = measurements.visible
@@ -87,24 +83,15 @@ internal fun BoxScope.PlayerHotDanmakuOverlay(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(item.text, color = Color.White, style = rowStyle, maxLines = 1, softWrap = false)
                         AnimatedDanmakuCount(votes[item.id]?.likes ?: item.likeCount, rowStyle, Modifier.width(countWidth))
-                        HotAction("发一条同款弹幕", teakIcons.drawables.SendHorizontalFilled, Color.White, actionSize) { pending = item.text }
+                        if (showAction) {
+                            HotAction("发一条同款弹幕", teakIcons.drawables.SendHorizontalFilled, Color.White, actionSize) {
+                                hotDanmakuSend.open(item.text)
+                            }
+                        }
                     }
                 }
             }
         }
-    }
-    pending?.let { message ->
-        AlertDialog(onDismissRequest = { if (!sending) pending = null }, title = { Text("发一条同款弹幕") },
-            text = { Text(message) }, confirmButton = {
-                TextButton(enabled = !sending, onClick = {
-                    val sender = hit.sendSame ?: return@TextButton
-                    sending = true
-                    scope.launch {
-                        try { if (sender(message)) pending = null }
-                        finally { sending = false }
-                    }
-                }) { Text("发送") }
-            }, dismissButton = { TextButton(enabled = !sending, onClick = { pending = null }) { Text("取消") } })
     }
 }
 
@@ -123,7 +110,7 @@ private data class HotDanmakuMeasurements(
 
 private class HotDanmakuMeasurement(
     private val measurer: TextMeasurer, private val density: Density,
-    private val textStyle: TextStyle, private val maxWidth: Dp,
+    private val textStyle: TextStyle, private val maxWidth: Dp, private val showAction: Boolean,
 ) {
     fun measure(
         visible: List<DanmakuItem>, upcoming: List<DanmakuItem>, votes: Map<Long, DanmakuVote>,
@@ -145,7 +132,7 @@ private class HotDanmakuMeasurement(
         val text = measurer.measure(item.text, rowStyle).size
         val countWidth = (count.width * 1.15f).toDp()
         val actionSize = HotDanmakuActionSize(rowStyle.fontSize.toDp())
-        val actionsWidth = actionSize.target.toPx()
+        val actionsWidth = if (showAction) actionSize.target.toPx() else 0f
         HotDanmakuRowMeasurement(item, countWidth, rowStyle, actionSize, text.width + countWidth.toPx() + actionsWidth,
             maxOf(text.height, count.height, actionSize.target.roundToPx()))
     }
@@ -155,7 +142,7 @@ private class HotDanmakuMeasurement(
 internal fun AnimatedDanmakuCount(count: Long, style: TextStyle, modifier: Modifier = Modifier) {
     var target by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(count) { target = count.toFloat() }
-    val shown by animateFloatAsState(target, tween(320), label = "弹幕点赞计数")
+    val shown by animateFloatAsState(targetValue = target, animationSpec = Motion.tween(320), label = "弹幕点赞计数")
     val integer = if (shown == target && target > 0f) count else shown.roundToLong()
     Text("×$integer", modifier, color = Color.White, style = style, maxLines = 1, softWrap = false)
 }

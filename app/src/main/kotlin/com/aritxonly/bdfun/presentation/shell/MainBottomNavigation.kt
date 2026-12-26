@@ -1,8 +1,6 @@
 package com.aritxonly.bdfun
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import com.aritxonly.teakui.AdaptiveDockItem
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.bdfun.core.model.video.VideoItem

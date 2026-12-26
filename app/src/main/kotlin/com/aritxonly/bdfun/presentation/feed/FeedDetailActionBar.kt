@@ -12,7 +12,6 @@ import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.feature.feed.application.FeedDetailUiState
 import com.aritxonly.bdfun.ui.DetailActionBar
 import com.aritxonly.bdfun.ui.DetailBarAction
-import com.aritxonly.bdfun.ui.TeakIcon
 import com.aritxonly.bdfun.ui.formatCount
 import com.aritxonly.teakui.icons.AppGlyph
 import com.aritxonly.teakui.modal.MiuixBottomSheet

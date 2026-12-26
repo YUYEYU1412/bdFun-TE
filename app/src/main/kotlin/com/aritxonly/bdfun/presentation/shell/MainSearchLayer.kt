@@ -3,7 +3,6 @@ package com.aritxonly.bdfun
 import com.aritxonly.bdfun.navigateToVideo
 import com.aritxonly.bdfun.navigateToSpace
 import com.aritxonly.teakui.chrome.LocalTeakPageScrollState
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import com.aritxonly.teakui.chrome.TeakPageSourceBox

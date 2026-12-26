@@ -54,10 +54,12 @@ fun RegisterVideoDanmakuSender(
                         color = color,
                         size = fontSize / 25f,
                         text = text,
-                        self = true,
                         id = id,
-                        vipColor = appearance.vipColor,
-                        upIdentity = appearance.upIdentity,
+                        traits = com.aritxonly.bdfun.core.model.video.DanmakuTraits(
+                            self = true,
+                            vipColor = appearance.vipColor,
+                            upIdentity = appearance.upIdentity,
+                        ),
                     ))
                 }
                 id != null

@@ -14,11 +14,12 @@ class PlaybackTrackingStateHolderTest {
         var calls = 0
         var progress = 0L
         var report: PlaybackHistoryReport? = null
+        var lastServer = ""
         override suspend fun reportHistory(report: PlaybackHistoryReport): Outcome<Unit> {
             calls++; progress = report.progressSec; this.report = report; gate?.await(); return Outcome.Success(Unit)
         }
-        override suspend fun segments(bvid: String, cid: Long): Outcome<List<SponsorSegment>> {
-            gate?.await(); return Outcome.Success(listOf(SponsorSegment(0, 1000, "sponsor", "skip", bvid)))
+        override suspend fun segments(bvid: String, cid: Long, server: String): Outcome<List<SponsorSegment>> {
+            lastServer = server; gate?.await(); return Outcome.Success(listOf(SponsorSegment(0, 1000, "sponsor", "skip", bvid)))
         }
     }
     @Test fun slowHistoryCannotDuplicateReportOrBlockProgressPolling() = runBlocking {
@@ -51,15 +52,19 @@ class PlaybackTrackingStateHolderTest {
         assertEquals("two", holder.state.value.bvid)
         assertTrue(holder.state.value.segments.isEmpty())
     }
-    @Test fun activeSegmentUsesMatchingSnapshotAndKeepsDismissalScopedToVideo() {
+    @Test fun loadSegmentsPassesConfiguredServerAndStoresSegments() = runBlocking {
         val fake = Fake()
         val holder = PlaybackTrackingStateHolder(fake, fake)
-        val segment = SponsorSegment(1000, 2000, "sponsor", "skip", "one")
-        val snapshot = PlaybackTrackingState(bvid = "video-one", cid = 1, segments = listOf(segment))
-        assertEquals(segment, holder.activeSegment(snapshot, "video-one", 1, 1000, emptySet()))
-        assertNull(holder.activeSegment(snapshot, "video-two", 1, 1000, emptySet()))
-        assertNull(holder.activeSegment(snapshot, "video-one", 2, 1000, emptySet()))
-        assertNull(holder.activeSegment(snapshot, "video-one", 1, 1000, setOf("one")))
+        holder.loadSegments("video-one", 1, enabled = true, server = "https://mirror.example/")
+        assertEquals("https://mirror.example/", fake.lastServer)
+        assertEquals("video-one", holder.state.value.bvid)
+        assertEquals(1L, holder.state.value.cid)
+        assertEquals(listOf("video-one"), holder.state.value.segments.map { it.uuid })
+        // 关闭后清空片段，且不再请求服务器。
+        fake.lastServer = ""
+        holder.loadSegments("video-one", 1, enabled = false)
+        assertEquals("", fake.lastServer)
+        assertTrue(holder.state.value.segments.isEmpty())
     }
     @Test fun nextEpisodeDoesNotInheritPreviousHeartbeatDeadline() = runBlocking {
         val fake = Fake()

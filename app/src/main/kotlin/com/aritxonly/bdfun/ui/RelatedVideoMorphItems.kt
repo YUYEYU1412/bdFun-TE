@@ -69,5 +69,5 @@ internal fun openVideoReport(context: android.content.Context, aid: Long) {
 }
 
 private fun toast(context: android.content.Context, message: String) {
-    android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
+    context.showToast(message)
 }

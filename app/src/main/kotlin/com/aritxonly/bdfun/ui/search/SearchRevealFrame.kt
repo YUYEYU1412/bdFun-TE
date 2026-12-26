@@ -3,12 +3,7 @@ package com.aritxonly.bdfun.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -28,10 +23,6 @@ internal fun SearchRevealFrame(
         val density = LocalDensity.current
         val widthPx = constraints.maxWidth.toFloat().coerceAtLeast(1f)
         val heightPx = constraints.maxHeight.toFloat().coerceAtLeast(1f)
-        val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-        val pillCenterY = with(density) { (statusTop + HomeTopBarHeight / 2).toPx() }
-        val pillHeightPx = with(density) { 40.dp.toPx() }
-        val pillWidthPx = widthPx * 0.80f
 
         // 动画结束后不再保留离屏图层，避免文字被当成半透明层渲染而显得变细。
         val revealLayer = if (t < 0.999f) {

@@ -1,11 +1,8 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
-import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier

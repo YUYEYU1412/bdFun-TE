@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import com.aritxonly.teakui.teakContainerShape
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.icons.AppGlyph
@@ -179,7 +180,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.searchHistoryItems(
             modifier = Modifier
                 .fillMaxWidth()
                 .animateContentSize(
-                    animationSpec = tween(320, easing = FastOutSlowInEasing),
+                    animationSpec = Motion.tween(320, easing = FastOutSlowInEasing),
                 ),
         ) {
             HistoryPillsFlow(

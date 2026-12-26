@@ -1,9 +1,7 @@
 package com.aritxonly.bdfun
 
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
-import com.aritxonly.teakui.theme.TeakUiStyle
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column

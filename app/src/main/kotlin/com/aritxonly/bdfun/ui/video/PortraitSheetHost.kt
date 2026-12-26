@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -46,7 +47,7 @@ internal fun PortraitSheetHost(
 ) {
     val mode = LocalPortraitMode.current
     val tab = if (mode?.active == true && !presentation.pictureInPicture) mode.detailTab else null
-    val height by animateFloatAsState(if (tab != null) SheetFraction else 0f, tween(245), label = "portraitSheet")
+    val height by animateFloatAsState(targetValue = if (tab != null) SheetFraction else 0f, animationSpec = Motion.tween(245), label = "portraitSheet")
     Box(Modifier.fillMaxSize().then(if (height > 0f) Modifier.background(Color.Black) else Modifier)) {
         CompositionLocalProvider(LocalPortraitSheetHeight provides height, content = body)
         if (mode != null && (tab != null || height > 0f)) {

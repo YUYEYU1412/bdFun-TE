@@ -44,7 +44,6 @@ import com.aritxonly.teakui.chrome.teakPageCapture
 import com.aritxonly.teakui.chrome.teakProgressiveBarBlur
 import com.aritxonly.teakui.interaction.blockTouches
 import com.aritxonly.teakui.theme.TeakUiStyle
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.layerBackdrop

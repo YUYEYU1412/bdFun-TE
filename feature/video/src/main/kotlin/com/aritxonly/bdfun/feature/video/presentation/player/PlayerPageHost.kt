@@ -15,6 +15,8 @@ interface PlayerPageHost {
     /** 被后台/其他页面暂停时登记续播动作，回到本页由 Activity 显式调用。 */
     fun setPendingResume(action: (() -> Unit)?)
     fun resumeIfPending()
+    /** 页面级「发一条同款弹幕」确认弹窗：弹窗画在页面顶层浮层，播放器只登记发送/取帧端口。 */
+    val hotDanmakuSend: HotDanmakuSendState
 }
 
 class PlayerDiagnostics(val log: (String, String) -> Unit, val toast: (String) -> Unit)

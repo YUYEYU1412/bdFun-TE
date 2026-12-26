@@ -12,13 +12,16 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateRotation
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
@@ -41,11 +44,13 @@ fun PlayerSurface(
     btLatencyMs: Int,
     sponsor: SponsorSegment?,
     picture: VideoPictureSettings, slots: PlayerSurfaceSlots,
+    hotDanmakuSend: HotDanmakuSendState,
     onSkip: (SponsorSegment) -> Unit,
 ) {
     val state = playback.state.collectAsState()
     val playing by remember(playback) { derivedStateOf { state.value.playing } }
-    var playerViewRef by ui.playerViewRef
+    val output = ui.playerViewRef.value
+    SideEffect { output?.setSurfaceSizeFixed(presentation.fixedVideoSurface) }
     val fullscreen = presentation.fullscreen
     val danmaku = media.danmaku
     val boosting by ui.boosting
@@ -60,24 +65,7 @@ fun PlayerSurface(
             .drawColorAssist(ui, enabled = !directSurface),
     ) {
         // 只缩放视频画面本身：弹幕、进度条、赞助提示都不跟着变大变小。
-        Box(modifier = Modifier.fillMaxSize()
-            .then(if (directSurface) Modifier else Modifier.playerPictureTransform(ui))) {
-            val slot = LocalPortraitSlot.current
-            if (slot != null && LocalPortraitMode.current?.active == true && !slot.directAllowed &&
-                !presentation.pictureInPicture) {
-                slot.DrawOutput(ui)
-            } else AndroidView(
-                factory = { ctx -> PlayerOutputHost(ctx) },
-                modifier = Modifier.fillMaxSize(),
-                update = { host ->
-                    host.bind {
-                        playback.createOutput(host.context).also { playerViewRef = it }
-                    }
-                },
-                onRelease = { host -> host.dispose() },
-            )
-            PortraitTransitionFrame(ui, fullscreen && !presentation.pictureInPicture)
-        }
+        PlayerVideoOutput(playback, media, presentation, ui, directSurface)
 
 
         if (fullscreen && !presentation.pictureInPicture && LocalPortraitMode.current?.active == true) {
@@ -96,7 +84,7 @@ fun PlayerSurface(
                 slots.danmaku(danmaku, { ui.frameMs.longValue - btLatencyMs }, playing,
                     if (boosting) boostSpeed else speed, Modifier.fillMaxSize(), fullscreen, hot, ui.danmakuHit,
                     media.danmakuCid)
-                PlayerHotDanmakuOverlay(ui, fullscreen, picture, danmakuVisible)
+                PlayerHotDanmakuOverlay(ui, fullscreen, picture, danmakuVisible, hotDanmakuSend)
             }
         }
 
@@ -111,6 +99,40 @@ fun PlayerSurface(
 
     }
 
+}
+
+/** 视频输出层：半屏按视频宽高比连续贴合窗口，收起/展开时画面尺寸不会在比例阈值处跳变。 */
+@Composable
+private fun PlayerVideoOutput(
+    playback: VideoPlaybackPlatform, media: VideoMediaInput, presentation: VideoPlayerPresentation,
+    ui: VideoPlayerUiStateHolder, directSurface: Boolean,
+) {
+    // 半屏收起/展开时播放器窗口高度逐帧变化：画面尺寸在这里按视频宽高比连续算出并居中，
+    // 不再交给 PlayerView 的 AspectRatioFrameLayout —— 它在容器比例与视频相差 ≤1% 时直接保持满容器，
+    // 跨过阈值那一帧画面宽度会突然跳 1%，上滑收起/下滑展开时左右两侧就会来回颤。
+    val videoAspect = remember(media.quality, media.detail) {
+        resolveVideoAspectRatio(media.quality, media.detail, null)
+    }
+    val fitAspect = videoAspect?.takeIf {
+        !presentation.fullscreen && !presentation.pictureInPicture && LocalPortraitMode.current?.active != true
+    }
+    Box(modifier = Modifier.fillMaxSize()
+        .then(if (directSurface) Modifier else Modifier.playerPictureTransform(ui)),
+        contentAlignment = Alignment.Center) {
+        val slot = LocalPortraitSlot.current
+        if (slot != null && LocalPortraitMode.current?.active == true && !slot.directAllowed &&
+            !presentation.pictureInPicture) {
+            slot.DrawOutput(ui)
+        } else AndroidView(
+            factory = { ctx -> PlayerOutputHost(ctx) },
+            modifier = if (fitAspect != null) Modifier.aspectRatio(fitAspect) else Modifier.fillMaxSize(),
+            update = { host ->
+                host.bind { playback.createOutput(host.context).also { ui.playerViewRef.value = it } }
+            },
+            onRelease = { host -> host.dispose() },
+        )
+        PortraitTransitionFrame(ui, presentation.fullscreen && !presentation.pictureInPicture)
+    }
 }
 
 /** 只覆盖 SurfaceView 变更尺寸的前几帧，播放、弹幕和手势不间断。 */

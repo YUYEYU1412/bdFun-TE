@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import android.content.Context
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -113,19 +114,19 @@ internal fun rememberLibrarySearchTransition(searching: Boolean): Pair<LibrarySe
         label = "library-search-progress",
     ) { if (it) 1f else 0f }
     val underlayAlpha by transition.animateFloat(
-        transitionSpec = { tween(TeakSearchTransitionDefaults.UnderlayAlphaMs, easing = LinearEasing) },
+        transitionSpec = { Motion.tween(TeakSearchTransitionDefaults.UnderlayAlphaMs, easing = LinearEasing) },
         label = "library-search-underlay-alpha",
     ) { if (it) 0f else 1f }
     val blur by transition.animateFloat(
-        transitionSpec = { tween(TeakSearchTransitionDefaults.UnderlayBlurMs, easing = LinearEasing) },
+        transitionSpec = { Motion.tween(TeakSearchTransitionDefaults.UnderlayBlurMs, easing = LinearEasing) },
         label = "library-search-blur",
     ) { if (it) 1f else 0f }
     val topBarAlpha by transition.animateFloat(
         transitionSpec = {
             // 打开时旧顶栏要赶在搜索页底色上来之前退干净，避免两条顶栏叠在同一位置
             // 被看成一条硬边；关闭时和搜索页一起慢慢露回来。
-            if (targetState) tween(90, easing = LinearEasing)
-            else tween(TeakSearchTransitionDefaults.UnderlayAlphaMs, easing = LinearEasing)
+            if (targetState) Motion.tween(90, easing = LinearEasing)
+            else Motion.tween(TeakSearchTransitionDefaults.UnderlayAlphaMs, easing = LinearEasing)
         },
         label = "library-search-topbar-alpha",
     ) { if (it) 0f else 1f }
@@ -144,7 +145,7 @@ internal fun rememberLibrarySearchTransition(searching: Boolean): Pair<LibrarySe
     // 退场时底色先透明，页面就不会拖一条长长的白影，看起来才跟首页一样利落。
     val maskAlpha by transition.animateFloat(
         transitionSpec = {
-            tween(
+            Motion.tween(
                 TeakSearchTransitionDefaults.ChromeFadeMs,
                 delayMillis = TeakSearchTransitionDefaults.ChromeFadeDelayMs,
                 easing = LinearEasing,

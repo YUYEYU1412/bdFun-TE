@@ -35,6 +35,7 @@ internal class PlaybackSettingsStateHolder(
         }
     private val immersiveStatusState = stateCell("immersiveStatusState", prefs.getBoolean("immersive_status", false))
     private val decoderState = stateCell("decoderState", prefs.getInt("decoder_mode", 0))
+    private val superResolutionState = stateCell("superResolutionState", prefs.getInt("super_resolution_mode", 0))
     private val codecPreferenceState = stateCell("codecPreferenceState", prefs.getString("codec_preference", "auto") ?: "auto")
 
     // 默认用「原地址」：自动测速要下载多个节点的 1MB 样本，不能作为默认行为。
@@ -76,7 +77,11 @@ internal class PlaybackSettingsStateHolder(
     private val dynamicAutoPlayQualityState =
         stateCell("dynamicAutoPlayQualityState", prefs.getInt("dynamic_auto_play_quality", 64))
     private val btLatencyEnabledState = stateCell("btLatencyEnabledState", prefs.getBoolean("bt_latency_enabled", false))
-    private val loudnessEqState = stateCell("loudnessEqState", prefs.getBoolean("loudness_eq", false))
+    private val soundSettings = PlaybackSoundSettings(
+        prefs,
+        { key, initial -> stateCell(key, initial) },
+        { key, initial -> stateCell(key, initial) },
+    )
     private val resumePlaybackState = stateCell("resumePlaybackState", prefs.getBoolean("resume_playback", true))
     private val gestureBrightnessVolumeState =
         stateCell("gestureBrightnessVolumeState", prefs.getBoolean("gesture_brightness_volume", true))
@@ -105,7 +110,6 @@ internal class PlaybackSettingsStateHolder(
             chapterProgressAlwaysVisibleState.value = value
             prefs.edit().putBoolean("chapter_progress_always_visible", value).apply()
         }
-    private val sponsorSkipModeState = stateCell("sponsorSkipModeState", prefs.getInt("sponsor_skip_mode", 1))
     private val btLatencyMsState = stateCell("btLatencyMsState", prefs.getInt("bt_latency_ms", 100))
 
     /** 「我的」页底部「我的评论与弹幕」入口是否显示（默认显示）。 */
@@ -267,12 +271,8 @@ internal class PlaybackSettingsStateHolder(
 
     /** 首页推荐：true = Web 端推荐，false = App 端推荐。 */
 
-    override var loudnessEq: Boolean
-        get() = loudnessEqState.value
-        set(value) {
-            loudnessEqState.value = value
-            prefs.edit().putBoolean("loudness_eq", value).apply()
-        }
+    override var loudnessEqMode: Int by soundSettings.loudnessEqMode
+    override var voiceEnhance: Boolean by soundSettings.voiceEnhance
 
     override var resumePlayback: Boolean
         get() = resumePlaybackState.value
@@ -352,12 +352,6 @@ internal class PlaybackSettingsStateHolder(
             progressBarModeState.value = value.coerceIn(0, 3)
             prefs.edit().putInt("progress_bar_mode", progressBarModeState.value).apply()
         }
-    override var sponsorSkipMode: Int
-        get() = sponsorSkipModeState.value.coerceIn(0, 2)
-        set(value) {
-            sponsorSkipModeState.value = value.coerceIn(0, 2)
-            prefs.edit().putInt("sponsor_skip_mode", sponsorSkipModeState.value).apply()
-        }
 
     override var bluetoothLatencyMs: Int
         get() = btLatencyMsState.value
@@ -373,6 +367,12 @@ internal class PlaybackSettingsStateHolder(
             prefs.edit().putInt("decoder_mode", decoderState.value).apply()
         }
 
+    override var superResolutionMode: Int
+        get() = superResolutionState.value.coerceIn(0, 2)
+        set(value) {
+            superResolutionState.value = value.coerceIn(0, 2)
+            prefs.edit().putInt("super_resolution_mode", superResolutionState.value).apply()
+        }
     /** 首选视频编码：auto / avc / hevc / av1 / dvh1。 */
 
     override var codecPreference: String

@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.runtime.*
 import androidx.compose.animation.core.*
 import com.aritxonly.teakui.search.TeakSearchTransitionDefaults
@@ -33,7 +34,7 @@ internal class BottomSearchShellStateHolder(
     val bottomTopBarAlpha = Animatable(0f)
     // 官方点搜索会新开 Activity，带 300ms 的 window 过渡；这里是同一 Activity，
     // 用整页 alpha 复刻同一层：进入 Fade 300ms + delay 60 + SineEaseInOut，
-    // 退出 Fade 300ms + spring(0.99, 0.67)。
+    // 退出 Fade 300ms + Motion.spring(0.99, 0.67)。
     val bottomWindowAlpha = Animatable(0f)
     // 底栏单独一条弹簧（0.97 / 0.3），和内容那条（0.97 / 0.4）不是同一个时间线。
     val bottomTabBarProgress = Animatable(0f)
@@ -48,10 +49,10 @@ internal class BottomSearchShellStateHolder(
                 bottomSubmitted = null
             }
             appScope.launch {
-                bottomUnderlayAlpha.animateTo(1f, tween(TeakSearchTransitionDefaults.UnderlayAlphaMs, easing = LinearEasing))
+                bottomUnderlayAlpha.animateTo(1f, Motion.tween(TeakSearchTransitionDefaults.UnderlayAlphaMs, easing = LinearEasing))
             }
             appScope.launch {
-                bottomBlurProgress.animateTo(0f, tween(TeakSearchTransitionDefaults.UnderlayBlurMs, easing = LinearEasing))
+                bottomBlurProgress.animateTo(0f, Motion.tween(TeakSearchTransitionDefaults.UnderlayBlurMs, easing = LinearEasing))
             }
             appScope.launch {
                 bottomContentAlpha.animateTo(0f, TeakSearchTransitionDefaults.contentFadeSpec(entering = false))
@@ -59,7 +60,7 @@ internal class BottomSearchShellStateHolder(
             appScope.launch {
                 bottomMaskAlpha.animateTo(
                     0f,
-                    tween(TeakSearchTransitionDefaults.ChromeFadeMs, delayMillis = TeakSearchTransitionDefaults.ChromeFadeDelayMs, easing = LinearEasing),
+                    Motion.tween(TeakSearchTransitionDefaults.ChromeFadeMs, delayMillis = TeakSearchTransitionDefaults.ChromeFadeDelayMs, easing = LinearEasing),
                 )
             }
             appScope.launch {
@@ -71,7 +72,7 @@ internal class BottomSearchShellStateHolder(
             appScope.launch {
                 bottomTopBarAlpha.animateTo(
                     0f,
-                    tween(TeakSearchTransitionDefaults.UnderlayAlphaMs, easing = LinearEasing),
+                    Motion.tween(TeakSearchTransitionDefaults.UnderlayAlphaMs, easing = LinearEasing),
                 )
             }
         } else {
@@ -105,13 +106,13 @@ internal class BottomSearchShellStateHolder(
                 bottomSearchProgress.animateTo(1f, TeakSearchTransitionDefaults.spec())
             }
             appScope.launch {
-                bottomUnderlayAlpha.animateTo(0f, tween(TeakSearchTransitionDefaults.UnderlayAlphaMs, easing = LinearEasing))
+                bottomUnderlayAlpha.animateTo(0f, Motion.tween(TeakSearchTransitionDefaults.UnderlayAlphaMs, easing = LinearEasing))
             }
             appScope.launch {
-                bottomBlurProgress.animateTo(1f, tween(TeakSearchTransitionDefaults.UnderlayBlurMs, easing = LinearEasing))
+                bottomBlurProgress.animateTo(1f, Motion.tween(TeakSearchTransitionDefaults.UnderlayBlurMs, easing = LinearEasing))
             }
             appScope.launch {
-                bottomMaskAlpha.animateTo(1f, tween(TeakSearchTransitionDefaults.ChromeFadeMs, easing = LinearEasing))
+                bottomMaskAlpha.animateTo(1f, Motion.tween(TeakSearchTransitionDefaults.ChromeFadeMs, easing = LinearEasing))
             }
             appScope.launch {
                 bottomContentAlpha.animateTo(
@@ -128,7 +129,7 @@ internal class BottomSearchShellStateHolder(
             appScope.launch {
                 bottomTopBarAlpha.animateTo(
                     1f,
-                    tween(TeakSearchTransitionDefaults.UnderlayAlphaMs, easing = LinearEasing),
+                    Motion.tween(TeakSearchTransitionDefaults.UnderlayAlphaMs, easing = LinearEasing),
                 )
             }
         } else {

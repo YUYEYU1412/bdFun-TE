@@ -10,6 +10,10 @@ import com.aritxonly.teakui.theme.TeakUiStyle
 import com.aritxonly.teakui.material.LocalTeakBackdrop
 import com.aritxonly.teakui.TeakUITheme
 import com.aritxonly.bdfun.data.SettingsStore
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.Box
+import com.aritxonly.bdfun.ui.TeakToastHost
 
 internal val BdFunContainerRadius = 16.dp
 
@@ -33,14 +37,26 @@ fun BdFunApp(settings: SettingsStore, overlay: @Composable () -> Unit = {}) {
         ) {
             val background = androidx.compose.material3.MaterialTheme.colorScheme.background
             val shell = rememberMainShellState(background)
-            CompositionLocalProvider(LocalTeakBackdrop provides shell.backdrops.main,
+            // 关闭「玻璃效果」时不再提供采样底片，并把材质规格整体降级为平面：模糊/折射全部停掉，
+            // 动画与页面切换不受影响。
+            val baseMaterial = com.aritxonly.teakui.material.LocalTeakMaterialSpec.current
+            val glassMaterial = if (settings.blurEnabled) baseMaterial else baseMaterial.copy(
+                enabled = false, blurEnabled = false,
+                fineTuning = baseMaterial.fineTuning.copy(refractionEnabled = false, postRefractionBlurEnabled = false),
+            )
+            CompositionLocalProvider(
+                com.aritxonly.teakui.material.LocalTeakMaterialSpec provides glassMaterial,
+                LocalTeakBackdrop provides shell.backdrops.main.takeIf { settings.blurEnabled },
                 com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings provides settings,
                 com.aritxonly.bdfun.ui.LocalRichTextDependencies provides AppGraph.richTextDependencies) {
-                MainShellEffects(shell)
-                MainScaffold(settings, shell, theme.dark, background)
-                // 全局形变菜单宿主：在 LocalTeakBackdrop（主壳玻璃底片）作用域内，
-                // 但和 MainScaffold 平级，不会被主壳自己的录制层包含。
-                overlay()
+                Box(Modifier.fillMaxSize()) {
+                    MainShellEffects(shell)
+                    MainScaffold(settings, shell, theme.dark, background)
+                    // 全局形变菜单宿主：在 LocalTeakBackdrop（主壳玻璃底片）作用域内，
+                    // 但和 MainScaffold 平级，不会被主壳自己的录制层包含。
+                    overlay()
+                    TeakToastHost()
+                }
             }
         }
     }

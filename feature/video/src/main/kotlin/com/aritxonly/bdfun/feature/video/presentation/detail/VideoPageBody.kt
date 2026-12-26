@@ -3,7 +3,6 @@ package com.aritxonly.bdfun.ui
 import com.aritxonly.teakui.theme.LocalTeakContentColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue

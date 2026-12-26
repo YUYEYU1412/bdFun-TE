@@ -39,6 +39,14 @@
             "inverted": true
           },
           {
+            "pref_name": "glass_enabled",
+            "type": "switch",
+            "title": "关闭玻璃效果",
+            "default": true,
+            "inverted": true,
+            "subtitle": "关闭后改用半透明纯色表面，不再模糊与折射（不影响动画）"
+          },
+          {
             "pref_name": "predictive_back",
             "type": "switch",
             "title": "预测性返回",
@@ -130,8 +138,263 @@
     ]
   },
   {
-    "name": "播放器",
+    "name": "我的页",
+    "route": "settings/mine",
+    "groups": [
+      {
+        "title": "板块显示与顺序",
+        "settings": [
+          {
+            "pref_name": "mine_layout_entry",
+            "type": "action",
+            "title": "我的页板块",
+            "storage": "none",
+            "default": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "播放与解码",
     "route": "settings/player",
+    "groups": [
+      {
+        "title": "播放与解码",
+        "settings": [
+          {
+            "pref_name": "auto_play",
+            "type": "switch",
+            "title": "进入视频自动播放",
+            "default": true
+          },
+          {
+            "pref_name": "auto_fullscreen",
+            "type": "switch",
+            "title": "自动全屏",
+            "subtitle": "视频开始播放时进入全屏",
+            "default": false
+          },
+          {
+            "pref_name": "auto_exit_fullscreen",
+            "type": "switch",
+            "title": "自动退出全屏",
+            "subtitle": "视频播放结束后退出全屏",
+            "default": false
+          },
+          {
+            "pref_name": "wifi_quality",
+            "type": "dropdown",
+            "title": "无线网络默认清晰度",
+            "default": 0,
+            "options": [
+              {
+                "title": "自动",
+                "value": 0
+              },
+              {
+                "title": "HDR",
+                "value": 125
+              },
+              {
+                "title": "4K",
+                "value": 120
+              },
+              {
+                "title": "1080P 60FPS",
+                "value": 116
+              },
+              {
+                "title": "1080P+",
+                "value": 112
+              },
+              {
+                "title": "1080P",
+                "value": 80
+              },
+              {
+                "title": "720P",
+                "value": 64
+              }
+            ]
+          },
+          {
+            "pref_name": "cellular_quality",
+            "type": "dropdown",
+            "title": "移动网络默认清晰度",
+            "default": 0,
+            "options": [
+              {
+                "title": "自动",
+                "value": 0
+              },
+              {
+                "title": "HDR",
+                "value": 125
+              },
+              {
+                "title": "4K",
+                "value": 120
+              },
+              {
+                "title": "1080P 60FPS",
+                "value": 116
+              },
+              {
+                "title": "1080P+",
+                "value": 112
+              },
+              {
+                "title": "1080P",
+                "value": 80
+              },
+              {
+                "title": "720P",
+                "value": 64
+              }
+            ]
+          },
+          {
+            "pref_name": "resume_playback",
+            "type": "switch",
+            "title": "播放进度记忆",
+            "default": true
+          },
+          {
+            "pref_name": "adaptive_buffering",
+            "type": "switch",
+            "title": "自适应缓冲",
+            "subtitle": "在本机学习观看习惯，调整预加载量。关闭后仍会根据播放倍速补充缓冲",
+            "default": true
+          },
+          {
+            "pref_name": "decoder_mode",
+            "type": "dropdown",
+            "title": "硬解模式",
+            "default": 0,
+            "options": [
+              {
+                "title": "自动",
+                "value": 0
+              },
+              {
+                "title": "硬件解码",
+                "value": 1
+              },
+              {
+                "title": "软件解码",
+                "value": 2
+              },
+              {
+                "title": "硬件解码（禁回退）",
+                "value": 3
+              }
+            ]
+          },
+          {
+            "pref_name": "super_resolution_mode",
+            "type": "dropdown",
+            "title": "超分辨率",
+            "subtitle": "GPU 实时超分（FSR 1.0 EASU + RCAS），开启后画面更清晰、耗电略增",
+            "default": 0,
+            "options": [
+              {
+                "title": "关闭",
+                "value": 0
+              },
+              {
+                "title": "效率",
+                "value": 1
+              },
+              {
+                "title": "画质",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "pref_name": "codec_preference",
+            "type": "dropdown",
+            "title": "首选解码格式",
+            "default": "auto",
+            "subtitle": "不可用时自动回退到其他编码",
+            "options": [
+              {
+                "title": "自动",
+                "value": "auto"
+              },
+              {
+                "title": "AVC (H.264)",
+                "value": "avc"
+              },
+              {
+                "title": "HEVC (H.265)",
+                "value": "hevc"
+              },
+              {
+                "title": "AV1",
+                "value": "av1"
+              },
+              {
+                "title": "DVH1",
+                "value": "dvh1"
+              }
+            ]
+          },
+          {
+            "pref_name": "cdn_service",
+            "type": "cdn_dropdown",
+            "title": "CDN 设置",
+            "default": "auto",
+            "subtitle": "如发现播放问题，请选择原地址"
+          }
+        ]
+      },
+      {
+        "title": "声音与蓝牙",
+        "settings": [
+          {
+            "pref_name": "loudness_eq_mode",
+            "type": "dropdown",
+            "title": "响度均衡",
+            "subtitle": "按 EBU R128 测量响度并统一到目标音量，强弱两档；关闭不处理",
+            "default": 0,
+            "options": [
+              {
+                "title": "关闭",
+                "value": 0
+              },
+              {
+                "title": "标准（-16 LUFS）",
+                "value": 1
+              },
+              {
+                "title": "强（-14 LUFS）",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "pref_name": "voice_enhance",
+            "type": "switch",
+            "title": "人声增强",
+            "subtitle": "对白/人声更清晰：中置提取 + 人声频段提升 + 轻度压缩（音乐内容会变窄）",
+            "default": false
+          },
+          {
+            "pref_name": "bt_latency_enabled",
+            "type": "switch",
+            "title": "蓝牙耳机延迟补偿",
+            "default": false,
+            "subtitle": "检测到蓝牙耳机设备时自动校准播放延迟"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "播放界面与手势",
+    "route": "settings/player_ui",
     "groups": [
       {
         "title": "界面与手势",
@@ -284,195 +547,13 @@
             "default": true
           }
         ]
-      },
-      {
-        "title": "播放与解码",
-        "settings": [
-          {
-            "pref_name": "auto_play",
-            "type": "switch",
-            "title": "进入视频自动播放",
-            "default": true
-          },
-          {
-            "pref_name": "auto_fullscreen",
-            "type": "switch",
-            "title": "自动全屏",
-            "subtitle": "视频开始播放时进入全屏",
-            "default": false
-          },
-          {
-            "pref_name": "auto_exit_fullscreen",
-            "type": "switch",
-            "title": "自动退出全屏",
-            "subtitle": "视频播放结束后退出全屏",
-            "default": false
-          },
-          {
-            "pref_name": "wifi_quality",
-            "type": "dropdown",
-            "title": "无线网络默认清晰度",
-            "default": 0,
-            "options": [
-              {
-                "title": "自动",
-                "value": 0
-              },
-              {
-                "title": "HDR",
-                "value": 125
-              },
-              {
-                "title": "4K",
-                "value": 120
-              },
-              {
-                "title": "1080P 60FPS",
-                "value": 116
-              },
-              {
-                "title": "1080P+",
-                "value": 112
-              },
-              {
-                "title": "1080P",
-                "value": 80
-              },
-              {
-                "title": "720P",
-                "value": 64
-              }
-            ]
-          },
-          {
-            "pref_name": "cellular_quality",
-            "type": "dropdown",
-            "title": "移动网络默认清晰度",
-            "default": 0,
-            "options": [
-              {
-                "title": "自动",
-                "value": 0
-              },
-              {
-                "title": "HDR",
-                "value": 125
-              },
-              {
-                "title": "4K",
-                "value": 120
-              },
-              {
-                "title": "1080P 60FPS",
-                "value": 116
-              },
-              {
-                "title": "1080P+",
-                "value": 112
-              },
-              {
-                "title": "1080P",
-                "value": 80
-              },
-              {
-                "title": "720P",
-                "value": 64
-              }
-            ]
-          },
-          {
-            "pref_name": "resume_playback",
-            "type": "switch",
-            "title": "播放进度记忆",
-            "default": true
-          },
-          {
-            "pref_name": "adaptive_buffering",
-            "type": "switch",
-            "title": "自适应缓冲",
-            "subtitle": "在本机学习观看习惯，调整预加载量。关闭后仍会根据播放倍速补充缓冲",
-            "default": true
-          },
-          {
-            "pref_name": "decoder_mode",
-            "type": "dropdown",
-            "title": "硬解模式",
-            "default": 0,
-            "options": [
-              {
-                "title": "自动",
-                "value": 0
-              },
-              {
-                "title": "硬件解码",
-                "value": 1
-              },
-              {
-                "title": "软件解码",
-                "value": 2
-              },
-              {
-                "title": "硬件解码（禁回退）",
-                "value": 3
-              }
-            ]
-          },
-          {
-            "pref_name": "codec_preference",
-            "type": "dropdown",
-            "title": "首选解码格式",
-            "default": "auto",
-            "subtitle": "不可用时自动回退到其他编码",
-            "options": [
-              {
-                "title": "自动",
-                "value": "auto"
-              },
-              {
-                "title": "AVC (H.264)",
-                "value": "avc"
-              },
-              {
-                "title": "HEVC (H.265)",
-                "value": "hevc"
-              },
-              {
-                "title": "AV1",
-                "value": "av1"
-              },
-              {
-                "title": "DVH1",
-                "value": "dvh1"
-              }
-            ]
-          },
-          {
-            "pref_name": "cdn_service",
-            "type": "cdn_dropdown",
-            "title": "CDN 设置",
-            "default": "auto",
-            "subtitle": "如发现播放问题，请选择原地址"
-          }
-        ]
-      },
-      {
-        "title": "声音与蓝牙",
-        "settings": [
-          {
-            "pref_name": "loudness_eq",
-            "type": "switch",
-            "title": "响度均衡",
-            "default": false
-          },
-          {
-            "pref_name": "bt_latency_enabled",
-            "type": "switch",
-            "title": "蓝牙耳机延迟补偿",
-            "default": false,
-            "subtitle": "检测到蓝牙耳机设备时自动校准播放延迟"
-          }
-        ]
-      },
+      }
+    ]
+  },
+  {
+    "name": "后台播放",
+    "route": "settings/background",
+    "groups": [
       {
         "title": "后台播放",
         "settings": [
@@ -540,7 +621,7 @@
     ]
   },
   {
-    "name": "视频详情与弹幕",
+    "name": "视频详情页",
     "route": "settings/video",
     "groups": [
       {
@@ -563,12 +644,151 @@
             "type": "switch",
             "title": "显示评论 IP 属地",
             "default": true
+          },
+          {
+            "pref_name": "ai_summary_enabled",
+            "type": "switch",
+            "title": "AI 总结",
+            "subtitle": "视频详情页显示 AI 总结入口",
+            "default": true
           }
         ]
-      },
+      }
+    ]
+  },
+  {
+    "name": "弹幕",
+    "route": "settings/danmaku",
+    "groups": [
+      {
+        "title": "弹幕",
+        "settings": [
+          {
+            "pref_name": "sponsor_block_entry",
+            "type": "action",
+            "title": "空降助手",
+            "subtitle": "跳过片头、广告等低价值片段",
+            "storage": "none",
+            "default": ""
+          },
+          {
+            "pref_name": "hot_danmaku",
+            "type": "switch",
+            "title": "弹幕计数",
+            "default": true
+          },
+          {
+            "pref_name": "hot_danmaku_send_same",
+            "type": "switch",
+            "title": "发送同款弹幕",
+            "default": true,
+            "subtitle": "热门弹幕右侧显示「发一条同款弹幕」按钮"
+          },
+          {
+            "pref_name": "danmaku_trend_enabled",
+            "type": "switch",
+            "title": "高能进度条",
+            "subtitle": "在进度条上方显示弹幕密度变化趋势",
+            "default": true
+          },
+          {
+            "pref_name": "danmaku_cloud_level",
+            "type": "dropdown",
+            "title": "智能云屏蔽",
+            "subtitle": "按弹幕 AI 权重过滤，等级越高屏蔽越多",
+            "default": 0,
+            "options": [
+              {
+                "title": "关闭",
+                "value": 0
+              },
+              {
+                "title": "1 级",
+                "value": 1
+              },
+              {
+                "title": "2 级",
+                "value": 2
+              },
+              {
+                "title": "3 级",
+                "value": 3
+              },
+              {
+                "title": "4 级",
+                "value": 4
+              },
+              {
+                "title": "5 级",
+                "value": 5
+              },
+              {
+                "title": "6 级",
+                "value": 6
+              },
+              {
+                "title": "7 级",
+                "value": 7
+              },
+              {
+                "title": "8 级",
+                "value": 8
+              },
+              {
+                "title": "9 级",
+                "value": 9
+              },
+              {
+                "title": "10 级",
+                "value": 10
+              },
+              {
+                "title": "11 级",
+                "value": 11
+              }
+            ]
+          },
+          {
+            "pref_name": "dm_low_refresh",
+            "type": "switch",
+            "title": "降低弹幕刷新率",
+            "default": true
+          },
+          {
+            "pref_name": "video_interaction",
+            "type": "switch",
+            "title": "视频互动",
+            "subtitle": "弹幕投票、评分与关注卡片等",
+            "default": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "评论区",
+    "route": "settings/comments",
+    "groups": [
       {
         "title": "评论区",
         "settings": [
+          {
+            "pref_name": "comment_tree_mode",
+            "type": "dropdown",
+            "title": "评论区模式",
+            "subtitle": "默认：楼中楼按时间平铺；分层级：按回复关系缩进显示",
+            "default": 0,
+            "options": [
+              {
+                "title": "默认",
+                "value": 0
+              },
+              {
+                "title": "分层级",
+                "value": 1
+              }
+            ]
+          },
           {
             "pref_name": "comment_ai_block",
             "type": "switch",
@@ -625,57 +845,12 @@
             "visible_when": "comment_ai_block"
           }
         ]
-      },
-      {
-        "title": "弹幕",
-        "settings": [
-          {
-            "pref_name": "sponsor_skip_mode",
-            "type": "dropdown",
-            "title": "空降助手",
-            "subtitle": "跳过片头、广告等低价值片段",
-            "default": 1,
-            "options": [
-              {
-                "title": "关闭",
-                "value": 0
-              },
-              {
-                "title": "提示",
-                "value": 1
-              },
-              {
-                "title": "自动跳过",
-                "value": 2
-              }
-            ]
-          },
-          {
-            "pref_name": "hot_danmaku",
-            "type": "switch",
-            "title": "弹幕计数",
-            "default": true
-          },
-          {
-            "pref_name": "dm_low_refresh",
-            "type": "switch",
-            "title": "降低弹幕刷新率",
-            "default": true
-          },
-          {
-            "pref_name": "video_interaction",
-            "type": "switch",
-            "title": "视频互动",
-            "subtitle": "弹幕投票、评分与关注卡片等",
-            "default": true
-          }
-        ]
       }
     ]
   },
   {
-    "name": "首页、动态与搜索",
-    "route": "settings/feeds",
+    "name": "首页与推荐",
+    "route": "settings/home",
     "groups": [
       {
         "title": "竖屏",
@@ -788,7 +963,13 @@
             "default": ""
           }
         ]
-      },
+      }
+    ]
+  },
+  {
+    "name": "动态",
+    "route": "settings/dynamic",
+    "groups": [
       {
         "title": "动态页",
         "settings": [
@@ -851,7 +1032,13 @@
             "default": true
           }
         ]
-      },
+      }
+    ]
+  },
+  {
+    "name": "搜索",
+    "route": "settings/search",
+    "groups": [
       {
         "title": "搜索页",
         "settings": [
@@ -884,41 +1071,24 @@
     ]
   },
   {
-    "name": "我的页",
-    "route": "settings/mine",
+    "name": "数据与备份",
+    "route": "settings/backup",
     "groups": [
       {
-        "title": "板块显示与顺序",
+        "title": "导入与导出",
         "settings": [
           {
-            "pref_name": "mine_layout_entry",
+            "pref_name": "backup_entry",
             "type": "action",
-            "title": "我的页板块",
-            "storage": "none",
-            "default": ""
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "name": "检查更新",
-    "route": "settings/update",
-    "groups": [
-      {
-        "title": "更新",
-        "settings": [
-          {
-            "pref_name": "update_entry",
-            "type": "action",
-            "title": "检查更新",
+            "title": "数据与备份",
+            "subtitle": "导入/导出登录信息、设置与所有数据",
             "storage": "none",
             "default": ""
           }
         ]
       }
     ],
-    "layout": "settings"
+    "layout": "backup"
   },
   {
     "name": "关于",
@@ -940,23 +1110,42 @@
     "layout": "about"
   },
   {
-    "name": "账号",
-    "route": "settings/account",
+    "name": "检查更新",
+    "route": "settings/update",
     "groups": [
       {
-        "title": "账号",
+        "title": "更新",
         "settings": [
           {
-            "pref_name": "logout",
+            "pref_name": "update_entry",
             "type": "action",
-            "title": "退出登录",
+            "title": "检查更新",
             "storage": "none",
-            "default": "",
-            "visible_when": "logged_in"
+            "default": ""
           }
         ]
       }
     ],
-    "layout": "root_footer"
+    "layout": "settings"
+  },
+  {
+    "name": "账号",
+    "route": "settings/account",
+    "groups": [
+      {
+        "title": "账号与隐私",
+        "settings": [
+          {
+            "pref_name": "account_entry",
+            "type": "action",
+            "title": "账号管理",
+            "subtitle": "多账号切换与隐私模式",
+            "storage": "none",
+            "default": ""
+          }
+        ]
+      }
+    ],
+    "layout": "account"
   }
 ]

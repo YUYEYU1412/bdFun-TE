@@ -1,7 +1,6 @@
 package com.aritxonly.bdfun.di
 
 import android.content.Context
-import com.aritxonly.bdfun.feature.feed.application.FeedStateHolder
 import com.aritxonly.bdfun.feature.feed.presentation.FeedState
 import com.aritxonly.bdfun.infra.bili.BiliFeedPageRepository
 import com.aritxonly.bdfun.infra.bili.BiliRecommendationActionsRepository
@@ -13,7 +12,6 @@ import com.aritxonly.bdfun.core.domain.*
 import com.aritxonly.bdfun.core.application.SessionResourceSlot
 import com.aritxonly.bdfun.core.application.identity
 import com.aritxonly.bdfun.infra.bili.BiliAccountRepository
-import com.aritxonly.bdfun.infra.bili.BiliCommentRepository
 import com.aritxonly.bdfun.infra.bili.BiliFeedRepository
 import com.aritxonly.bdfun.BuildConfig
 import com.aritxonly.bdfun.core.application.rollout.RemoteSettingsController
@@ -72,16 +70,18 @@ internal class AppContainer(
         com.aritxonly.bdfun.infra.bili.BiliQrLoginRepository(api::qrGenerate, api::qrPoll))
     val sessionController = com.aritxonly.bdfun.core.application.SessionStateHolder(accountRepository)
     val session = com.aritxonly.bdfun.presentation.SessionPresentationStateHolder(sessionController, presentationScope)
+    val accountCenter = com.aritxonly.bdfun.feature.account.application.AccountCenterStateHolder(api, { sessionController.refresh() }, { sessionController.state.value.user?.mid })
     val videoReadCache = com.aritxonly.bdfun.feature.video.application.VideoReadCache {
-        sessionController.state.value.let {
-            com.aritxonly.bdfun.feature.video.application.VideoReadCacheOwner(it.user?.mid, it.revision)
-        }
+        sessionController.state.value.let { com.aritxonly.bdfun.feature.video.application.VideoReadCacheOwner(it.user?.mid, it.revision) }
     }
     // 同一实例供自动选档与「默认清晰度按网络类型二选一」复用，避免两处各造一份网络读取逻辑。
     val networkBandwidthSource = com.aritxonly.bdfun.infra.playback.AndroidNetworkBandwidthSource(context)
     val automaticVideoQuality = AutomaticVideoQualitySelector(networkBandwidthSource, networkBandwidthSource)
     val playbackProgress: PlaybackProgressRepository = com.aritxonly.bdfun.infra.storage.AndroidPlaybackProgressRepository(context)
     val playbackTrackingRepository = com.aritxonly.bdfun.infra.bili.BiliPlaybackTrackingRepository(api)
+    val sponsorBlockRepository = com.aritxonly.bdfun.infra.bili.BiliSponsorBlockRepository(api)
+    val danmakuTrendRepository = com.aritxonly.bdfun.infra.bili.BiliDanmakuTrendRepository(api)
+    val aiConclusionRepository = com.aritxonly.bdfun.infra.bili.BiliAiConclusionRepository(api)
     val videoEntryRepository: VideoEntryRepository = com.aritxonly.bdfun.infra.bili.BiliVideoEntryRepository(api::view, api::viewByAid)
     internal val portraitPreloader = PortraitPreloader(context?.applicationContext, api, automaticVideoQuality)
     val videoRepository: VideoRepository = portraitPreloader.repository()
@@ -99,9 +99,10 @@ internal class AppContainer(
             com.aritxonly.bdfun.infra.playback.Media3PlaybackController(context.applicationContext, decoderMode,
                 com.aritxonly.bdfun.core.domain.buffering.BufferSession(bufferHistory),
                 { (sessionController.identity.mid?.takeIf { it > 0 }?.toString().orEmpty()) to settings.adaptiveBuffering },
-                settings.loudnessEq,
+                settings.loudnessEqMode,
                 if (BuildConfig.DEBUG) { message -> LogCollector.record("PLAYBACK_TRACE", message) } else null,
                 settings.state.map { settings.repository.playback.allowConcurrentPlayback }.distinctUntilChanged(),
+                settings.superResolutionMode, settings.voiceEnhance,
             ), mediaControls, decoderMode)
     val recommendationOptimizer = createRecommendationOptimizer(context, presentationScope) {
         val identity = sessionController.identity
@@ -138,10 +139,6 @@ internal class AppContainer(
     val commentLikesStore = com.aritxonly.bdfun.core.application.CommentLikeStore()
     val commentLikes = com.aritxonly.bdfun.presentation.CommentLikePresentationState(commentLikesStore, presentationScope)
     val commentContentRepository: CommentContentRepository = com.aritxonly.bdfun.infra.bili.BiliCommentContentRepository(api)
-    val commentRepository: CommentRepository = BiliCommentRepository(
-        { oid, type, page -> api.commentsByOid(oid, type, page) },
-        { oid, type, root, page -> api.repliesByOid(oid, type, root, page) },
-    )
     val feedRepository: FeedRepository = BiliFeedRepository(
         { page -> api.recommend(page, settings.recommendWeb) },
         { offset -> api.dynamicPage("all", offset) },
@@ -290,6 +287,7 @@ internal class AppContainer(
     val automaticCdn = com.aritxonly.bdfun.infra.bili.AutoCdnSelector(api::cdnSampleUrl,
         context?.let { com.aritxonly.bdfun.infra.storage.AndroidAutoCdnCache(it) }, LogCollector::record)
     fun settingsCdnStateHolder() = com.aritxonly.bdfun.feature.settings.application.CdnSettingsStateHolder(automaticCdn)
+    fun sponsorBlockSettingsStateHolder() = com.aritxonly.bdfun.feature.settings.application.SponsorBlockSettingsStateHolder(sponsorBlockRepository)
     val mineLayout = com.aritxonly.bdfun.core.application.MineLayoutStateHolder(
         context?.let { com.aritxonly.bdfun.infra.storage.AndroidMineLayoutPreferences(it) }
             ?: object : MineLayoutPreferences {
@@ -333,7 +331,8 @@ internal class AppContainer(
     val videoStateFactory by lazy {
         com.aritxonly.bdfun.feature.video.application.VideoStateFactory(
             videoEntryRepository, videoRepository, videoPlaybackRepository, videoMetadataRepository,
-            videoActionsRepository, playbackTrackingRepository, playbackTrackingRepository)
+            videoActionsRepository, playbackTrackingRepository, playbackTrackingRepository, danmakuTrendRepository,
+            aiConclusionRepository)
     }
     val danmakuSegmentFeed by lazy {
         com.aritxonly.bdfun.core.application.DanmakuSegmentFeed { cid, index -> api.danmakuSegment(cid, index) }
@@ -348,7 +347,7 @@ internal class AppContainer(
                 com.aritxonly.bdfun.feature.comment.application.CommentStateFactory(
                     commentContentRepository, commentImageRepository, commentLikesStore, ::commentAiBlockConfig),
                 session, commentLikes, commentLikesStore.generationState, { keyword -> searchRepository.mentionUsers(keyword) }, { keyword -> searchRepository.users(keyword) }),
-            danmakuSegmentFeed)
+            com.aritxonly.bdfun.ui.PlayerDataDependencies(danmakuSegmentFeed, sponsorBlockRepository))
     }
     fun close() { closed = true; homeSlot.close(); dynamicFeedSlots.close(); videoReadCache.close(); settings.close(); presentationScope.cancel() }
     fun refreshRemoteSettings() { presentationScope.launch { remoteSettings.refresh() } }
@@ -360,13 +359,17 @@ internal class AppContainer(
     )
     val sentHistory: SentHistoryStore? = context?.let { SentHistoryStore(it.applicationContext) }
     init {
+        accountCenter.refresh()
         if (api.isLoggedIn) presentationScope.launch { sessionController.refresh() }
         com.aritxonly.bdfun.core.application.observeRecommendationPlayback(
             recommendationOptimizer, playbackSession, presentationScope, android.os.SystemClock::elapsedRealtime)
         presentationScope.launch {
             var previousIdentity = sessionController.identity
+            var wasRefreshing = sessionController.state.value.refreshing
             sessionController.state.collect { state ->
                 if (state.identity != previousIdentity) {
+                    state.user?.let { user -> if (api.isLoggedIn && user.mid == api.mid) api.rememberAccount(user) }
+                    api.clearAccountCaches()
                     recommendationOptimizer.accountChanged()
                     mineProfileStore.clear()
                     commentLikesStore.clear()
@@ -377,6 +380,10 @@ internal class AppContainer(
                     homeSlot.clearStale()
                     previousIdentity = state.identity
                 }
+                if (wasRefreshing && !state.refreshing) {
+                    state.user?.let { user -> if (api.isLoggedIn && user.mid == api.mid) api.rememberAccount(user) }
+                }
+                wasRefreshing = state.refreshing
             }
         }
         TeakDebugLog.enabled = BuildConfig.DEBUG

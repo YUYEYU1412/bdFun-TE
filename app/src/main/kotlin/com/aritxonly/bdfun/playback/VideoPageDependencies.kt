@@ -12,6 +12,14 @@ internal class PortraitDependencies(
     val preloader: com.aritxonly.bdfun.di.PortraitPreloader,
 )
 
+/** 播放器数据端口：分段弹幕补齐与空降助手跳过上报。 */
+internal class PlayerDataDependencies(
+    /** 分段弹幕窗口：播放推进时按需补齐当前段前后。 */
+    val danmakuFeed: com.aritxonly.bdfun.core.application.DanmakuSegmentFeed,
+    /** 空降助手：服务器状态、个人统计与跳过上报（片段查询走 controllers.tracking）。 */
+    val sponsorBlock: com.aritxonly.bdfun.core.domain.SponsorBlockRepository,
+)
+
 /** 原生接缝由app组装，页面只使用当前显式依赖；延迟读取保持原初始化时机。 */
 internal class VideoPageDependencies(
     val controllers: VideoStateFactory,
@@ -25,9 +33,9 @@ internal class VideoPageDependencies(
     val createPlayback: (Context, Int) -> VideoPlaybackPlatform,
     val log: (String, String) -> Unit,
     val comments: CommentDependencies,
-    /** 分段弹幕窗口：播放推进时按需补齐当前段前后。 */
-    val danmakuFeed: com.aritxonly.bdfun.core.application.DanmakuSegmentFeed,
+    val playerData: PlayerDataDependencies,
 ) {
     val downloads get() = downloadsProvider()
     val sentHistory get() = sentHistoryProvider()
+    val danmakuFeed get() = playerData.danmakuFeed
 }

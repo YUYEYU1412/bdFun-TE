@@ -9,10 +9,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.aritxonly.bdfun.data.LogCollector
-import com.aritxonly.bdfun.data.SettingsStore
 import com.aritxonly.bdfun.ui.TeakActivityScaffold
 import com.aritxonly.bdfun.ui.showToast
 import com.aritxonly.teakui.settings.TeakSettingsActionRow
@@ -48,7 +44,6 @@ import com.aritxonly.teakui.settings.TeakSettingsCard
 import com.aritxonly.teakui.settings.TeakSettingsPage
 import com.kyant.shapes.Capsule
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 class LogActivity : ComponentActivity() {

@@ -24,7 +24,6 @@ import com.aritxonly.bdfun.core.model.live.LiveChatMessage
  * `addImmediate` 直接送进引擎；暂停时暂停引擎时钟。
  */
 private const val LIVE_DM_BASE_TRAVEL_MS = 8_500f
-private const val LIVE_DM_POLL_MS = 100L
 
 @Composable
 fun LiveDanmakuOverlay(

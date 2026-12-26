@@ -29,6 +29,9 @@ class VideoMetadataActions(
     val toggleFollow: () -> Unit, val toggleLike: () -> Unit, val toggleDislike: () -> Unit,
     val giveCoin: () -> Unit, val toggleFavorite: () -> Unit, val shareVideo: () -> Unit,
     val tripleAction: (onResult: (Boolean) -> Unit) -> Unit, val onOpenSpace: () -> Unit,
+    /** AI 总结入口：是否显示由设置「AI 总结」控制，点击后由页面请求并弹出总结面板。 */
+    val openAiSummary: () -> Unit = {},
+    val aiSummaryEnabled: Boolean = false,
 )
 class VideoDescriptionStateHolder {
     var expanded by mutableStateOf(false)
@@ -96,7 +99,7 @@ fun VideoMetadataSection(
             durationMs = 420f,
         )
         Spacer(Modifier.height(2.dp))
-        VideoMetadataIdentifier(content, description, descProgress, slots)
+        VideoMetadataIdentifier(content, description, descProgress, slots, actions)
         VideoMetadataDescription(descText, description, slots, content.tags, content.detail?.descriptionMentions.orEmpty())
         Spacer(Modifier.height(8.dp))
         Column(Modifier.padding(horizontal = 16.dp)) {

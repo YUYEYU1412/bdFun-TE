@@ -12,14 +12,27 @@ internal fun CommentThreadReplyCard(
     reply: CommentItem, threadRoot: CommentItem, runtime: CommentPageRuntime,
     callbacks: ThreadSheetCallbacks,
 ) {
+    CommentThreadReplyContent(reply, threadRoot, runtime, callbacks, Modifier.fillMaxWidth())
+}
+
+/**
+ * 楼中楼里一条回复的正文（不含层级缩进）。
+ *
+ * 平铺列表与层级树共用这一份，菜单、点赞、回复目标都走同一套回调；
+ * 层级树只是在外面包一层缩进与折叠控制。
+ */
+@Composable
+internal fun CommentThreadReplyContent(
+    reply: CommentItem, threadRoot: CommentItem, runtime: CommentPageRuntime,
+    callbacks: ThreadSheetCallbacks, modifier: Modifier = Modifier,
+) {
     val page = LocalVideoPageState.current
     val likes = page.dependencies.comments.likes
     val menuTarget = if (reply.root > 0L) reply else reply.copy(extras = reply.extras.copy(root = threadRoot.rpid))
     // 与主评论区一致：平铺评论行，没有圆角卡片；高亮从楼中楼共享目标里判断。
     // 长按/省略号也走主评论区同一个形变菜单（锚点从省略号或手指位置展开）。
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
             .commentFlash(reply.rpid),
     ) {
         CommentRow(

@@ -3,10 +3,7 @@ package com.aritxonly.bdfun.infra.bili.mapper
 import com.aritxonly.bdfun.core.model.video.*
 import com.aritxonly.bdfun.core.model.library.*
 import com.aritxonly.bdfun.core.model.user.*
-import com.aritxonly.bdfun.core.domain.relationNextPage
 import com.aritxonly.bdfun.infra.bili.biliImage as image
-import com.aritxonly.bdfun.infra.bili.biliAvatar as avatar
-import com.aritxonly.bdfun.infra.bili.parseBiliDurationText as parseDurationText
 import org.json.JSONObject
 import com.aritxonly.bdfun.core.domain.VideoFolders
 

@@ -94,6 +94,21 @@ internal class CommentPageRuntime(
             else replies.loadMore()
         }
     }
+
+    /**
+     * 楼中楼层级模式需要全部回复：循环把剩余页拉完，直到 end、出错或没有进展。
+     * 正在加载中时先等它结束，避免和用户滚动触发的 loadMore 并发。
+     */
+    suspend fun loadAllReplyPages() {
+        while (true) {
+            val current = replies.state.value
+            if (current.end || current.error != null || current.loading) return
+            if (current.loadingMore) { delay(40); continue }
+            replies.loadMore()
+            val after = replies.state.value
+            if (after.error != null || after.end || after.page == current.page) return
+        }
+    }
 }
 internal fun CommentScreenRequest.query(root: Long = 0L, sortHot: Boolean = true) =
     CommentQuery(commentOid, commentType, upMid, root, sortHot)

@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -39,7 +40,7 @@ internal fun VideoCoverFrame(
     val colors = MiuixTheme.colorScheme
     val blurProgress by animateFloatAsState(
         targetValue = if (blurred) 1f else 0f,
-        animationSpec = tween(280, easing = FastOutSlowInEasing),
+        animationSpec = Motion.tween(280, easing = FastOutSlowInEasing),
         label = "video_cover_blur",
     )
     // 撤销成功后 undoMessage 会立刻变 null；保留上一份文案，让提示跟着模糊一起淡出。

@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -47,14 +48,14 @@ internal fun SpaceSearchOverlay(runtime: SpaceScreenRuntime, chrome: SpaceChrome
     AnimatedVisibility(
         visible = ui.search,
         modifier = Modifier.fillMaxSize(),
-        enter = fadeIn(tween(200, delayMillis = 50)) +
+        enter = fadeIn(Motion.tween(200, delayMillis = 50)) +
             slideInVertically(
-                spring(
+                Motion.spring(
                     dampingRatio = TeakSearchTransitionDefaults.SpringDampingRatio,
                     stiffness = TeakSearchTransitionDefaults.SpringStiffness,
                 ),
             ) { it / 12 },
-        exit = fadeOut(tween(150)),
+        exit = fadeOut(Motion.tween(150)),
     ) {
         // 搜索层盖住头图后，状态栏图标要按页面底色重新取对比度（原来是独立窗口自己设的）。
         val view = LocalView.current

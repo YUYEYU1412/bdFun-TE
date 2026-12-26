@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import com.aritxonly.bdfun.ui.FullscreenTransport
 
 import com.aritxonly.bdfun.ui.FullscreenPlaybackOptions
@@ -33,7 +34,6 @@ import com.aritxonly.bdfun.core.domain.playbackQualityMenu
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
@@ -153,7 +153,7 @@ private fun PlayerChapterProgressOverlay(
     val visible = panelClosed && (!chromeVisible || panelExiting) && !ui.fsScrubbing.value &&
         !ui.fsInputOpen.value && ui.recommendationDrawer.fraction == 0f && durationMs > 0L
     val enter = if (panelExiting && com.aritxonly.teakui.chrome.TeakMotion.enabled) {
-        slideInVertically(tween(180, easing = LinearOutSlowInEasing)) { it }
+        slideInVertically(Motion.tween(180, easing = LinearOutSlowInEasing)) { it }
     } else EnterTransition.None
     Box(Modifier.fillMaxSize().zIndex(if (panelExiting) 9f else 12f).clipToBounds()) {
         AnimatedVisibility(visible, modifier = Modifier.align(Alignment.BottomCenter), enter = enter, exit = ExitTransition.None) {
@@ -186,6 +186,8 @@ private fun fullscreenPlaybackProjection(
     return FullscreenPlaybackState(
         qualityMenu = qualityMenu,
         chapterProgress = FullscreenChapterProgress(settings.chapterProgressAlwaysVisible, settings.onChapterProgressAlwaysVisibleChanged),
+        danmakuTrend = settings.danmakuTrendEnabled,
+        superResolutionMode = settings.superResolutionMode,
         transport = FullscreenTransport(
             playing = playing,
             positionMs = if (controlsVisible) {

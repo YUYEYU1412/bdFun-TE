@@ -2,7 +2,6 @@ package com.aritxonly.bdfun.infra.bili.mapper
 
 import com.aritxonly.bdfun.core.model.comment.EmoteItem
 import com.aritxonly.bdfun.infra.bili.biliImage as image
-import com.aritxonly.bdfun.infra.bili.biliAvatar as avatar
 import org.json.JSONObject
 
 internal fun mapReplyEmotes(data: JSONObject): List<EmoteItem> {

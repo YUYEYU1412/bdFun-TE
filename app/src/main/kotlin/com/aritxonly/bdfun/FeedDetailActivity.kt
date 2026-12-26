@@ -3,7 +3,6 @@ package com.aritxonly.bdfun
 import com.aritxonly.bdfun.navigation.readRouteIntent
 import com.aritxonly.bdfun.navigation.finishForMissingRoute
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import com.aritxonly.bdfun.input.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue

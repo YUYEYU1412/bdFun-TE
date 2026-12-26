@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import com.aritxonly.bdfun.ui.HomeSearchBackButton
 
 import androidx.compose.animation.Crossfade
@@ -17,7 +18,7 @@ internal fun HomeTopBarLeft(content: HomeTopBarContent, search: HomeTopBarSearch
     val onOpenProfile = actions.onOpenProfile
     Crossfade(
         targetState = searchActive,
-        animationSpec = tween(durationMillis = 160),
+        animationSpec = Motion.tween(durationMillis = 160),
         label = "left-slot",
     ) { searching ->
         if (searching) {

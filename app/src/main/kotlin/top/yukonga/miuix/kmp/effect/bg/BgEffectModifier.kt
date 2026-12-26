@@ -3,6 +3,7 @@
 
 package top.yukonga.miuix.kmp.effect.bg
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -287,6 +288,6 @@ private class BgEffectNode(
         private const val HALF_SIZE_RATIO = 0.5f
 
         /** Spring animation spec for color palette transitions. */
-        private val COLOR_SPRING_SPEC = spring<Float>(dampingRatio = 0.9f, stiffness = 35f)
+        private val COLOR_SPRING_SPEC = Motion.spring<Float>(dampingRatio = 0.9f, stiffness = 35f)
     }
 }

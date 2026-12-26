@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
@@ -30,8 +31,8 @@ internal fun MainDockScrollScope(
         MainDockScrollStateHolder(distance)
     }
     val fraction by animateFloatAsState(
-        if (enabled && state.collapsed) 1f else 0f,
-        spring(dampingRatio = 1f, stiffness = 350f), label = "scrolling-dock",
+        targetValue = if (enabled && state.collapsed) 1f else 0f,
+        animationSpec = Motion.spring(dampingRatio = 1f, stiffness = 350f), label = "scrolling-dock",
     )
     CompositionLocalProvider(LocalTeakDockScrollFraction provides fraction) {
         content(if (enabled) Modifier.nestedScroll(state) else Modifier)

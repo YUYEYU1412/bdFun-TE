@@ -1,6 +1,7 @@
 package com.aritxonly.bdfun.ui
 
 import com.aritxonly.teakui.teakVideoOverlaySurface
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import com.aritxonly.bdfun.design.Motion
 
 @Composable
 internal fun FullscreenPanelHost(
@@ -68,21 +70,24 @@ internal fun FullscreenPanelHost(
                 .clickable(interactionSource = null, indication = null) {}
                 .padding(start = if (portrait) 18.dp else if (compact) 0.dp else 32.dp, end = 18.dp, top = 30.dp, bottom = 18.dp),
         ) {
-            when (panel) {
-                FullscreenPanel.Favorite -> FavoritePanel(info, actions, onClose, accentColor)
-                FullscreenPanel.More -> MorePanel(info, playback, actions, onClose, accentColor)
-                FullscreenPanel.Danmaku -> DanmakuPanel(info, onClose, danmakuSettings)
-                FullscreenPanel.Episodes -> EpisodesPanel(info, actions, onClose, accentColor, playback.playing)
-                FullscreenPanel.Chapters -> ChaptersPanel(info.chapters, playback.positionMs,
-                    playback.chapterProgress.alwaysVisible, playback.chapterProgress.onAlwaysVisibleChanged,
-                    { actions.onSeek(it); onClose() }, accentColor, playback.playing)
-                FullscreenPanel.Speed -> SpeedPanel(playback, actions, onClose, accentColor, portrait)
-                FullscreenPanel.Quality -> QualityPanel(playback, actions, onClose, accentColor)
-                FullscreenPanel.Cache -> CachePanel(playback, actions, onClose, accentColor)
-                FullscreenPanel.Subtitles -> SubtitlesPanel(info, actions, onClose, accentColor)
-                // 评论面板在上面提前分流，走不到这里。
-                FullscreenPanel.Comments -> Unit
-                FullscreenPanel.None -> Unit
+            // 面板之间切换（如清晰度→倍速）做 160ms 交叉淡入，避免内容硬切。
+            Crossfade(targetState = panel, animationSpec = Motion.tween(Motion.QuickMs), label = "fullscreenPanel") { current ->
+                when (current) {
+                    FullscreenPanel.Favorite -> FavoritePanel(info, actions, onClose, accentColor)
+                    FullscreenPanel.More -> MorePanel(info, playback, actions, onClose, accentColor)
+                    FullscreenPanel.Danmaku -> DanmakuPanel(info, onClose, danmakuSettings)
+                    FullscreenPanel.Episodes -> EpisodesPanel(info, actions, onClose, accentColor, playback.playing)
+                    FullscreenPanel.Chapters -> ChaptersPanel(info.chapters, playback.positionMs,
+                        playback.chapterProgress.alwaysVisible, playback.chapterProgress.onAlwaysVisibleChanged,
+                        { actions.onSeek(it); onClose() }, accentColor, playback.playing)
+                    FullscreenPanel.Speed -> SpeedPanel(playback, actions, onClose, accentColor, portrait)
+                    FullscreenPanel.Quality -> QualityPanel(playback, actions, onClose, accentColor)
+                    FullscreenPanel.Cache -> CachePanel(playback, actions, onClose, accentColor)
+                    FullscreenPanel.Subtitles -> SubtitlesPanel(info, actions, onClose, accentColor)
+                    // 评论面板在上面提前分流，走不到这里。
+                    FullscreenPanel.Comments -> Unit
+                    FullscreenPanel.None -> Unit
+                }
             }
         }
     }

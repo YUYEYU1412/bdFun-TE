@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -39,8 +40,8 @@ internal fun InlineCommentMentionArea(visible: Boolean, query: String, onSelect:
     val animate = TeakMotion.enabled
     AnimatedVisibility(
         visible = visible,
-        enter = if (animate) expandVertically(tween(220), expandFrom = Alignment.Bottom) + fadeIn(tween(160)) else EnterTransition.None,
-        exit = if (animate) shrinkVertically(tween(180), shrinkTowards = Alignment.Bottom) + fadeOut(tween(120)) else ExitTransition.None,
+        enter = if (animate) expandVertically(Motion.tween(220), expandFrom = Alignment.Bottom) + fadeIn(Motion.tween(160)) else EnterTransition.None,
+        exit = if (animate) shrinkVertically(Motion.tween(180), shrinkTowards = Alignment.Bottom) + fadeOut(Motion.tween(120)) else ExitTransition.None,
     ) { InlineCommentMention(query, visible, onSelect) }
 }
 

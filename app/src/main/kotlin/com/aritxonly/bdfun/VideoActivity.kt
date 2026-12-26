@@ -9,7 +9,6 @@ import com.aritxonly.bdfun.playback.tryEnterBackgroundPip
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.provider.Settings
-import androidx.activity.ComponentActivity
 import com.aritxonly.bdfun.input.setContent
 import androidx.lifecycle.lifecycleScope
 import com.aritxonly.bdfun.ui.LocalVideoPageState

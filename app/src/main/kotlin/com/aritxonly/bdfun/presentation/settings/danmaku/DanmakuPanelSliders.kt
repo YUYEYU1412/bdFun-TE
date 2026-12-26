@@ -23,6 +23,8 @@ internal fun DanmakuPanelSliders(runtime: DanmakuPanelRuntime) {
     val speedLabels = listOf("极慢", "较慢", "适中", "较快", "极快")
     val speedPosition = danmakuSpeedPosition(settings.danmakuSpeedPref)
     DmGroup(title = "弹幕设置") {
+        if (!live) DanmakuCloudSlider(settings, onInteract)
+
         DmSliderRow(
             label = "显示区域",
             showTicks = true,
@@ -77,4 +79,18 @@ internal fun DanmakuPanelSliders(runtime: DanmakuPanelRuntime) {
 
         Spacer(Modifier.height(4.dp))
     }
+}
+
+/** 智能云屏蔽：按分段接口的 weight（AI 权重 0..11）过滤，等级越高屏蔽越多；对齐 PiliPlus 的 danmakuWeight。 */
+@Composable
+private fun DanmakuCloudSlider(settings: com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings, onInteract: () -> Unit) {
+    val max = com.aritxonly.bdfun.core.model.video.DANMAKU_WEIGHT_MAX
+    val cloudLevel = settings.danmakuCloudLevel.coerceIn(0, max)
+    DmSliderRow(
+        label = "智能云屏蔽",
+        valueText = if (cloudLevel == 0) "关闭" else "$cloudLevel 级",
+        value = cloudLevel.toFloat(),
+        range = 0f..max.toFloat(),
+        onChangeStart = onInteract,
+    ) { settings.danmakuCloudLevel = it.roundToInt().coerceIn(0, max) }
 }

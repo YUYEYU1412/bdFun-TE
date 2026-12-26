@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.infiniteRepeatable
@@ -24,7 +25,7 @@ val LocalCollectionPlaying = staticCompositionLocalOf<State<Boolean>?> { null }
 internal fun CollectionPulse(color: Color, playing: Boolean = LocalCollectionPlaying.current?.value == true) {
     val phase = remember { Animatable(0f) }
     LaunchedEffect(playing) {
-        if (playing) phase.animateTo(phase.value + 1f, infiniteRepeatable(tween(950, easing = LinearEasing)))
+        if (playing) phase.animateTo(phase.value + 1f, infiniteRepeatable(Motion.tween(950, easing = LinearEasing)))
     }
     Canvas(Modifier.size(14.dp)) {
         repeat(3) { i ->

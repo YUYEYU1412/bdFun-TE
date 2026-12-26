@@ -1,6 +1,13 @@
 package com.aritxonly.bdfun.ui
 
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
+import com.aritxonly.teakui.icons.TeakIcons
+import com.aritxonly.teakui.icons.lucide.Cast
+import com.aritxonly.teakui.icons.lucide.ChartSpline
+import com.aritxonly.teakui.icons.lucide.CircleGauge
+import com.aritxonly.teakui.icons.lucide.Globe
+import com.aritxonly.teakui.icons.lucide.ImageUpscale
+import com.aritxonly.teakui.icons.lucide.PictureInPicture2
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -24,6 +31,18 @@ fun MirrorGlyph(tint: Color = Color.White) {
     AppGlyph(teakIcons.drawables.MirrorRectangular, tint, size = 22.dp)
 }
 
+/** 高能进度条：折线图图标，与进度条上方的弹幕密度曲线同义。 */
+@Composable
+fun DanmakuTrendGlyph(tint: Color = Color.White) {
+    AppGlyph(TeakIcons.ChartSpline, tint, size = 22.dp)
+}
+
+/** 超分辨率：Lucide 的 ImageUpscale（图片放大）图标，和设置页「超分辨率」同义。 */
+@Composable
+fun SuperResolutionGlyph(tint: Color = Color.White) {
+    AppGlyph(TeakIcons.ImageUpscale, tint, size = 22.dp)
+}
+
 @Composable
 fun BackgroundListenGlyph(tint: Color = Color.White) {
     AppGlyph(teakIcons.drawables.BookHeadphonesFilled, tint, size = 22.dp)
@@ -41,7 +60,7 @@ internal fun ColorAssistGlyph(tint: Color = Color.White) {
 
 @Composable
 fun SpeedGlyph(tint: Color = Color.White) {
-    AppGlyph(teakIcons.drawables.Gauge, tint, size = 22.dp)
+    AppGlyph(TeakIcons.CircleGauge, tint, size = 22.dp)
 }
 
 @Composable
@@ -59,10 +78,10 @@ fun DanmakuSettingGlyph(tint: Color = Color.White) {
     AppGlyph(teakIcons.Tune, tint, size = 22.dp)
 }
 
-/** CDN 设置入口：和设置页的测速同义，用仪表盘图标。 */
+/** CDN 设置入口：节点线路语义，用地球网络图标，不再和播放速度共用仪表盘。 */
 @Composable
 fun CdnSettingGlyph(tint: Color = Color.White) {
-    AppGlyph(teakIcons.drawables.Gauge, tint, size = 22.dp)
+    AppGlyph(TeakIcons.Globe, tint, size = 22.dp)
 }
 
 @Composable
@@ -72,10 +91,10 @@ fun DislikeGlyph(tint: Color = Color.White, sizeDp: androidx.compose.ui.unit.Dp 
 
 @Composable
 fun PipGlyphSmall(tint: Color = Color.White, sizeDp: androidx.compose.ui.unit.Dp = 24.dp) {
-    AppGlyph(teakIcons.drawables.PictureInPicture2, tint, size = sizeDp)
+    AppGlyph(TeakIcons.PictureInPicture2, tint, size = sizeDp)
 }
 
 @Composable
 fun CastGlyphSmall(tint: Color = Color.White, sizeDp: androidx.compose.ui.unit.Dp = 24.dp) {
-    AppGlyph(teakIcons.ScreenMirroring, tint, size = sizeDp)
+    AppGlyph(TeakIcons.Cast, tint, size = sizeDp)
 }

@@ -6,9 +6,18 @@ import okhttp3.FormBody
 import okhttp3.Request
 import org.json.JSONObject
 
+/** 隐私模式路由：命中 [paths] 且 [enabled] 为真时改走匿名客户端并先准备匿名 buvid。 */
+class AnonymousRouting(
+    val http: BiliHttpClient,
+    val ensure: suspend () -> Unit,
+    val enabled: () -> Boolean,
+    val paths: Set<String> = AnonymousRequestPaths.all,
+)
+
 /** 保留请求构造与业务错误映射；身份准备和签名通过契约回调接入。 */
 class BiliRequestGateway(
     private val http: BiliHttpClient,
+    private val anonymous: AnonymousRouting? = null,
     private val beforeRequest: suspend () -> Unit,
     private val signQuery: suspend (MutableMap<String, String>) -> String,
     private val refreshSigningKeys: suspend () -> Unit,
@@ -71,9 +80,11 @@ class BiliRequestGateway(
         val request = buildBiliRequest(
             path, params, signed, base, method, referer, userAgent, headers,
         )
-        if (debug) android.util.Log.d("BiliApi", "request ${request.url.encodedPath}")
+        val routing = anonymous?.takeIf { path in it.paths && it.enabled() }
+        routing?.ensure?.invoke()
+        if (debug) android.util.Log.d("BiliApi", "request ${request.url.encodedPath}${if (routing != null) " (privacy)" else ""}")
 
-        return http.execute(request, method, tolerateEmptyBody)
+        return (routing?.http ?: http).execute(request, method, tolerateEmptyBody)
     }
 
     suspend fun postRequest(

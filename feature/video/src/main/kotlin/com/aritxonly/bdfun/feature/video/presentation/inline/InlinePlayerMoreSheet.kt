@@ -155,4 +155,22 @@ private fun HalfMoreExtraSettings(
         glyph = { MirrorGlyph(colors.onBackground) },
         onToggle = settings.onMirror,
     )
+    HalfMoreSwitchRow(
+        accentColor = accentColor,
+        label = "高能进度条",
+        checked = state.danmakuTrend,
+        glyph = { DanmakuTrendGlyph(colors.onBackground) },
+        onToggle = settings.onDanmakuTrend,
+    )
+    HalfMoreChoiceRow(
+        label = "超分辨率",
+        value = when (state.superResolutionMode) {
+            1 -> "效率"
+            2 -> "画质"
+            else -> "关闭"
+        },
+        glyph = { SuperResolutionGlyph(colors.onBackground) },
+    ) {
+        settings.onSuperResolutionMode((state.superResolutionMode + 1) % 3)
+    }
 }

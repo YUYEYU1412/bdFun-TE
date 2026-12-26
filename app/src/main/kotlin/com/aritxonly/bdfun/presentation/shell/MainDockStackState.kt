@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -223,7 +224,7 @@ private const val COMMIT_DISTANCE = 0.3f
 private const val VERTICAL_VELOCITY = 2000f
 private const val HORIZONTAL_VELOCITY = 1200f
 
-internal val DockSpring = spring<Float>(
+internal val DockSpring = Motion.spring<Float>(
     dampingRatio = 0.96f,
     stiffness = 400f,
 )

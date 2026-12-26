@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -35,7 +36,7 @@ fun SplashWallpaper(uri: String, dark: Boolean = androidx.compose.foundation.isS
     var visible by remember(uri) { mutableStateOf(true) }
     val alpha by animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
-        animationSpec = tween(320, easing = FastOutSlowInEasing),
+        animationSpec = Motion.tween(320, easing = FastOutSlowInEasing),
         label = "splash-alpha",
     )
     LaunchedEffect(uri) {

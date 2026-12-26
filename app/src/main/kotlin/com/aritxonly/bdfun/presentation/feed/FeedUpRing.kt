@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
@@ -139,7 +140,7 @@ internal class FeedAvatarRingState {
         if (target == fromKey && toKey != null) {
             // 改变滑动方向或松手回弹时，沿同一条路径倒放。
             val duration = (FeedRingMoveMs * progress.value).toInt().coerceAtLeast(1)
-            progress.animateTo(0f, tween(duration, easing = FeedRingEasing))
+            progress.animateTo(0f, Motion.tween(duration, easing = FeedRingEasing))
             finishMove(target)
             return
         }
@@ -182,7 +183,7 @@ internal class FeedAvatarRingState {
         // 先把进度归零再挂几何：否则可能有一帧 from/to 已就位但进度还是 1，
         // 会按"动画最后一帧"直接画到目标位置。
         progress.snapTo(0f)
-        progress.animateTo(1f, tween(FeedRingMoveMs, easing = FeedRingEasing))
+        progress.animateTo(1f, Motion.tween(FeedRingMoveMs, easing = FeedRingEasing))
         finishMove(target)
     }
 

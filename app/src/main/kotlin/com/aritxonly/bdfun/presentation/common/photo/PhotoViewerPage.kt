@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -155,8 +156,8 @@ private fun PhotoViewerImages(
     animationsEnabled: Boolean,
 ) {
     val fullAlpha = animateFloatAsState(
-        if (detailReady) 1f else 0f,
-        if (animationsEnabled) tween(120) else androidx.compose.animation.core.snap(),
+        targetValue = if (detailReady) 1f else 0f,
+        animationSpec = if (animationsEnabled) Motion.tween(120) else androidx.compose.animation.core.snap(),
         label = "photo-detail-fade",
     )
     val showPreview by remember(fullAlpha) { derivedStateOf { fullAlpha.value < 1f } }
@@ -266,7 +267,7 @@ private class PhotoZoomJob(var job: Job? = null)
 private const val PhotoDoubleTapZoom = 2.5f
 
 /** 双击缩放的速度曲线，和搜索一镜到底的弹簧参数一致（不是搜索页的转场效果）。 */
-private val PhotoZoomSpring = spring<Float>(
+private val PhotoZoomSpring = Motion.spring<Float>(
     dampingRatio = 0.97f,
     stiffness = 247f,
     // 默认 0.01 的可见性阈值会在收起末尾直接吸附到 1，视觉上就是“顿一下”。

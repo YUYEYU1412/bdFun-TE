@@ -48,7 +48,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.aritxonly.teakui.material.TeakSlotButton
-import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Icon
 import com.aritxonly.teakui.TeakIconButton
 import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
@@ -282,7 +281,7 @@ private fun CastDeviceRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        if (casting) CircularProgressIndicator(size = 20.dp, strokeWidth = 2.dp)
+        if (casting) com.aritxonly.teakui.chrome.TeakLoadingIndicator(size = 20.dp)
     }
 }
 

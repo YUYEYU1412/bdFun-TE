@@ -1,43 +1,24 @@
 package com.aritxonly.bdfun.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.data.CommentItem
 import com.aritxonly.bdfun.feature.home.presentation.AppPullToRefresh
 import com.aritxonly.teakui.chrome.TeakListDivider
-import com.kyant.shapes.Capsule
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.runtime.getValue
 
@@ -132,6 +113,12 @@ private fun CommentListBody(
         LocalCommentExpansion provides remember { CommentExpansionState() },
         LocalCommentFlashTarget provides CommentFlashTarget(state.highlightRpid, state.flashSeq),
     ) {
+        // 骨架 → 内容的 160ms 淡入：首屏加载完成时不再硬切。
+        val contentAlpha by androidx.compose.animation.core.animateFloatAsState(
+            targetValue = if (state.loading && state.comments.isEmpty()) 0f else 1f,
+            animationSpec = com.aritxonly.bdfun.design.Motion.tween(com.aritxonly.bdfun.design.Motion.QuickMs),
+            label = "commentContentFade",
+        )
         LazyColumn(
             state = listState,
             modifier = Modifier,
@@ -163,7 +150,9 @@ private fun CommentListBody(
                 val placement = if (allowCommentPlacementAnimation()) {
                     Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
                 } else Modifier
-                Column(placement) {
+                // 骨架→内容淡入期间才给每行套离屏层；正常显示（alpha=1）不创建图层，避免每条评论一层。
+                val fadeLayer = if (contentAlpha < 1f) Modifier.graphicsLayer { alpha = contentAlpha } else Modifier
+                Column(placement.then(fadeLayer)) {
                     androidx.compose.runtime.CompositionLocalProvider(LocalCommentIndex provides index) {
                         CommentListCard(index, state.comments.lastIndex, item, state, actions, layout.flatList)
                     }

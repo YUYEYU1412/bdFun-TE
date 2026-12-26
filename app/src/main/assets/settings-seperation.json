@@ -1,55 +1,101 @@
 [
   {
-    "id": "appearance",
+    "id": "personalization",
     "title": "个性化",
     "entries": [
       {
         "route": "settings/appearance",
         "icon": "Background",
-        "color": "#FF9F0A"
+        "color": "#7468F0"
+      },
+      {
+        "route": "settings/mine",
+        "icon": "ContactsCircle",
+        "color": "#ED722E"
+      },
+      {
+        "route": "settings/account",
+        "icon": "Lock",
+        "color": "#ED678A"
       }
     ]
   },
   {
     "id": "playback",
-    "title": "观看体验",
+    "title": "播放",
     "entries": [
       {
         "route": "settings/player",
         "icon": "Play",
-        "color": "#3482FF"
+        "color": "#4980F7"
       },
       {
+        "route": "settings/player_ui",
+        "icon": "FullScreen",
+        "color": "#32B7C9"
+      },
+      {
+        "route": "settings/background",
+        "icon": "SmallWindow",
+        "color": "#5B5BD6"
+      }
+    ]
+  },
+  {
+    "id": "video",
+    "title": "视频与弹幕",
+    "entries": [
+      {
         "route": "settings/video",
+        "icon": "Video",
+        "color": "#ED678A"
+      },
+      {
+        "route": "settings/danmaku",
         "icon": "Messages",
-        "color": "#30B961"
+        "color": "#61CB51"
+      },
+      {
+        "route": "settings/comments",
+        "icon": "Reply",
+        "color": "#ED722E"
       }
     ]
   },
   {
     "id": "content",
-    "title": "内容与个人",
+    "title": "内容",
     "entries": [
       {
-        "route": "settings/feeds",
-        "icon": "Home",
-        "color": "#FF5D73"
+        "route": "settings/home",
+        "icon": "HomeScreen",
+        "color": "#ED678A"
       },
       {
-        "route": "settings/mine",
-        "icon": "ContactsCircle",
-        "color": "#AF65D9"
+        "route": "settings/dynamic",
+        "icon": "Community",
+        "color": "#61CB51"
+      },
+      {
+        "route": "settings/search",
+        "icon": "Search",
+        "color": "#8F9CAD"
       }
     ]
   },
   {
-    "id": "about",
-    "title": "应用信息",
+    "id": "app",
+    "title": "数据与应用",
     "entries": [
+      {
+        "route": "settings/backup",
+        "icon": "BackupData",
+        "color": "#F5BF45"
+      },
       {
         "route": "settings/about",
         "icon": "Info",
-        "color": "#778795"
+        "color": "#8F9CAD"
       },
       {
         "route": "settings/update",

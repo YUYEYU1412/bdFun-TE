@@ -16,7 +16,6 @@ import com.aritxonly.bdfun.core.model.video.VideoItem
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import androidx.compose.runtime.collectAsState
 import com.aritxonly.teakui.LocalTeakThemeMode
-import com.aritxonly.teakui.ThemeMode
 
 @Composable
 internal fun BackgroundPlayDisc(settings: SettingsBindings, dependencies: DiscDependencies,

@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.presentation.pgc
 
+import com.aritxonly.bdfun.ui.showToast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +26,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -35,9 +35,7 @@ import com.aritxonly.bdfun.core.model.pgc.BangumiCard
 import com.aritxonly.bdfun.presentation.pgc.BangumiPageStateHolder
 import com.aritxonly.bdfun.presentation.common.FullBleedRow
 import com.aritxonly.bdfun.presentation.common.discover.DiscoverErrorState
-import com.aritxonly.bdfun.presentation.common.discover.DiscoverSectionTitle
 import com.aritxonly.bdfun.ui.FeedCardShape
-import com.aritxonly.bdfun.ui.TeakLoading
 import com.aritxonly.bdfun.ui.rememberImageRequest
 import kotlinx.coroutines.launch
 import com.aritxonly.bdfun.ui.reuseMediaCardLayer
@@ -243,7 +241,7 @@ internal fun openBangumi(context: android.content.Context, seasonId: Long, epId:
             ),
         )
     }.onFailure {
-        android.widget.Toast.makeText(context, "无法打开番剧", android.widget.Toast.LENGTH_SHORT).show()
+        context.showToast("无法打开番剧")
     }
 }
 

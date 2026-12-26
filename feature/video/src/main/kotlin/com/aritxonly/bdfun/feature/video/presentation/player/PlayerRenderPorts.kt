@@ -18,6 +18,10 @@ class PlayerFullscreenVisuals(
     val danmakuOn: Boolean, val backgroundPlay: Boolean,
     val chapterProgressAlwaysVisible: Boolean = true,
     val onChapterProgressAlwaysVisibleChanged: (Boolean) -> Unit = {},
+    val danmakuTrendEnabled: Boolean = true,
+    val onDanmakuTrendEnabledChanged: (Boolean) -> Unit = {},
+    /** 超分辨率档位：0 关闭 / 1 效率 / 2 画质。 */
+    val superResolutionMode: Int = 0,
     val chapterSheetMaxHeight: androidx.compose.ui.unit.Dp? = null,
     val viewerVip: Boolean = false,
 )

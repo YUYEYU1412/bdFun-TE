@@ -4,6 +4,7 @@
  */
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import android.animation.ValueAnimator
 import android.content.Context
 import androidx.activity.compose.BackHandler
@@ -211,6 +212,9 @@ private fun WelcomeNavigation(
         backStack = backStack,
         modifier = Modifier.fillMaxSize(),
         onBack = {},
+        // 与消息中心同一套页面级过渡；关闭「减弱动态效果」时直接切换。
+        transition = if (animationsEnabled) top.yukonga.miuix.kmp.nav.transition.NavTransitions.MiuixDefault
+            else top.yukonga.miuix.kmp.nav.transition.NavTransitions.None,
         effects = NavDisplayEffects(
             cornerClipRadius = rememberNavSystemCornerRadius(),
             backdropColor = MiuixTheme.colorScheme.surface,
@@ -273,7 +277,7 @@ private fun OobeWelcomeScreen(
     var logoCenter by remember { mutableStateOf(Offset.Unspecified) }
     LaunchedEffect(animate) {
         if (!animate) return@LaunchedEffect
-        launch { light.animateTo(1f, tween(900)) }
+        launch { light.animateTo(1f, Motion.tween(900)) }
         launch {
             delay(350)
             logo.animateTo(1f, oobeSpring(1.5f))
@@ -390,7 +394,7 @@ private fun OobeWelcomeScreen(
     }
 }
 
-private fun oobeSpring(response: Float) = spring<Float>(
+private fun oobeSpring(response: Float) = Motion.spring<Float>(
     dampingRatio = 1f,
     stiffness = (2f * PI.toFloat() / response).let { it * it },
 )

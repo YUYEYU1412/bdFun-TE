@@ -11,6 +11,10 @@ import com.aritxonly.bdfun.ui.LiveRoomScreen
 import com.aritxonly.bdfun.ui.LiveRoomContent
 import com.aritxonly.bdfun.ui.LiveRoomActions
 import com.aritxonly.bdfun.ui.showToast
+import com.aritxonly.bdfun.ui.TeakToastHost
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 import com.aritxonly.teakui.TeakUITheme
 import kotlinx.coroutines.launch
 
@@ -25,7 +29,19 @@ internal fun LiveRoomTheme(settings: SettingsBindings, content: @Composable () -
             blurEnabled = settings.blurEnabled, refractionEnabled = settings.refractionEnabled, fontScale = settings.fontScale,
             hapticsEnabled = settings.vibrationEnabled,
             predictiveBackEnabled = settings.predictiveBackEnabled,
-        ) { content() }
+        ) {
+            val baseMaterial = com.aritxonly.teakui.material.LocalTeakMaterialSpec.current
+            val glassMaterial = if (settings.blurEnabled) baseMaterial else baseMaterial.copy(
+                enabled = false, blurEnabled = false,
+                fineTuning = baseMaterial.fineTuning.copy(refractionEnabled = false, postRefractionBlurEnabled = false),
+            )
+            CompositionLocalProvider(com.aritxonly.teakui.material.LocalTeakMaterialSpec provides glassMaterial) {
+                Box(Modifier.fillMaxSize()) {
+                    content()
+                    TeakToastHost()
+                }
+            }
+        }
     }
 }
 

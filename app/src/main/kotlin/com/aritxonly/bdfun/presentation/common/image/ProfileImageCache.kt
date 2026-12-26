@@ -24,8 +24,6 @@ internal class ProfileImageCache(context: Context) {
 
     fun bannerFile(mid: Long): File = File(root, "banner_$mid.jpg")
 
-    suspend fun loadAvatar(mid: Long): Bitmap? = read(avatarFile(mid))
-
     suspend fun saveAvatar(mid: Long, bitmap: Bitmap) =
         write(avatarFile(mid), bitmap, Bitmap.CompressFormat.PNG, 100)
 

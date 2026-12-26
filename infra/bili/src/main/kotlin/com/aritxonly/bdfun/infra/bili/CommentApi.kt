@@ -1,38 +1,13 @@
 package com.aritxonly.bdfun.infra.bili
 
-import android.content.Context
 import android.net.Uri
-import android.text.Html
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import okhttp3.Dispatcher
-import okhttp3.FormBody
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
-import org.xmlpull.v1.XmlPullParser
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
-import java.io.IOException
-import java.net.URLEncoder
-import java.security.MessageDigest
-import java.util.concurrent.TimeUnit
-import java.util.zip.GZIPInputStream
-import java.util.zip.InflaterInputStream
-import kotlin.math.roundToInt
 import com.aritxonly.bdfun.core.domain.*
 import com.aritxonly.bdfun.core.model.video.*
 import com.aritxonly.bdfun.core.model.comment.*
@@ -42,26 +17,9 @@ import com.aritxonly.bdfun.core.model.message.*
 import com.aritxonly.bdfun.core.model.library.*
 import com.aritxonly.bdfun.infra.bili.mapper.*
 import com.aritxonly.bdfun.infra.bili.BILI_API as API
-import com.aritxonly.bdfun.infra.bili.BILI_APP_API as APP_API
-import com.aritxonly.bdfun.infra.bili.BILI_APP_UA as APP_UA
-import com.aritxonly.bdfun.infra.bili.BILI_APP as APP
-import com.aritxonly.bdfun.infra.bili.BILI_APP_KEY as APP_KEY
-import com.aritxonly.bdfun.infra.bili.BILI_APP_SEC as APP_SEC
-import com.aritxonly.bdfun.infra.bili.BILI_TV_APP_KEY as TV_APP_KEY
-import com.aritxonly.bdfun.infra.bili.BILI_TV_APP_SEC as TV_APP_SEC
-import com.aritxonly.bdfun.infra.bili.BILI_APP_HEADERS as APP_HEADERS
-import com.aritxonly.bdfun.infra.bili.BILI_PASSPORT as PASSPORT
-import com.aritxonly.bdfun.infra.bili.BILI_VC as VC
 import com.aritxonly.bdfun.infra.bili.BILI_UA as UA
 import com.aritxonly.bdfun.infra.bili.encodeBiliParameter as encode
-import com.aritxonly.bdfun.infra.bili.biliMd5 as md5
 import com.aritxonly.bdfun.infra.bili.biliImage as image
-import com.aritxonly.bdfun.infra.bili.biliAvatar as avatar
-import com.aritxonly.bdfun.infra.bili.cleanBiliHtml as cleanHtml
-import com.aritxonly.bdfun.infra.bili.biliAidToBvid as aidToBvid
-import com.aritxonly.bdfun.infra.bili.parseBiliCountText as parseCountText
-import com.aritxonly.bdfun.infra.bili.parseBiliDurationText as parseDurationText
-import com.aritxonly.bdfun.infra.bili.biliQualityLabel as qualityLabel
 
 internal suspend fun BiliApiContext.comments(
     aid: Long,
@@ -93,6 +51,56 @@ internal suspend fun BiliApiContext.commentsByOid(
         ),
     )
     mapCommentPage(data, page, upMid)
+}
+
+/**
+ * 未登录/隐私模式的评论列表（`/x/v2/reply/main` + `pagination_str` 游标）。
+ *
+ * B 站现在对带 Cookie（buvid）的匿名主评论请求只返回 3 条并直接 `is_end=true`；
+ * 按 PiliPlus 的匿名请求做法：完全不带 Cookie、用 Dart UA 与基础头，才能拿到完整 20 条/页。
+ * mode=3 按热度、mode=2 按时间；翻页用上一页 `cursor.pagination_reply.next_offset` 作为 offset。
+ */
+internal const val GUEST_COMMENT_UA = "Dart/3.5 (dart:io)"
+/** 匿名评论的 UA 候选：B 站按 UA 放行（3.5/3.6 可，3.7/curl/okhttp 会被 -352），首个被风控时换下一个重试。 */
+private val GUEST_COMMENT_UAS = listOf(GUEST_COMMENT_UA, "Dart/3.6 (dart:io)")
+
+internal suspend fun BiliApiContext.guestCommentsByOid(
+    oid: String,
+    type: Int,
+    offset: String,
+    sortHot: Boolean,
+    upMid: Long = 0,
+): CommentPage = withContext(Dispatchers.IO) {
+    val pagination = JSONObject().put("offset", offset).toString()
+    val query = listOf(
+        "oid" to oid,
+        "type" to type.toString(),
+        "pagination_str" to pagination,
+        "mode" to if (sortHot) "3" else "2",
+    ).joinToString("&") { (key, value) -> "${encode(key)}=${encode(value)}" }
+    var riskError: BiliException? = null
+    for (userAgent in GUEST_COMMENT_UAS) {
+        val request = Request.Builder()
+            .url("$API/x/v2/reply/main?$query")
+            .header("User-Agent", userAgent)
+            .header("Referer", "https://www.bilibili.com/")
+            .header("env", "prod")
+            .header("app-key", "android64")
+            .header("x-bili-aurora-zone", "sh001")
+            .header("Accept", "application/json, text/plain, */*")
+            .get()
+            .build()
+        try {
+            val root = guestHttp.execute(request, "GET", tolerateEmptyBody = false)
+            val code = root.optInt("code", 0)
+            if (code != 0) throw BiliException(code, apiMessage(code, root.optString("message")))
+            return@withContext mapCommentMainPage(root.optJSONObject("data") ?: JSONObject(), offset, upMid)
+        } catch (e: BiliException) {
+            if (e.code != -352 && e.code != -412) throw e
+            riskError = e
+        }
+    }
+    throw riskError ?: BiliException(-1, "评论加载失败")
 }
 
 internal suspend fun BiliApiContext.replies(aid: Long, root: Long, page: Int = 1, upMid: Long = 0): CommentPage =

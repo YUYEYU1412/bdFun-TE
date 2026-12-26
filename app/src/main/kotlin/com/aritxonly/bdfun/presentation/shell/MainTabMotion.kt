@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Box
@@ -30,7 +31,7 @@ internal class MainTabMotion(val pageCount: Int, initial: Int = 0) {
     suspend fun animateScrollToPage(index: Int) {
         targetPage = index
         // 这里的单位是页，原来按像素设置的 1f 阈值会让短距离切页直接跳到终点。
-        offset.animateTo(index.toFloat(), spring(stiffness = 343f, visibilityThreshold = .0008f))
+        offset.animateTo(index.toFloat(), Motion.spring(stiffness = 343f, visibilityThreshold = .0008f))
         settledPage = index
     }
 

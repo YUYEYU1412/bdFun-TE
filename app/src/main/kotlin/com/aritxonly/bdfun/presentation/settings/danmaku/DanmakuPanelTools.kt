@@ -33,7 +33,6 @@ import kotlinx.coroutines.sync.withLock
 import com.aritxonly.bdfun.AppGraph
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight

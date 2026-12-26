@@ -1,6 +1,5 @@
 package com.aritxonly.bdfun.ui
 
-import android.widget.Toast
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -10,6 +9,7 @@ import com.android.purebilibili.danmaku.engine.DanmakuRenderView
 import com.aritxonly.bdfun.core.common.Outcome
 import com.aritxonly.bdfun.core.common.messageOr
 import com.aritxonly.bdfun.core.model.video.DanmakuItem
+import com.aritxonly.bdfun.core.model.video.DanmakuTraits
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -58,7 +58,7 @@ internal fun BindDanmakuClick(view: DanmakuRenderView, hit: PlayerDanmakuHit): M
                 layout.selection = DanmakuSelection(DanmakuItem(
                     item.showAtTime, 1, 0xFFFFFF, 25f,
                     item.mergedOriginalText ?: item.text.orEmpty(), item.danmakuId, item.likeCount,
-                    self = item.isSelf, userHash = item.userHash,
+                    userHash = item.userHash, traits = DanmakuTraits(self = item.isSelf),
                 ), position)
             } else view.engine.clearClickSelection()
         }
@@ -117,7 +117,7 @@ private fun bindDanmakuVoteActions(page: VideoPagePresentationState, hit: Player
         if (page.cid == activeCid) scope.launch {
             val result = page.danmakuLiker?.invoke(id)
                 ?: Outcome.Failure(com.aritxonly.bdfun.core.common.AppError.Unknown("弹幕点赞入口已关闭"))
-            if (page.cid == activeCid) Toast.makeText(context, result.toLikeMessage(), Toast.LENGTH_SHORT).show()
+            if (page.cid == activeCid) context.showToast(result.toLikeMessage())
         }
     }
 }

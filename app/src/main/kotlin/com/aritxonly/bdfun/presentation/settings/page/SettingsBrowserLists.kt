@@ -80,7 +80,8 @@ internal fun SettingsCategoryContent(session: SettingsBrowserSession, values: Ma
     runtime: SettingsPageRuntime, controller: IndexedSettingsStateHolder, modifier: Modifier) {
     val category = session.selected ?: return
     val list = key(category.route) { rememberLazyListState() }
-    if (category.layout != "about" && category.route != "settings/update" && !session.navigation.searching) TrackTeakPageScroll(list)
+    val fullBleed = category.layout == "about" || category.layout == "backup" || category.layout == "account" || category.route == "settings/update"
+    if (!fullBleed && !session.navigation.searching) TrackTeakPageScroll(list)
     LaunchedEffect(category.route, session.navigation.highlight) {
         val key = session.navigation.highlight ?: return@LaunchedEffect
         val group = category.groups.indexOfFirst { g -> g.settings.any { it.prefName == key } }
@@ -88,6 +89,14 @@ internal fun SettingsCategoryContent(session: SettingsBrowserSession, values: Ma
     }
     if (category.layout == "about") {
         SettingsAboutContent(session, values, runtime, controller, modifier)
+        return
+    }
+    if (category.layout == "backup") {
+        SettingsBackupContent(session, runtime, modifier)
+        return
+    }
+    if (category.layout == "account") {
+        SettingsAccountContent(session, runtime, modifier)
         return
     }
     if (category.route == "settings/update") {

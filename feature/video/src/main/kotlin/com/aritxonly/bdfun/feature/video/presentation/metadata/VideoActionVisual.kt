@@ -15,7 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onPlaced
@@ -69,6 +72,22 @@ internal fun Modifier.videoActionPressInput(
     }
 }
 
+/** 数字变化时做 220ms 数值滚动（5894→5895），差值过大或空值直接切到目标文案。 */
+@Composable
+private fun ActionCountText(value: Long, label: String, color: Color) {
+    val animated by animateFloatAsState(
+        targetValue = value.toFloat(),
+        animationSpec = Motion.tween(Motion.StandardMs),
+        label = "action-count",
+    )
+    val text = when {
+        value <= 0L -> label
+        kotlin.math.abs(animated - value) < 20f -> formatCount(kotlin.math.round(animated).toLong())
+        else -> formatCount(value)
+    }
+    Text(text = text, color = color, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
 @Composable
 internal fun VideoActionVisual(
     modifier: Modifier, label: String, value: Long, icon: Painter,
@@ -104,12 +123,6 @@ internal fun VideoActionVisual(
             }
         }
         Spacer(Modifier.height(4.dp))
-        Text(
-            text = if (value > 0) formatCount(value) else label,
-            color = animatedTint,
-            fontSize = 11.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        ActionCountText(value, label, animatedTint)
     }
 }

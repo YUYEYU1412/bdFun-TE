@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.presentation.pgc
 
+import com.aritxonly.bdfun.design.Motion
 import com.aritxonly.teakui.teakContainerShape
 import androidx.compose.ui.graphics.Shape
 import android.os.SystemClock
@@ -370,7 +371,7 @@ private fun BangumiBannerPlaceholder() {
 
 /** 位移越大动画越长，点两张之外的卡时不会显得急停。 */
 private fun fanTween(distance: Float): TweenSpec<Float> =
-    tween(
+    Motion.tween(
         durationMillis = EXIT_TRAVEL_MS + (abs(distance) * PER_SLOT_MS).roundToInt(),
         easing = FanEasing,
     )

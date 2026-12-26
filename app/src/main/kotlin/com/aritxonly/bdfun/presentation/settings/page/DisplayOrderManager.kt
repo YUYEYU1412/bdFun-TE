@@ -8,6 +8,7 @@
  */
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -80,7 +81,7 @@ internal fun DisplayOrderManager(
     val dragStartXPx = with(density) {
         (RowHorizontalPadding + MinusButtonSize + MinusTextGap - 8.dp).toPx()
     }
-    val shiftSpec = remember { tween<Float>(110, easing = FastOutSlowInEasing) }
+    val shiftSpec = remember { Motion.tween<Float>(110, easing = FastOutSlowInEasing) }
     val scope = rememberCoroutineScope()
     val settleAnim = remember { Animatable(0f) }
     val scrollState = rememberScrollState()

@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.bdfun.navigateToSpace
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -52,7 +53,7 @@ internal fun GridVideoContent(
     val gridStyle = LocalGridCardStyle.current
     val undoAlpha = animateFloatAsState(
         targetValue = if (undoOnly) 1f else 0f,
-        animationSpec = tween(240, easing = FastOutSlowInEasing),
+        animationSpec = Motion.tween(240, easing = FastOutSlowInEasing),
         label = "grid_undo_fade",
     )
 

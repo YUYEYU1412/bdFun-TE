@@ -6,7 +6,6 @@ import com.aritxonly.bdfun.feature.message.application.visibleSessions
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -79,7 +78,7 @@ internal fun MessageSessionList(
             } else {
                 itemsIndexed(visibleSessions, key = { _, session -> session.id }) { _, session ->
                     val anchor = remember { CardBoundsHolder() }
-                    Box(Modifier.padding(bottom = 4.dp)
+                    Box(Modifier.animateItem().padding(bottom = 4.dp)
                         .onGloballyPositioned { anchor.attach(it) }
                         .clip(
                             if (classic) androidx.compose.ui.graphics.RectangleShape

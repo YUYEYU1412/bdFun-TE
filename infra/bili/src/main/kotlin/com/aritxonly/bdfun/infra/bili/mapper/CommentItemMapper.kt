@@ -54,6 +54,7 @@ internal fun parseComment(
             oid = reply.l("oid"),
             root = reply.l("root"),
             parent = reply.l("parent"),
+            dialog = reply.l("dialog"),
             emotes = emotes,
             ipLocation = reply.optJSONObject("reply_control")?.s("location").orEmpty(),
             isVip = member?.optJSONObject("vip")?.optInt("vipStatus", 0) == 1,

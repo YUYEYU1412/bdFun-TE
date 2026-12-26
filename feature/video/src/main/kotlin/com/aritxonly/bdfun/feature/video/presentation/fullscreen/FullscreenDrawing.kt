@@ -1,6 +1,9 @@
 package com.aritxonly.bdfun.ui
 
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
+import com.aritxonly.teakui.icons.TeakIcons
+import com.aritxonly.teakui.icons.lucide.Cast
+import com.aritxonly.teakui.icons.lucide.PictureInPicture2
 import com.aritxonly.teakui.icons.teakBackIcon
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -47,12 +50,12 @@ internal fun HeadphoneGlyph(tint: Color = Color.White) {
 
 @Composable
 internal fun PipGlyph(tint: Color = Color.White) {
-    AppGlyph(teakIcons.drawables.PictureInPicture2, tint, size = 24.dp)
+    AppGlyph(TeakIcons.PictureInPicture2, tint, size = 24.dp)
 }
 
 @Composable
 internal fun CastGlyph(tint: Color = Color.White) {
-    AppGlyph(teakIcons.drawables.Cast, tint, size = 24.dp)
+    AppGlyph(TeakIcons.Cast, tint, size = 24.dp)
 }
 
 /* -------------------------------------------------------------- helpers */

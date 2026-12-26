@@ -8,6 +8,7 @@ import com.aritxonly.bdfun.core.application.PlaybackController
 import com.aritxonly.bdfun.feature.video.presentation.VideoPlaybackPlatform
 import com.aritxonly.bdfun.infra.bili.BiliBackend
 import com.aritxonly.bdfun.infra.playback.Media3PlaybackController
+import com.aritxonly.bdfun.infra.playback.setSuperResolutionMode
 import com.aritxonly.bdfun.infra.playback.MediaPlaybackSession
 import com.aritxonly.bdfun.ui.MediaActionReceiver
 
@@ -21,6 +22,7 @@ internal class AndroidVideoPlaybackPlatform(
     override val videoOutputTarget = controller.videoOutputTarget
     override fun createOutput(context: Context) = Media3VideoOutput(context, controller, decoderMode)
     override fun setVideoEnabled(enabled: Boolean) = controller.setVideoEnabled(enabled)
+    override fun setSuperResolutionMode(mode: Int): Boolean = controller.setSuperResolutionMode(mode)
     override fun createMediaSession(
         context: Context, title: String, artist: String, artworkUrl: String?, shareUrl: String,
         onQueueSelected: (Int) -> Unit,

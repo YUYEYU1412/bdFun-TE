@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.BoundsTransform
@@ -42,7 +43,7 @@ internal fun ReplyBlock(item: CommentItem, actions: CommentPreviewActions) {
     val animate = LocalSettingsBindings.current.animationsEnabled
     val transition = updateTransition(!actions.repliesCollapsed, label = "comment-reply-preview")
     val progress = transition.animateFloat(
-        transitionSpec = { if (animate) tween(CommentReplyFoldDurationMs) else snap() },
+        transitionSpec = { if (animate) Motion.tween(CommentReplyFoldDurationMs) else snap() },
         label = "comment-reply-fold-progress",
     ) { if (it) 1f else 0f }
     // 全屏面板没有内容页的分组底色：浅色主题的 groupedBackground 是近白色，会在黑面板上糊成一块白斑。
@@ -66,8 +67,8 @@ internal fun ReplyBlock(item: CommentItem, actions: CommentPreviewActions) {
             transition.AnimatedVisibility(
                 visible = { it },
                 modifier = Modifier.blockTouches(actions.repliesCollapsed),
-                enter = if (animate) expandVertically(tween(CommentReplyFoldDurationMs), expandFrom = Alignment.Top) else EnterTransition.None,
-                exit = if (animate) shrinkVertically(tween(CommentReplyFoldDurationMs), shrinkTowards = Alignment.Top) else ExitTransition.None,
+                enter = if (animate) expandVertically(Motion.tween(CommentReplyFoldDurationMs), expandFrom = Alignment.Top) else EnterTransition.None,
+                exit = if (animate) shrinkVertically(Motion.tween(CommentReplyFoldDurationMs), shrinkTowards = Alignment.Top) else ExitTransition.None,
             ) {
                 CommentPreviewRows(item, actions, animate)
             }
@@ -79,7 +80,7 @@ internal fun ReplyBlock(item: CommentItem, actions: CommentPreviewActions) {
 @Composable
 private fun CommentPreviewRows(item: CommentItem, actions: CommentPreviewActions, animate: Boolean) {
     val bounds = remember(animate) {
-        BoundsTransform { _, _ -> if (animate) tween(CommentReplyFoldDurationMs) else snap() }
+        BoundsTransform { _, _ -> if (animate) Motion.tween(CommentReplyFoldDurationMs) else snap() }
     }
     LookaheadScope {
         val scope = this

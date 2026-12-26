@@ -19,22 +19,24 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
  * 不要打开 AudioTrack playback params：部分机型在改倍速后音轨时间戳恢复得比画面慢，
  * 长按加速松手会短暂音画不同步。
  *
- * 响度均衡仍是音频处理器链里的软件 AGC（[LoudnessNormalizationAudioProcessor]），
- * 挂在变速之前；不再用平台 LoudnessEnhancer。
+ * 响度均衡（EBU R128，[LoudnessNormalizationAudioProcessor]）与人声增强（[VoiceEnhanceAudioProcessor]）
+ * 都是音频处理器链里的软件处理，挂在变速之前；不再用平台 LoudnessEnhancer。
  */
 internal fun buildPlayer(
     context: Context,
     decoderMode: Int,
     buffering: BufferSession,
-    loudnessEq: Boolean,
+    loudnessEqMode: Int,
     diagnosticLog: ((String) -> Unit)?,
     network: PlaybackNetworkMonitor,
+    superResolutionMode: Int = 0,
+    voiceEnhance: Boolean = false,
 ): ExoPlayer {
-    val renderers = TeakAudioRenderersFactory(context, loudnessEq)
+    val renderers = TeakAudioRenderersFactory(context, loudnessEqMode, voiceEnhance)
         .setEnableAudioTrackPlaybackParams(false)
         .configureVideoDecoder(decoderMode)
     val loadControl = StrategyLoadControl(buffering, diagnosticLog, network)
-    return ExoPlayer.Builder(context, renderers)
+    val player = ExoPlayer.Builder(context, renderers)
         .setLoadControl(loadControl)
         // 前台服务不保证锁屏后 CPU/Wi-Fi 持续工作；由播放器随播放状态管理锁。
         .setWakeMode(androidx.media3.common.C.WAKE_MODE_NETWORK)
@@ -47,10 +49,13 @@ internal fun buildPlayer(
             true,
         )
         .build()
+    // 超分辨率效果必须在首次 prepare 之前挂上（Media3 文档要求）；关闭档不调用，避免白白启用 GL 管线。
+    val effects = com.aritxonly.bdfun.infra.playback.enhance.superResolutionEffects(
+        com.aritxonly.bdfun.core.model.video.SuperResolutionMode.fromLevel(superResolutionMode),
+    )
+    if (effects.isNotEmpty()) player.setVideoEffects(effects)
+    return player
 }
-
-internal fun videoRendererFactory(context: Context, decoderMode: Int) =
-    DefaultRenderersFactory(context).configureVideoDecoder(decoderMode)
 
 private fun DefaultRenderersFactory.configureVideoDecoder(mode: Int): DefaultRenderersFactory {
     setEnableDecoderFallback(mode != 3)

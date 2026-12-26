@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import com.aritxonly.teakui.chrome.TeakRootLayerPage
 import com.aritxonly.teakui.chrome.TeakPageSourceBox
 import com.aritxonly.teakui.chrome.teakPageCapture
@@ -79,12 +80,12 @@ internal fun SettingsBrowserPane(session: SettingsBrowserSession, values: Map<St
                 else navigation.onAbout(destination)
             }, navigation.onNotify)
             val localRuntime = SettingsPageRuntime(runtime.settings, runtime.cdn, runtime.cdnState, embedded, runtime.scope,
-                runtime.onPickWallpaper, runtime.mineLayout, runtime.extensions)
+                runtime.onPickWallpaper, runtime.mineLayout, runtime.sponsorBlock, runtime.extensions)
             SettingsPaneScaffold(runtime, pane, title, back, detail != null,
-                fullWidth = session.selected?.layout == "about" || session.selected?.route == "settings/update",
+                fullWidth = session.selected?.layout.let { it == "about" || it == "backup" || it == "account" } || session.selected?.route == "settings/update",
                 // 搜索入口统一放到顶栏右上角，首页与分类页都能直接触发。
                 search = if (!session.wide && detail == null && !searching &&
-                    session.selected?.layout != "about" && session.selected?.route != "settings/update")
+                    session.selected?.layout.let { it != "about" && it != "backup" && it != "account" } && session.selected?.route != "settings/update")
                     ({ session.browser.search(if (categories) null else session.selected?.route) }) else null,
                 // 搜索页不出现唱片；设置一级页的唱片与动态详情同一位置（右下、抬到搜索框上方）。
                 disc = ActivityDiscOptions(
@@ -122,11 +123,11 @@ private class SettingsSearchMotion(
 
 @Composable
 private fun rememberSettingsSearchMotion(searching: Boolean, animationsEnabled: Boolean): SettingsSearchMotion {
-    val progress = animateFloatAsState(if (searching) 1f else 0f,
-        if (animationsEnabled) TeakSearchTransitionDefaults.spec() else tween(0),
+    val progress = animateFloatAsState(targetValue = if (searching) 1f else 0f,
+        animationSpec = if (animationsEnabled) TeakSearchTransitionDefaults.spec() else Motion.tween(0),
         label = "settingsSearchMotion")
-    val alpha = animateFloatAsState(if (searching) 0f else 1f,
-        tween(if (animationsEnabled) TeakSearchTransitionDefaults.UnderlayAlphaMs else 0),
+    val alpha = animateFloatAsState(targetValue = if (searching) 0f else 1f,
+        animationSpec = Motion.tween(if (animationsEnabled) TeakSearchTransitionDefaults.UnderlayAlphaMs else 0),
         label = "settingsSearchAlpha")
     return remember(progress, alpha, searching) { SettingsSearchMotion(progress, alpha, searching) }
 }
@@ -179,11 +180,11 @@ private fun SettingsPaneBody(session: SettingsBrowserSession, values: Map<String
                     AnimatedContent(targetState = session.navigation.takeIf { it.searching },
                         modifier = Modifier.fillMaxSize(), contentKey = { it != null },
                         transitionSpec = {
-                            val enter = if (runtime.settings.animationsEnabled) fadeIn(tween(200, delayMillis = 50)) +
+                            val enter = if (runtime.settings.animationsEnabled) fadeIn(Motion.tween(200, delayMillis = 50)) +
                                 slideInVertically(androidx.compose.animation.core.spring(
                                     dampingRatio = TeakSearchTransitionDefaults.SpringDampingRatio,
                                     stiffness = TeakSearchTransitionDefaults.SpringStiffness)) { it / 12 } else EnterTransition.None
-                            val exit = if (runtime.settings.animationsEnabled) fadeOut(tween(150)) else ExitTransition.None
+                            val exit = if (runtime.settings.animationsEnabled) fadeOut(Motion.tween(150)) else ExitTransition.None
                             (enter togetherWith exit).using(SizeTransform(clip = false))
                         }, label = "settingsSearchPanel") { snapshot ->
                         if (snapshot != null) {

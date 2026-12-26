@@ -2,6 +2,7 @@ package com.aritxonly.bdfun.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import com.aritxonly.bdfun.core.domain.sponsorBlockConfig
 
 @Composable
 internal fun rememberPlayerEntryPorts(forceAutoPlay: Boolean): PlayerEntryPorts {
@@ -17,9 +18,11 @@ internal fun rememberPlayerEntryPorts(forceAutoPlay: Boolean): PlayerEntryPorts 
     return PlayerEntryPorts(
         createPlayback = { dependencies.createPlayback(context, runCatching { settings.decoderMode }.getOrDefault(0)) },
         tracking = { dependencies.controllers.tracking() },
+        danmakuTrend = PlayerDanmakuTrendPorts({ dependencies.controllers.danmakuTrend() }, { settings.danmakuTrendEnabled }),
         defaultSpeed = { settings.defaultPlaybackSpeed }, autoPlayNext = { settings.autoPlayNext },
         loopMode = { settings.loopMode },
-        sponsorSkipMode = { settings.sponsorSkipMode }, danmakuOn = { settings.danmakuOn },
+        sponsorBlock = PlayerSponsorBlockPorts({ settings.sponsorBlockConfig() }, dependencies.playerData.sponsorBlock),
+        danmakuOn = { settings.danmakuOn },
         bluetoothLatency = { rememberPlayerBluetoothLatency() }, engine = engine,
         render = { playback, media, presentation, actions, ui ->
             rememberPlayerRenderPorts(playback, media, presentation, actions, ui)

@@ -1,6 +1,7 @@
 package com.aritxonly.bdfun.core.domain
 
 import com.aritxonly.bdfun.core.model.video.DanmakuItem
+import com.aritxonly.bdfun.core.model.video.DanmakuTraits
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -43,5 +44,17 @@ class DanmakuFilterPolicyTest {
     @Test fun advancedAndCountFlagsDoNotReintroduceOriginallyRejectedModes() {
         val input = (1..9).map { item("$it", it) }
         assertEquals(filterDanmaku(input, options), filterDanmaku(input, options.copy(blockAdvanced = true, blockCount = true)))
+    }
+    @Test fun cloudLevelHidesDanmakuBelowWeightThreshold() {
+        val items = listOf(8, 9, 10, 11).map { weight -> item("w$weight").copy(traits = DanmakuTraits(weight = weight)) }
+        // 0 关闭：全部保留。
+        assertEquals(listOf("w8", "w9", "w10", "w11"), filterDanmaku(items, options).map { it.text })
+        // 与 PiliPlus 的 `weight < danmakuWeight` 跳过一致：保留 weight >= 等级的弹幕，等级越高屏蔽越多。
+        assertEquals(listOf("w9", "w10", "w11"), filterDanmaku(items, options.copy(cloudLevel = 9)).map { it.text })
+        assertEquals(listOf("w10", "w11"), filterDanmaku(items, options.copy(cloudLevel = 10)).map { it.text })
+        assertEquals(listOf("w11"), filterDanmaku(items, options.copy(cloudLevel = 11)).map { it.text })
+        // 未带权重（XML 兜底）的弹幕按最高权重处理，最高档也保留。
+        val xml = item("xml").copy(traits = DanmakuTraits(weight = com.aritxonly.bdfun.core.model.video.DANMAKU_WEIGHT_MAX))
+        assertEquals(listOf("xml"), filterDanmaku(listOf(xml), options.copy(cloudLevel = 11)).map { it.text })
     }
 }

@@ -26,7 +26,11 @@ dependencies {
     implementation(project(":danmaku-engine"))
     testImplementation(libs.junit)
     testImplementation(libs.json.jvm)
+    // 解析分段弹幕 protobuf / XML 需要 android.util.Log 与 XmlPullParser，个别用例走 Robolectric（与 danmaku-engine 相同做法）。
+    testImplementation(libs.robolectric)
     implementation(libs.okhttp)
     implementation(libs.brotli.dec)
     implementation(libs.coroutines.android)
 }
+
+apply(from = rootProject.file("gradle/robolectric-tests.gradle.kts"))

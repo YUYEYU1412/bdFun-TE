@@ -1,6 +1,6 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -29,9 +29,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.teakui.chrome.rememberManualProgress
 import com.aritxonly.bdfun.core.model.video.VideoDescriptionMention
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.roundToInt
@@ -87,7 +85,7 @@ internal fun CollapsibleDescription(
         LaunchedEffect(hasMore) { if (hasMore) onExpandableChange() }
         val progress by animateFloatAsState(
             targetValue = if (expanded) 1f else 0f,
-            animationSpec = tween(420, easing = FastOutSlowInEasing),
+            animationSpec = Motion.tween(420, easing = FastOutSlowInEasing),
             label = "description_expand",
         )
         if (trailing == null) {
@@ -220,20 +218,3 @@ private fun CollapsibleDescriptionWithTrailing(
     }
 }
 
-/** 和简介一样的展开箭头：展开/收回都旋转，带补间动画。 */
-@Composable
-fun ExpandChevron(expanded: Boolean) {
-    val colors = MiuixTheme.colorScheme
-    val progress = rememberManualProgress(if (expanded) 1f else 0f, 300f)
-    Box(
-        modifier = Modifier.size(width = 24.dp, height = 24.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        com.aritxonly.teakui.icons.AppGlyph(
-            teakIcons.drawables.ChevronDown,
-            tint = colors.onBackgroundVariant,
-            modifier = Modifier.graphicsLayer { rotationZ = 180f * progress },
-            size = 14.dp,
-        )
-    }
-}

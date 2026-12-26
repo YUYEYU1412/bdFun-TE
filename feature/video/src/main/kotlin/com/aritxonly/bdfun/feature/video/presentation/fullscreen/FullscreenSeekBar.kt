@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +55,16 @@ fun FullscreenSeekBar(
         contentAlignment = Alignment.CenterStart,
     ) {
         FullscreenSeekTrack(maxWidth, shown, durationMs, bufferedMs, pressed || externalPressed, dragLook, externalLook, chapters, accentColor)
+        // 高能进度条曲线画在轨道与手柄上方（不占布局高度，不改变轨道与手柄位置）。
+        DanmakuTrendChart(
+            durationMs = durationMs,
+            accentColor = accentColor,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .fillMaxWidth()
+                .height(DanmakuTrendChartHeight)
+                .offset(y = DanmakuTrendChartClearance - DanmakuTrendChartHeight),
+        )
     }
 }
 

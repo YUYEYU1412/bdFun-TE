@@ -45,8 +45,10 @@ internal fun rememberCommentThreadRuntime(input: CommentThreadInput): CommentThr
     val controller = remember(actions) { CommentThreadStateHolder(actions, input.comment.rpid) }
     val scope = remember(controller) { CoroutineScope(parent.coroutineContext + SupervisorJob(parent.coroutineContext[Job])) }
     DisposableEffect(controller) { onDispose { controller.close(); actions.close(); scope.cancel() } }
-    val transient = remember(owner, input.commentOid, input.commentType, input.comment.rpid) {
-        CommentThreadPresentationStateHolder()
+    // 评论区模式：0 原本（平铺）/ 1 分层级；新打开的楼中楼按设置里的模式显示，面板里仍可临时切换。
+    val treeDefault = com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings.current.commentTreeMode == 1
+    val transient = remember(owner, input.commentOid, input.commentType, input.comment.rpid, treeDefault) {
+        CommentThreadPresentationStateHolder(initialTreeMode = treeDefault)
     }
     return CommentThreadRuntime(controller, transient, scope, LocalContext.current, rememberLazyListState())
 }

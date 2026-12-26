@@ -21,14 +21,5 @@ fun LockGlyph(locked: Boolean) {
     AppGlyph(if (locked) teakIcons.Lock else teakIcons.Unlock, Color.White, size = 23.dp)
 }
 
-internal fun sponsorCategoryLabel(category: String): String = when (category) {
-    "sponsor" -> "赞助"
-    "selfpromo" -> "自我推广"
-    "interaction" -> "互动提醒"
-    "intro" -> "开场"
-    "outro" -> "结尾"
-    "preview" -> "预览"
-    "music_offtopic" -> "非音乐部分"
-    "filler" -> "填充"
-    else -> "片段"
-}
+internal fun sponsorCategoryLabel(category: String): String =
+    com.aritxonly.bdfun.core.model.video.SponsorCategory.fromKey(category)?.shortTitle ?: "片段"

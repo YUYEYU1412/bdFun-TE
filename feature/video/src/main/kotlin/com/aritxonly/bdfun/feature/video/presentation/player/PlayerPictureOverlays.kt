@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,8 +62,11 @@ fun BoxScope.PlayerAlwaysProgress(
 fun BoxScope.PlayerSponsorOverlay(
     activeSponsor: SponsorSegment?, fullscreen: Boolean, accentColor: Color, onSkip: (SponsorSegment) -> Unit,
 ) {
-    // 空降助手：进入赞助片段时在右下角出现跳过按钮。
+    // 空降助手：进入赞助片段时在右下角出现跳过按钮（类别色圆点 + 名称 + 跳过）。
     activeSponsor?.let { segment ->
+        val colors = LocalSponsorCategoryColors.current
+        val dotColor = Color(com.aritxonly.bdfun.core.domain.sponsorCategoryColor(
+            com.aritxonly.bdfun.core.model.video.SponsorCategory.fromKey(segment.category), colors))
         Row(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
@@ -78,6 +82,13 @@ fun BoxScope.PlayerSponsorOverlay(
                 .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            Box(
+                Modifier
+                    .size(7.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(dotColor),
+            )
+            Spacer(Modifier.width(6.dp))
             Text(
                 text = "空降助手 · ${sponsorCategoryLabel(segment.category)}",
                 color = Color.White,

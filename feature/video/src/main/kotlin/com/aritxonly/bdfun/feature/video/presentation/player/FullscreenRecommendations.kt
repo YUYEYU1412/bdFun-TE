@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -88,7 +89,7 @@ internal class RecommendationDrawerMotion {
         if (open) active = true
         val target = if (open) 1f else 0f
         if (TeakMotion.enabled) {
-            reveal.animateTo(target, tween(320, easing = FastOutSlowInEasing))
+            reveal.animateTo(target, Motion.tween(320, easing = FastOutSlowInEasing))
         } else {
             reveal.snapTo(target)
         }

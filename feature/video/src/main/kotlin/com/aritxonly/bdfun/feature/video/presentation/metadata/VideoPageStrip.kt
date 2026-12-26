@@ -1,6 +1,5 @@
 package com.aritxonly.bdfun.ui
 
-import com.aritxonly.teakui.chrome.rememberManualProgress
 
 import com.aritxonly.teakui.theme.LocalTeakContentColors
 import androidx.compose.foundation.background
@@ -19,9 +18,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,7 +27,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.core.model.video.VideoPage
-import kotlinx.coroutines.delay
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -124,16 +119,3 @@ fun VideoPageStrip(
  * 用户反馈原来上浮拖沓：这里把错开间隔和单段时长都砍半
  * （60ms / 120ms → 30ms / 60ms），保留层次但整体更快。
  */
-@Composable
-fun rememberStaggerProgress(ready: Boolean, order: Int): Float {
-    var target by remember { mutableStateOf(0f) }
-    LaunchedEffect(ready, order) {
-        if (!ready) {
-            target = 0f
-        } else {
-            kotlinx.coroutines.delay(order * 30L)
-            target = 1f
-        }
-    }
-    return rememberManualProgress(target, 60f)
-}

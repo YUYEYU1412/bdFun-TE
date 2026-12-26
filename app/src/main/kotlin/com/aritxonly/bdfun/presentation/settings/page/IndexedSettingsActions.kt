@@ -1,6 +1,8 @@
 package com.aritxonly.bdfun.ui
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.aritxonly.bdfun.BuildConfig
 import com.aritxonly.bdfun.core.model.settings.Setting
@@ -32,6 +34,20 @@ internal fun IndexedActionComponent(entry: Setting, runtime: SettingsPageRuntime
             com.aritxonly.teakui.settings.TeakNavigationPreference(
                 title = entry.title,
                 onClick = { runtime.navigation.onAbout(destination) },
+            )
+        }
+        "sponsor_block_entry" -> {
+            // 入口行显示当前模式，完整设置收进独立二级页（对齐 PiliPlus 的「空降助手 · 点击配置」）。
+            val mode = when (runtime.settings.sponsorSkipMode.coerceIn(0, 2)) {
+                0 -> "关闭"
+                2 -> "自动跳过"
+                else -> "提示"
+            }
+            com.aritxonly.teakui.settings.TeakNavigationPreference(
+                title = entry.title,
+                summary = "当前：$mode · ${entry.subtitle.orEmpty()}",
+                modifier = Modifier.animateContentSize(animationSpec = com.aritxonly.bdfun.design.Motion.spring<androidx.compose.ui.unit.IntSize>(dampingRatio = 0.86f, stiffness = 380f)),
+                onClick = { runtime.navigation.onAbout(SettingsDestination.SponsorBlock) },
             )
         }
         else -> SettingsDestinationAction(entry, runtime)

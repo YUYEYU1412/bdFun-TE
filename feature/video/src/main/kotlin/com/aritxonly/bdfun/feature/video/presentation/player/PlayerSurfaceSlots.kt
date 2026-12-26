@@ -20,6 +20,8 @@ data class VideoPictureSettings(
     val progressBarMode: Int,
     val hotDanmakuEnabled: Boolean,
     val accentColor: Color,
+    /** 热门弹幕右侧是否显示「发一条同款弹幕」按钮。 */
+    val hotDanmakuSendSame: Boolean = true,
     /** 弹幕计数沿用普通弹幕的描边宽度与字号缩放，保证观感一致。 */
     val hotDanmakuStrokeDp: Float = 1.5f,
     val hotDanmakuTextScale: Float = 1f,

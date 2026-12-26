@@ -111,6 +111,39 @@ class CommentMapperTest {
         assertEquals("", parseComment(JSONObject(), 0, false).message)
     }
 
+    @Test fun replyChainFieldsKeepRootParentAndDialogForHierarchy() {
+        val reply = JSONObject("""{"rpid":51,"root":1,"parent":50,"dialog":10,"content":{"message":"回复 @某人 :内容"}}""")
+        val item = parseComment(reply, 0, false)
+        assertEquals(1L, item.root)
+        assertEquals(50L, item.parent)
+        assertEquals(10L, item.dialog)
+        assertEquals(0L, parseComment(JSONObject(), 0, false).dialog)
+    }
+
+    @Test fun mainEndpointMapsTopRepliesCursorAndAnonymousFullPage() {
+        val replies = realData().getJSONArray("replies")
+        val data = JSONObject()
+        data.put("top_replies", JSONArray().put(JSONObject(replies.getJSONObject(0).toString()).put("rpid", 9001L)))
+        data.put("replies", JSONArray().put(JSONObject(replies.getJSONObject(0).toString())))
+        data.put("top", JSONObject().put("upper", JSONObject(replies.getJSONObject(0).toString()).put("rpid", 9002L)))
+        data.put("cursor", JSONObject().put("next", 2).put("is_end", false).put("all_count", 425)
+            .put("pagination_reply", JSONObject().put("next_offset", "CAEiAggC")))
+        val page = mapCommentMainPage(data, "", 0)
+        assertEquals(3, page.items.size)
+        assertEquals(9001L, page.items[0].rpid)
+        assertTrue(page.items[0].isTop)
+        assertEquals(9002L, page.items[1].rpid)
+        assertEquals(425, page.total)
+        assertEquals("CAEiAggC", page.nextCursor)
+        assertFalse(page.isEnd)
+        // 游标没有前进时视为终止，避免上层翻页死循环。
+        assertEquals("", mapCommentMainPage(data, "CAEiAggC", 0).nextCursor)
+        val end = mapCommentMainPage(JSONObject(), "", 0)
+        assertTrue(end.items.isEmpty())
+        assertTrue(end.isEnd)
+        assertEquals("", end.nextCursor)
+    }
+
     @Test fun panelEmotesNormalizeLabelsAndDropMissingTextOrImage() {
         val data = JSONObject("""{"packages":[{"emote":[
             {"text":"[ doge ]","url":"https://example.com/doge.png"},

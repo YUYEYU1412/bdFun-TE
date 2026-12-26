@@ -20,7 +20,7 @@ class SettingsIndex(val categories: List<SettingsCategory>) {
         val entries = categories.flatMap { it.groups }.flatMap { it.settings }
         require(entries.size == settings.size) { "pref_name 重复" }
         categories.forEach { category ->
-            require(category.layout in setOf("settings", "about", "root_footer"))
+            require(category.layout in setOf("settings", "about", "backup", "account", "root_footer"))
             require(category.name.isNotBlank() && category.route.isNotBlank())
             category.groups.forEach { group ->
                 require(group.title.isNotBlank())

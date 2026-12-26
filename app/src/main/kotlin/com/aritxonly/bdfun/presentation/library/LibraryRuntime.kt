@@ -1,7 +1,6 @@
 package com.aritxonly.bdfun.ui
 
 import com.aritxonly.bdfun.presentation.common.PageClickSpec
-import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -16,7 +15,6 @@ import com.aritxonly.bdfun.core.model.video.VideoItem
 import com.aritxonly.bdfun.feature.library.application.*
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.first
 
 internal class LibraryRuntime(
     val data: LibraryStateHolder, val interaction: LibraryInteractionStateHolder,
@@ -91,12 +89,6 @@ internal class LibraryRuntime(
             data.refreshFolderCounts()
         }
     }
-    /** 长按/省略号：打开和首页同款的锚定下拉菜单。 */
-    fun openSheet(video: VideoItem, anchor: androidx.compose.ui.geometry.Rect) {
-        presentation.sheetAnchor = anchor
-        presentation.sheetVideo = video
-    }
-    fun dismissSheet() { presentation.sheetVideo = null }
     /** 面板里的选项直接复用批量管理：只选中这一条再走原来的删除/移动/复制流程。 */
     fun sheetAction(kind: String, video: VideoItem) {
         presentation.sheetVideo = null

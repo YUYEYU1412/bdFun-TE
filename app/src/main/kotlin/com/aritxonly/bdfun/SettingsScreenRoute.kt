@@ -20,7 +20,7 @@ import com.aritxonly.bdfun.ui.showToast
 
 @Composable
 internal fun SettingsScreenRoute(activity: ComponentActivity) {
-    val dependencies = remember { SettingsDependencies(AppGraph::settingsCdnStateHolder, AppGraph.mineLayout, AppGraph.recommendationOptimizer) }
+    val dependencies = remember { SettingsDependencies(AppGraph::settingsCdnStateHolder, AppGraph.mineLayout, AppGraph.recommendationOptimizer, AppGraph::sponsorBlockSettingsStateHolder) }
     SettingsScreen(AppGraph.settings,
         SettingsNavigation({ activity.finish() }, { AppGraph.logout(); activity.finish() },
             { destination -> openSettingsDestination(activity, destination) },
@@ -43,7 +43,7 @@ private fun openSettingsDestination(context: ComponentActivity, destination: Set
         SettingsDestination.LivePreview -> navigateToLiveRoom(context)
         // 内嵌设置二级页，由 SettingsBrowserPane 拦截，不会走到这里。
         SettingsDestination.ScrollTopPages, SettingsDestination.HomeChannels,
-        SettingsDestination.DynamicTabs, SettingsDestination.MineLayout -> Unit
+        SettingsDestination.DynamicTabs, SettingsDestination.MineLayout, SettingsDestination.SponsorBlock -> Unit
     }
 }
 

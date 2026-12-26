@@ -9,7 +9,6 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.aritxonly.bdfun.core.domain.VideoDetailScrollUpdate
-import kotlin.math.abs
 
 /**
  * 这一整份逻辑照搬 BiliPai：

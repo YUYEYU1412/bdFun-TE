@@ -13,7 +13,7 @@ import android.content.Context
 import com.aritxonly.bdfun.playback.pipParams
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import com.aritxonly.bdfun.core.application.PlaybackController
+import com.aritxonly.bdfun.feature.video.presentation.VideoPlaybackPlatform
 import com.aritxonly.bdfun.core.domain.FullscreenCommentPresentation
 import com.aritxonly.bdfun.core.domain.fullscreenCommentPresentation
 import com.aritxonly.bdfun.data.Quality
@@ -23,7 +23,7 @@ import com.aritxonly.bdfun.data.SubtitleTrack
 /** 每次组合投影当前页面动作；状态委托保持事件触发时读取最新值。 */
 internal class VideoFullscreenActionBindings(
     private val context: Context,
-    private val playback: PlaybackController,
+    private val playback: VideoPlaybackPlatform,
     private val fullscreenInfo: FullscreenPlayerInfo,
     private val actions: VideoPlayerActions,
     private val ui: VideoPlayerUiStateHolder,
@@ -257,6 +257,15 @@ internal class VideoFullscreenActionBindings(
             onColorAssistChanged = onColorAssistChanged,
             onSleepAtChanged = onSleepAtChanged,
             onBackgroundPlayChanged = onBackgroundPlayChanged,
+            onDanmakuTrendChanged = { settings.danmakuTrendEnabled = it },
+            onSuperResolutionModeChanged = { mode ->
+                settings.superResolutionMode = mode
+                // 创建播放器时已开着超分才能实时切换；否则提示重进视频生效。
+                if (!playback.setSuperResolutionMode(mode)) {
+                    val label = com.aritxonly.bdfun.core.model.video.SuperResolutionMode.fromLevel(mode).label
+                    context.showToast("超分辨率：$label，重新进入视频后生效")
+                }
+            },
         ),
     )
 }

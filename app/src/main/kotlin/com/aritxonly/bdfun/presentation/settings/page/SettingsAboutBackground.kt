@@ -4,6 +4,7 @@
  */
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -19,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.luminance
 import kotlinx.coroutines.CoroutineScope
@@ -120,7 +120,7 @@ internal fun SettingsAboutAuroraBackground(
     val darkTarget = if (surface.luminance() < 0.5f) 1f else 0f
     val mix by animateFloatAsState(
         targetValue = darkTarget,
-        animationSpec = tween(420, easing = FastOutSlowInEasing),
+        animationSpec = Motion.tween(420, easing = FastOutSlowInEasing),
         label = "aboutAuroraDarkMix",
     )
 
@@ -156,7 +156,7 @@ private suspend fun CoroutineScope.animateAboutAuroraColorStage(
         val period = AboutAuroraPresets.Light.colorInterpPeriod +
             (AboutAuroraPresets.Dark.colorInterpPeriod - AboutAuroraPresets.Light.colorInterpPeriod) * mix
         delay((period * 500).toLong())
-        colorStage.animateTo(target, spring(dampingRatio = 0.9f, stiffness = 35f))
+        colorStage.animateTo(target, Motion.spring(dampingRatio = 0.9f, stiffness = 35f))
         target += 1f
     }
 }

@@ -1,6 +1,5 @@
 package com.aritxonly.bdfun.ui
 
-import androidx.compose.runtime.mutableStateOf
 import com.aritxonly.bdfun.core.model.comment.CommentItem
 import com.aritxonly.teakui.navigation.TeakMorphMenuState
 import androidx.compose.runtime.getValue

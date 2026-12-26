@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -24,7 +23,6 @@ import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.bdfun.ui.HomeTopBarHeight
 import com.aritxonly.teakui.LocalTeakThemeMode
 import com.aritxonly.teakui.ThemeMode
-import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import com.aritxonly.teakui.chrome.TeakPageMaterialFrom
 import com.aritxonly.teakui.material.LocalTeakBackdrop
 import com.aritxonly.teakui.navigation.TeakFloatingTabBarDefaults

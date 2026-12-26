@@ -7,7 +7,8 @@ import kotlinx.coroutines.flow.first
 @Composable
 internal fun CommentThreadEffects(
     runtime: CommentThreadRuntime, input: CommentThreadInput, viewport: CommentThreadViewport,
-    allReplies: List<CommentItem>, latestLocalRpid: Long, localRevision: Long, navigation: CommentThreadNavigation,
+    allReplies: List<CommentItem>, listKeys: List<Any>, latestLocalRpid: Long, localRevision: Long,
+    navigation: CommentThreadNavigation,
 ) {
     val listState = runtime.listState
     val comment = input.comment
@@ -37,21 +38,20 @@ internal fun CommentThreadEffects(
         }
     }
 
-    // 消息页定位到楼中楼：回复列表里找到这条就直接滚过去。
+    // 消息页定位到楼中楼：回复列表里找到这条就直接滚过去；层级模式下被折叠时只闪灰。
     LaunchedEffect(input.visible, runtime.controller, comment.rpid, focusRpid, allReplies.size, loading, end) {
         if (!input.visible) {
             runtime.transient.consumedFocusRpid = 0L
             return@LaunchedEffect
         }
         if (focusRpid <= 0L || runtime.transient.consumedFocusRpid == focusRpid) return@LaunchedEffect
-        val index = allReplies.indexOfFirst { it.rpid == focusRpid }
-        if (index >= 0) {
+        val keyIndex = listKeys.indexOf(focusRpid)
+        if (keyIndex >= 0) {
             runtime.transient.consumedFocusRpid = focusRpid
             // 闪灰放在 finally：滚动期间 allReplies/loading 变化会让这个 effect 重启，
             // 先把“已消费”写掉再滚，闪灰必须无条件执行，否则就会出现偶发不闪。
             try {
-                // 前面有「原评论」和「共 N 条评论」两个 item。
-                runCatching { listState.animateScrollToItem(threadListKeys(allReplies).indexOf(focusRpid)) }
+                runCatching { listState.animateScrollToItem(keyIndex) }
                     .getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it }
             } finally {
                 runtime.flash(focusRpid)
@@ -66,13 +66,18 @@ internal fun CommentThreadEffects(
     }
 
     val currentReplies by rememberUpdatedState(allReplies)
+    val currentKeys by rememberUpdatedState(listKeys)
     LaunchedEffect(runtime.controller, localRevision) {
         if (localRevision == 0L || latestLocalRpid <= 0L) return@LaunchedEffect
         val reply = snapshotFlow { currentReplies.firstOrNull { it.rpid == latestLocalRpid } }
             .first { it != null } ?: return@LaunchedEffect
         if (shouldScrollToLocalThreadReply(reply, comment.rpid)) {
-            val index = threadListKeys(currentReplies).indexOf(latestLocalRpid)
-            try { listState.animateScrollToItem(index) } finally { runtime.flash(latestLocalRpid) }
+            val index = currentKeys.indexOf(latestLocalRpid)
+            if (index >= 0) {
+                try { listState.animateScrollToItem(index) } finally { runtime.flash(latestLocalRpid) }
+            } else {
+                runtime.flash(latestLocalRpid)
+            }
         } else {
             runtime.flash(latestLocalRpid)
         }

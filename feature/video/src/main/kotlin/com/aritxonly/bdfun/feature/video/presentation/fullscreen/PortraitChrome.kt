@@ -89,8 +89,12 @@ internal fun BoxScope.PortraitChrome(
             }
             PortraitRail(info.interaction, actions, panel, appearance, player.interaction.onCommandCoin)
         }
+        // 竖屏下曲线浮在进度条上方，先预留出间隙，避免盖住简介文字。
+        if (rememberHasDanmakuTrendChart(playback.durationMs)) {
+            Spacer(Modifier.height(DanmakuTrendChartSpace))
+        }
         FullscreenSeekBar(playback.positionMs, playback.durationMs, playback.bufferedMs, actions.onSeek,
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(28.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             scrub = scrub,
             accentColor = appearance.accentColor)
         PortraitToolbar(playback.danmakuEnabled, actions, panel, appearance)

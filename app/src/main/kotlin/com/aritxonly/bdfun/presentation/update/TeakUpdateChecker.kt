@@ -94,11 +94,6 @@ internal object TeakUpdateChecker {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_INCLUDE_PRERELEASE, false)
 
-    internal fun setIncludePrerelease(context: Context, value: Boolean) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit().putBoolean(KEY_INCLUDE_PRERELEASE, value).apply()
-    }
-
     private class ReleaseEntry(
         val index: Int,
         val version: AppVersion,

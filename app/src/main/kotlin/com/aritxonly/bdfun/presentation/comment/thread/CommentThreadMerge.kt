@@ -29,6 +29,10 @@ internal fun orderThreadReplies(server: List<CommentItem>, sortHot: Boolean): Li
 internal fun threadListKeys(replies: List<CommentItem>): List<Any> =
     listOf("thread-op", "thread-head") + replies.map { it.rpid }
 
+/** 层级模式下列表的 key 顺序：根评论、排序行、（未加载完时的提示行）、可见层级行。 */
+internal fun threadTreeListKeys(rowRpids: List<Long>, hint: Boolean): List<Any> =
+    listOf("thread-op", "thread-head") + (if (hint) listOf("thread-tree-hint") else emptyList()) + rowRpids
+
 /** 回复根楼要定位到末尾；回复楼内评论保留用户当前视口。 */
 internal fun shouldScrollToLocalThreadReply(reply: CommentItem, root: Long): Boolean =
     reply.parent == 0L || reply.parent == root

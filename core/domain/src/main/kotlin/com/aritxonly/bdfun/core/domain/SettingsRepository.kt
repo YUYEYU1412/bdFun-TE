@@ -83,7 +83,10 @@ interface PlaybackSettings {
     var dynamicAutoPlayMuted: Boolean
     var dynamicAutoPlayQuality: Int
     var bluetoothLatencyEnabled: Boolean
-    var loudnessEq: Boolean
+    /** 响度均衡档位：0 关闭 / 1 标准（EBU R128，-16 LUFS）/ 2 强（-14 LUFS，更紧压缩）。 */
+    var loudnessEqMode: Int
+    /** 人声增强：中置提取 + 人声频段 EQ + 轻度压缩。 */
+    var voiceEnhance: Boolean
     var resumePlayback: Boolean
     var gestureBrightnessVolume: Boolean
     var gestureCenterFullscreen: Boolean
@@ -95,10 +98,10 @@ interface PlaybackSettings {
     var showFullscreenRecommendations: Boolean
     var progressBarMode: Int
     var chapterProgressAlwaysVisible: Boolean
-    /** 空降助手：0 关闭 / 1 提示 / 2 自动跳过。 */
-    var sponsorSkipMode: Int
     var bluetoothLatencyMs: Int
     var decoderMode: Int
+    /** 超分辨率档位：0 关闭 / 1 效率 / 2 画质（对齐 PiliPlus 的 禁用/效率/画质）。 */
+    var superResolutionMode: Int
     var codecPreference: String
     var cdnService: String
 }
@@ -129,6 +132,12 @@ interface DanmakuSettings {
     var danmakuKeywordFilter: Boolean
     var danmakuKeywords: Set<String>
     var hotDanmakuEnabled: Boolean
+    /** 热门弹幕右侧的「发一条同款弹幕」按钮（默认开）。 */
+    var hotDanmakuSendSameEnabled: Boolean
+    /** 高能进度条：在进度条上方显示弹幕密度变化趋势（默认开）。 */
+    var danmakuTrendEnabled: Boolean
+    /** 智能云屏蔽等级：0 关闭 / 1..11，隐藏权重低于该等级的弹幕（默认 0）。 */
+    var danmakuCloudLevel: Int
     /** 视频互动（弹幕投票/评分/关注等指令卡片）：关闭后播放器不再显示这些浮层。 */
     var videoInteraction: Boolean
 }
@@ -142,6 +151,8 @@ interface MessageSettings {
     var commentAiBlockStrength: Int
     /** 楼中楼处理：0 只删命中的楼中楼 / 1 整楼删除 / 2 不管楼中楼。 */
     var commentAiBlockReplyMode: Int
+    /** 评论区模式：0 原本（按时间平铺）/ 1 分层级（楼中楼按「谁回复谁」缩进）。 */
+    var commentTreeMode: Int
 }
 
 interface GeneralSettings {
@@ -150,6 +161,8 @@ interface GeneralSettings {
     var notifAsked: Boolean
     var recommendWeb: Boolean
     var showViewerCount: Boolean
+    /** 视频详情页是否显示 AI 总结入口（默认开）；关闭后不再请求与显示。 */
+    var aiSummaryEnabled: Boolean
     var showHotSearch: Boolean
     /** 搜索首页是否展示「搜索记录」板块。 */
     var showSearchHistory: Boolean
@@ -188,10 +201,31 @@ interface GeneralSettings {
     fun clearSearchHistory(scope: String)
 }
 
-interface SettingsRepository : AppearanceSettings, PlaybackSettings, DanmakuSettings, MessageSettings, GeneralSettings {
+/** 空降助手完整设置（设置页「空降助手」二级页与播放器共用）。 */
+interface SponsorSettings {
+    /** 空降助手模式：0 关闭 / 1 提示 / 2 自动跳过。 */
+    var sponsorSkipMode: Int
+    /** 各类别处理方式，固定顺序数字串（见 [encodeSponsorCategoryActions]）。 */
+    var sponsorCategoryActions: String
+    /** 最短片段时长（秒），短于此时长的片段只显示圆点不跳过；0 表示不限制。 */
+    var sponsorMinDurationSec: Float
+    /** 跳过片段时在播放器内显示提示。 */
+    var sponsorShowToast: Boolean
+    /** 跳过时向服务器上报 viewedVideoSponsorTime，用于社区统计。 */
+    var sponsorTrack: Boolean
+    /** 空降助手用户 ID（32 位十六进制，用于个人统计与投票），首次使用时生成。 */
+    var sponsorUserId: String
+    /** 空降助手服务器地址，默认 [DEFAULT_SPONSOR_SERVER]。 */
+    var sponsorServer: String
+    /** 各类别自定义颜色（固定顺序 6 位十六进制，逗号分隔；空串表示全部默认色）。 */
+    var sponsorCategoryColors: String
+}
+
+interface SettingsRepository : AppearanceSettings, PlaybackSettings, DanmakuSettings, MessageSettings, GeneralSettings, SponsorSettings {
     val appearance: AppearanceSettings
     val playback: PlaybackSettings
     val danmaku: DanmakuSettings
     val message: MessageSettings
     val general: GeneralSettings
+    val sponsor: SponsorSettings
 }

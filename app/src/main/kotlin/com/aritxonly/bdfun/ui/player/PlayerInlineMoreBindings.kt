@@ -1,8 +1,6 @@
 package com.aritxonly.bdfun.ui
 
 import android.content.Context
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -14,13 +12,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.aritxonly.bdfun.core.application.PlaybackController
+import com.aritxonly.bdfun.feature.video.presentation.VideoPlaybackPlatform
 import com.aritxonly.bdfun.data.Quality
 import com.aritxonly.teakui.modal.TeakActionSheet
 
 @Composable
 internal fun PlayerInlineMore(
-    playback: PlaybackController, media: VideoMediaInput, presentation: VideoPlayerPresentation,
+    playback: VideoPlaybackPlatform, media: VideoMediaInput, presentation: VideoPlayerPresentation,
     actions: VideoPlayerActions, fsActions: FullscreenActions, ui: VideoPlayerUiStateHolder,
     /** CDN 选择器由 app 装配层持有，展示层不直接查全局容器。 */
     cdnSettings: com.aritxonly.bdfun.feature.settings.application.CdnSettingsStateHolder,
@@ -66,11 +64,13 @@ internal fun PlayerInlineMore(
                 backgroundPlay = settings.backgroundPlay,
                 subtitlesOn = fsSubtitlesOn,
                 sleepAtMs = fsSleepAt,
+                danmakuTrend = settings.danmakuTrendEnabled,
+                superResolutionMode = settings.superResolutionMode,
             ),
             quick = inlineMoreQuickActions(context, cacheQualities.isNotEmpty(), actions, fsActions, ui) {
                 cachePickerOpen = true
             },
-            settings = inlineMoreSettingsActions(playback, ui, settings, {
+            settings = inlineMoreSettingsActions(playback, ui, settings, context, {
                 danmakuSheetOpen = true
             }, {
                 cdnSheetOpen = true
@@ -217,8 +217,9 @@ private fun inlineMoreQuickActions(    context: Context, hasCacheQuality: Boolea
 }
 
 private fun inlineMoreSettingsActions(
-    playback: PlaybackController, ui: VideoPlayerUiStateHolder,
+    playback: VideoPlaybackPlatform, ui: VideoPlayerUiStateHolder,
     settings: com.aritxonly.bdfun.core.domain.SettingsRepository,
+    context: Context,
     onOpenDanmakuSettings: () -> Unit,
     onOpenCdnSettings: () -> Unit,
 ): HalfMoreSettingsActions {
@@ -244,6 +245,15 @@ private fun inlineMoreSettingsActions(
         onCdnSettings = onOpenCdnSettings,
         onSleepAt = { target ->
             fsSleepAt = target
+        },
+        onDanmakuTrend = { settings.danmakuTrendEnabled = !settings.danmakuTrendEnabled },
+        onSuperResolutionMode = { mode ->
+            settings.superResolutionMode = mode
+            // 创建播放器时已开着超分才能实时切换；否则提示重进视频生效。
+            if (!playback.setSuperResolutionMode(mode)) {
+                val label = com.aritxonly.bdfun.core.model.video.SuperResolutionMode.fromLevel(mode).label
+                context.showToast("超分辨率：$label，重新进入视频后生效")
+            }
         },
     )
 }

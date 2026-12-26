@@ -174,33 +174,13 @@ private fun rememberVideoCollapseConnection(
 ): NestedScrollConnection {
     // 简介和评论共用同一个折叠手势；谁在滚动，都先收播放器，收满再把剩余距离交给列表。
     val collapseConnection = remember(collapseEnabled, collapseRangePx, collapseState) {
+        val filter = CollapseScrollFilter()
         object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                val update = reduceVideoDetailPreScroll(
-                    currentOffsetPx = collapseState.offsetPx,
-                    deltaPx = available.y,
-                    // 切页后位移可能暂时超出新范围；先允许它从当前位置回到合法范围。
-                    minOffsetPx = minOf(-collapseRangePx, collapseState.offsetPx),
-                    inlinePortraitScrollEnabled = collapseEnabled,
-                    isPortraitFullscreen = false,
-                )
-                return Offset(0f, collapseState.consumeScroll(update))
-            }
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
+                Offset(0f, filter.preScroll(collapseState, available.y, collapseRangePx, collapseEnabled))
 
-            override fun onPostScroll(
-                consumed: Offset,
-                available: Offset,
-                source: NestedScrollSource,
-            ): Offset {
-                val update = reduceVideoDetailPostScroll(
-                    currentOffsetPx = collapseState.offsetPx,
-                    deltaPx = available.y,
-                    minOffsetPx = minOf(-collapseRangePx, collapseState.offsetPx),
-                    inlinePortraitScrollEnabled = collapseEnabled,
-                    isPortraitFullscreen = false,
-                )
-                return Offset(0f, collapseState.consumeScroll(update))
-            }
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
+                Offset(0f, filter.postScroll(collapseState, available.y, collapseRangePx, collapseEnabled))
         }
     }
     RegisterThreadCollapseScroll(collapseConnection, collapseEnabled, collapseRangePx, collapseState, host)
@@ -215,26 +195,65 @@ private fun RegisterThreadCollapseScroll(
     // 「展开回复」是独立 Dialog，拿不到这里的 nestedScroll，所以注册一个入口：
     // 它的列表往上划时，把同样的位移交给当前播放器，效果和主评论区一致。
     DisposableEffect(collapseConnection, collapseEnabled, collapseRangePx) {
+        val filter = CollapseScrollFilter()
         host.registerThreadScroll { deltaPx ->
-            val update = if (deltaPx < 0f) {
-                reduceVideoDetailPreScroll(
-                    currentOffsetPx = collapseState.offsetPx,
-                    deltaPx = deltaPx,
-                    minOffsetPx = minOf(-collapseRangePx, collapseState.offsetPx),
-                    inlinePortraitScrollEnabled = collapseEnabled,
-                    isPortraitFullscreen = false,
-                )
-            } else {
-                reduceVideoDetailPostScroll(
-                    currentOffsetPx = collapseState.offsetPx,
-                    deltaPx = deltaPx,
-                    minOffsetPx = minOf(-collapseRangePx, collapseState.offsetPx),
-                    inlinePortraitScrollEnabled = collapseEnabled,
-                    isPortraitFullscreen = false,
-                )
-            }
-            if (update == null) 0f else collapseState.consumeScroll(update)
+            if (deltaPx < 0f) filter.preScroll(collapseState, deltaPx, collapseRangePx, collapseEnabled)
+            else filter.postScroll(collapseState, deltaPx, collapseRangePx, collapseEnabled)
         }
         onDispose { host.registerThreadScroll(null) }
+    }
+}
+
+/** 展开/收起在完全展开边界附近的吸附距离（px）。 */
+internal const val CollapseSnapPx = 6f
+
+/**
+ * 完全展开边界的手指微抖过滤。
+ *
+ * 收起位移直接决定播放器窗口高度，画面左右边缘也跟着高度走；手指在顶部停住时 1~2px 的抖动
+ * 会让高度在 0 附近来回跳、画面看起来左右颤动。这里在完全展开处留一小段死区：起步不足
+ * [CollapseSnapPx] 只吃掉位移不动播放器，回落到不足 [CollapseSnapPx] 时直接吸附到完全展开。
+ */
+internal class CollapseScrollFilter {
+    private var pendingCollapsePx = 0f
+
+    fun preScroll(
+        collapseState: InlinePlayerCollapseState, deltaPx: Float, collapseRangePx: Float, enabled: Boolean,
+    ): Float {
+        if (!enabled || deltaPx >= 0f) return 0f
+        val current = collapseState.offsetPx
+        val minOffsetPx = minOf(-collapseRangePx, current)
+        if (current == 0f) {
+            pendingCollapsePx += -deltaPx
+            if (pendingCollapsePx < CollapseSnapPx) return deltaPx
+            // 越过死区后只按本帧位移收起，不把累积的死区距离一次补跳出来；
+            // 本帧位移太小被策略忽略时保持「已越过」状态，下一帧继续尝试。
+            val consumed = collapseState.consumeScroll(
+                reduceVideoDetailPreScroll(current, deltaPx, minOffsetPx, true, false),
+            )
+            if (consumed == 0f) return deltaPx
+            pendingCollapsePx = 0f
+            return consumed
+        }
+        pendingCollapsePx = 0f
+        return collapseState.consumeScroll(
+            reduceVideoDetailPreScroll(current, deltaPx, minOffsetPx, true, false),
+        )
+    }
+
+    fun postScroll(
+        collapseState: InlinePlayerCollapseState, deltaPx: Float, collapseRangePx: Float, enabled: Boolean,
+    ): Float {
+        if (!enabled || deltaPx <= 0f) return 0f
+        pendingCollapsePx = 0f
+        val current = collapseState.offsetPx
+        if (current < 0f && current + deltaPx > -CollapseSnapPx) {
+            // 离完全展开不足吸附距离：直接落位到展开态并吃掉这段位移，避免在边界来回跳。
+            return collapseState.consumeScroll(VideoDetailScrollUpdate(0f, deltaPx))
+        }
+        val minOffsetPx = minOf(-collapseRangePx, current)
+        return collapseState.consumeScroll(
+            reduceVideoDetailPostScroll(current, deltaPx, minOffsetPx, true, false),
+        )
     }
 }

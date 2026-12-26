@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -62,8 +63,8 @@ fun BoxScope.ScrollTopButton(settings: SettingsBindings, bottomObstruction: andr
                 end = if (start) 0.dp else 12.dp,
                 bottom = bottomPadding,
             ),
-        enter = fadeIn(tween(180)),
-        exit = fadeOut(tween(140)),
+        enter = fadeIn(Motion.tween(180)),
+        exit = fadeOut(Motion.tween(140)),
     ) {
         Box(Modifier.size(40.dp)) {
             if (com.aritxonly.teakui.theme.TeakUiStyle.isClassic) {

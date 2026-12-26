@@ -25,6 +25,7 @@ internal val settingsEmbeddedDestinations = setOf(
     SettingsDestination.Update, SettingsDestination.Help,
     SettingsDestination.Credits, SettingsDestination.ScrollTopPages,
     SettingsDestination.HomeChannels, SettingsDestination.DynamicTabs, SettingsDestination.MineLayout,
+    SettingsDestination.SponsorBlock,
 )
 
 internal fun settingsDetailTitle(destination: SettingsDestination): String = when (destination) {
@@ -35,6 +36,7 @@ internal fun settingsDetailTitle(destination: SettingsDestination): String = whe
     SettingsDestination.HomeChannels -> "首页频道"
     SettingsDestination.DynamicTabs -> "动态类型"
     SettingsDestination.MineLayout -> "我的页板块"
+    SettingsDestination.SponsorBlock -> "空降助手"
     else -> error("不是内嵌设置页面")
 }
 
@@ -48,6 +50,7 @@ internal fun SettingsDetailContent(destination: SettingsDestination, onBack: () 
         SettingsDestination.HomeChannels -> HomeChannelsManager(runtime)
         SettingsDestination.DynamicTabs -> DynamicTabsManager(runtime)
         SettingsDestination.MineLayout -> MineLayoutManager(runtime)
+        SettingsDestination.SponsorBlock -> SponsorBlockSettingsContent(runtime)
         else -> error("不是内嵌设置页面")
     }
 }

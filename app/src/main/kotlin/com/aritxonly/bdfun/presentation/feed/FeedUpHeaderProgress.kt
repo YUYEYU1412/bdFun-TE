@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -32,7 +33,7 @@ internal fun rememberFeedUpHeaderProgress(
     animationsEnabled: Boolean,
 ): State<Float> = animateFloatAsState(
     targetValue = if (atTop) 0f else 1f,
-    animationSpec = tween(
+    animationSpec = Motion.tween(
         durationMillis = if (animationsEnabled) {
             TeakChromeDefaults.SmallTitleRevealDurationMs.toInt()
         } else {

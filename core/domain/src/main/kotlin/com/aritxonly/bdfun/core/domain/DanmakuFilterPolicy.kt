@@ -4,13 +4,16 @@ import com.aritxonly.bdfun.core.model.video.DanmakuItem
 
 data class DanmakuFilterOptions(val dedupe: Boolean, val blockScroll: Boolean, val blockFixed: Boolean,
     val blockColor: Boolean, val blockAdvanced: Boolean, val blockCount: Boolean,
-    val keywordFilter: Boolean, val keywords: Set<String>)
+    val keywordFilter: Boolean, val keywords: Set<String>,
+    /** 智能云屏蔽等级：0 关闭；1..11 时隐藏权重低于该等级的弹幕（对齐 PiliPlus 的 danmakuWeight）。 */
+    val cloudLevel: Int = 0)
 /** 先过滤再按原输入顺序去重，最后排序；滚动、固定和逆向弹幕均保留区分大小写规则。 */
 fun filterDanmaku(items: List<DanmakuItem>, options: DanmakuFilterOptions): List<DanmakuItem> = with(options) {
     items.asSequence()
         .filter { it.text.isNotBlank() && it.mode in 1..6 }
         .filter { item ->
             when {
+                cloudLevel > 0 && item.weight < cloudLevel -> false
                 blockScroll && (item.mode in 1..3 || item.mode == 6) -> false
                 blockFixed && (item.mode == 4 || item.mode == 5) -> false
                 blockColor && (item.color != 0xFFFFFF || item.vipColor) -> false

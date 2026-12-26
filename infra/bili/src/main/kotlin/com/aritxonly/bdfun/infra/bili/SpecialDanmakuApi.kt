@@ -10,6 +10,7 @@ import com.android.purebilibili.danmaku.parser.SpecialDanmakuSource
 import com.android.purebilibili.danmaku.parser.bas.BasScriptParser
 import com.aritxonly.bdfun.core.domain.SpecialDanmakuPlayback
 import com.aritxonly.bdfun.core.model.video.DanmakuItem
+import com.aritxonly.bdfun.core.model.video.DanmakuTraits
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -141,7 +142,11 @@ internal class IndexedSpecialPlayback(
         }
         if (!record.hasEnded(start)) record.item = DanmakuItem(
             elem.progress.toLong(), elem.mode, elem.color, elem.fontsize.toFloat(), elem.content, elem.id,
-            userHash = elem.midHash, self = ownHash.isNotEmpty() && ownHash.equals(elem.midHash, ignoreCase = true),
+            userHash = elem.midHash,
+            traits = DanmakuTraits(
+                self = ownHash.isNotEmpty() && ownHash.equals(elem.midHash, ignoreCase = true),
+                weight = elem.weight.coerceAtLeast(0),
+            ),
         )
     }
 }

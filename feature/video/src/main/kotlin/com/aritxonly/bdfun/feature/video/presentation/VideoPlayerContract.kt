@@ -16,6 +16,8 @@ data class VideoPlayerPresentation(
     val resumePositionMs: Long, val immersiveStatusBar: Boolean, val pictureInPicture: Boolean,
     val autoFullscreen: Boolean = false, val autoExitFullscreen: Boolean = false,
     val related: List<VideoItem> = emptyList(),
+    /** 半屏（非全屏/非小窗）播放：窗口高度会随上滑收起逐帧变化，视频表面固定解码缓冲。 */
+    val fixedVideoSurface: Boolean = false,
 )
 class VideoTransportActions(
     val onPlayStateChanged: (Boolean) -> Unit, val onPageSelected: (VideoPage) -> Unit,

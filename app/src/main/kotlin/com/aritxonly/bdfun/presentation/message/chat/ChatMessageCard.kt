@@ -3,7 +3,6 @@ package com.aritxonly.bdfun
 import com.aritxonly.teakui.teakContainerShape
 import com.aritxonly.bdfun.openInAppWebPage
 
-import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip

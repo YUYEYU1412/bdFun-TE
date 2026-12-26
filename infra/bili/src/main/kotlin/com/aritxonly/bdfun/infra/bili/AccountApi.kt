@@ -1,38 +1,13 @@
 package com.aritxonly.bdfun.infra.bili
 
-import android.content.Context
-import android.net.Uri
-import android.text.Html
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import okhttp3.Dispatcher
-import okhttp3.FormBody
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
-import org.json.JSONArray
 import org.json.JSONObject
-import org.xmlpull.v1.XmlPullParser
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.net.URLEncoder
-import java.security.MessageDigest
-import java.util.concurrent.TimeUnit
-import java.util.zip.GZIPInputStream
-import java.util.zip.InflaterInputStream
-import kotlin.math.roundToInt
 import com.aritxonly.bdfun.core.domain.*
 import com.aritxonly.bdfun.core.model.video.*
 import com.aritxonly.bdfun.core.model.comment.*
@@ -42,26 +17,8 @@ import com.aritxonly.bdfun.core.model.message.*
 import com.aritxonly.bdfun.core.model.library.*
 import com.aritxonly.bdfun.infra.bili.mapper.*
 import com.aritxonly.bdfun.infra.bili.BILI_API as API
-import com.aritxonly.bdfun.infra.bili.BILI_APP_API as APP_API
-import com.aritxonly.bdfun.infra.bili.BILI_APP_UA as APP_UA
-import com.aritxonly.bdfun.infra.bili.BILI_APP as APP
-import com.aritxonly.bdfun.infra.bili.BILI_APP_KEY as APP_KEY
-import com.aritxonly.bdfun.infra.bili.BILI_APP_SEC as APP_SEC
-import com.aritxonly.bdfun.infra.bili.BILI_TV_APP_KEY as TV_APP_KEY
-import com.aritxonly.bdfun.infra.bili.BILI_TV_APP_SEC as TV_APP_SEC
-import com.aritxonly.bdfun.infra.bili.BILI_APP_HEADERS as APP_HEADERS
 import com.aritxonly.bdfun.infra.bili.BILI_PASSPORT as PASSPORT
-import com.aritxonly.bdfun.infra.bili.BILI_VC as VC
 import com.aritxonly.bdfun.infra.bili.BILI_UA as UA
-import com.aritxonly.bdfun.infra.bili.encodeBiliParameter as encode
-import com.aritxonly.bdfun.infra.bili.biliMd5 as md5
-import com.aritxonly.bdfun.infra.bili.biliImage as image
-import com.aritxonly.bdfun.infra.bili.biliAvatar as avatar
-import com.aritxonly.bdfun.infra.bili.cleanBiliHtml as cleanHtml
-import com.aritxonly.bdfun.infra.bili.biliAidToBvid as aidToBvid
-import com.aritxonly.bdfun.infra.bili.parseBiliCountText as parseCountText
-import com.aritxonly.bdfun.infra.bili.parseBiliDurationText as parseDurationText
-import com.aritxonly.bdfun.infra.bili.biliQualityLabel as qualityLabel
 
 internal suspend fun BiliApiContext.nav(): UserProfile? = withContext(Dispatchers.IO) {
     val root = rawRequest("/x/web-interface/nav", emptyMap())
@@ -132,16 +89,32 @@ internal fun BiliApiContext.logout() {
     cookieJar.clear()
     wbiSigner.clear()
     buvidRetryAt = 0L
+    accounts.setActiveMid(0L)
 }
 
 // ---------------------------------------------------------------- feed
 
 internal suspend fun BiliApiContext.ensureBuvid() {
-    if (cookieJar.value("buvid3").isNotBlank()) return
-    if (System.currentTimeMillis() < buvidRetryAt) return
-    buvidMutex.withLock {
-        if (cookieJar.value("buvid3").isNotBlank()) return
-        if (System.currentTimeMillis() < buvidRetryAt) return
+    ensureBuvidIn(cookieJar, http, buvidMutex, { buvidRetryAt }, { buvidRetryAt = it })
+}
+
+/** 隐私模式匿名身份的 buvid：与主账号隔离，持久化在 bili_privacy 里。 */
+internal suspend fun BiliApiContext.ensureAnonymousBuvid() {
+    ensureBuvidIn(anonymousJar, anonymousHttp, anonymousBuvidMutex, { anonymousBuvidRetryAt }, { anonymousBuvidRetryAt = it })
+}
+
+private suspend fun BiliApiContext.ensureBuvidIn(
+    jar: BiliCookieJar,
+    client: BiliHttpClient,
+    mutex: Mutex,
+    retryAt: () -> Long,
+    setRetryAt: (Long) -> Unit,
+) {
+    if (jar.value("buvid3").isNotBlank()) return
+    if (System.currentTimeMillis() < retryAt()) return
+    mutex.withLock {
+        if (jar.value("buvid3").isNotBlank()) return
+        if (System.currentTimeMillis() < retryAt()) return
         val ok = try {
             val request = Request.Builder()
                 .url("$API/x/frontend/finger/spi")
@@ -149,7 +122,7 @@ internal suspend fun BiliApiContext.ensureBuvid() {
                 .header("Referer", "https://www.bilibili.com/")
                 .get()
                 .build()
-            http.await(request).use { response ->
+            client.await(request).use { response ->
                 if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
                 val body = response.body?.string().orEmpty()
                 val data = JSONObject(body).optJSONObject("data")
@@ -157,9 +130,9 @@ internal suspend fun BiliApiContext.ensureBuvid() {
                 val b3 = data.s("b_3")
                 if (b3.isBlank()) throw IOException("buvid3 is empty")
                 val b4 = data.s("b_4")
-                cookieJar.put("buvid3", b3)
-                if (b4.isNotBlank()) cookieJar.put("buvid4", b4)
-                cookieJar.put("b_nut", (System.currentTimeMillis() / 1000).toString())
+                jar.put("buvid3", b3)
+                if (b4.isNotBlank()) jar.put("buvid4", b4)
+                jar.put("b_nut", (System.currentTimeMillis() / 1000).toString())
                 true
             }
         } catch (e: CancellationException) {
@@ -169,10 +142,10 @@ internal suspend fun BiliApiContext.ensureBuvid() {
             false
         }
         if (ok) {
-            buvidRetryAt = 0L
+            setRetryAt(0L)
         } else {
             // 失败后 30 秒内不再重试，否则每个接口都会先卡一次 buvid 请求。
-            buvidRetryAt = System.currentTimeMillis() + 30_000L
+            setRetryAt(System.currentTimeMillis() + 30_000L)
         }
     }
 }

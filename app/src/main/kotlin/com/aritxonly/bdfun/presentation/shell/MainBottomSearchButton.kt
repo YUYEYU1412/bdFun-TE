@@ -16,7 +16,6 @@ import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.systemMaterial
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.unit.dp
 import com.aritxonly.teakui.material.TeakGlassIconButton
 import com.aritxonly.teakui.navigation.TeakFloatingTabBarDefaults
 

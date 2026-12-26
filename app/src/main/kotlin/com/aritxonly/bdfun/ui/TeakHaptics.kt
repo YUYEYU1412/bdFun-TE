@@ -26,10 +26,6 @@ internal class TeakHaptics(private val view: View, private val enabled: Boolean)
         if (enabled) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
     }
 
-    fun contextClick() {
-        if (enabled) view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
-    }
-
     fun longPress() {
         if (enabled) view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
     }

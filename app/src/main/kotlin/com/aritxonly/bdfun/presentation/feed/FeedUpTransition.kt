@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animate
@@ -206,7 +207,7 @@ private fun rememberFeedUpControl(
     val spec: AnimationSpec<Float> = if (LocalSettingsBindings.current.animationsEnabled) {
         TeakSearchTransitionDefaults.spec()
     } else {
-        tween(0)
+        Motion.tween(0)
     }
     var progress by remember { mutableFloatStateOf(if (upFocus) 1f else 0f) }
     // 主壳顶部 segment 不能自己跑一条补间：每次写进度就同帧同步上报，

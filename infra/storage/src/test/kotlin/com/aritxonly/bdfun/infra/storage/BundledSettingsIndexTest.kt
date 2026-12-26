@@ -12,7 +12,12 @@ class BundledSettingsIndexTest {
         assertTrue(decoded.toString(), decoded is SettingsIndexImport.Success)
         val index = SettingsIndex((decoded as SettingsIndexImport.Success).categories)
         listOf("bt_latency_ms", "onboarding", "live_preview", "feed_refresh_rate").forEach { assertFalse(index.settings.containsKey(it)) }
-        assertEquals("后台播放", index.categories.first { it.route == "settings/player" }.groups.last().title)
+        assertEquals("声音与蓝牙", index.categories.first { it.route == "settings/player" }.groups.last().title)
+        // 2026-12-26 设置主菜单细化：播放器拆出「播放界面与手势」「后台播放」，视频拆出「弹幕」「评论区」，并新增「数据与备份」独立页。
+        assertTrue(index.categories.any { it.route == "settings/background" })
+        assertEquals("backup", index.categories.first { it.route == "settings/backup" }.layout)
+        assertTrue(index.categories.first { it.route == "settings/danmaku" }.groups.flatMap { it.settings }.any { it.prefName == "danmaku_cloud_level" })
+        assertTrue(index.categories.first { it.route == "settings/comments" }.groups.flatMap { it.settings }.any { it.prefName == "comment_ai_block" })
         listOf("show_disc_after_video", "exit_video_control", "disc_breath_enabled", "disc_breath_cover_color", "home_card_style", "recommend_web")
             .forEach { assertTrue(it, it in index.settings) }
         // 大卡自动播放只在“大卡”样式下出现；画质再叠一层「自动播放已开启」，最高 1080P。
@@ -31,6 +36,9 @@ class BundledSettingsIndexTest {
             })
         }
         assertFalse(index.settings.containsKey("quality"))
-        assertEquals("root_footer", index.categories.first { it.route == "settings/account" }.layout)
+        // 2026-12-26 账号管理：原底部「退出登录」升级为独立的账号与隐私页（多账号 + 隐私模式）。
+        val account = index.categories.first { it.route == "settings/account" }
+        assertEquals("account", account.layout)
+        assertTrue(account.groups.flatMap { it.settings }.any { it.prefName == "account_entry" })
     }
 }

@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
@@ -35,7 +36,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.aritxonly.teakui.chrome.TeakChromeDefaults
 import kotlinx.coroutines.launch
 import kotlin.math.max
@@ -341,7 +341,7 @@ private fun Modifier.photoViewerDragGestures(
     fun settle() {
         settleJob?.cancel()
         settleJob = scope.launch {
-            animate(view.dragY, 0f, animationSpec = spring()) { value, _ -> view.dragY = value }
+            animate(view.dragY, 0f, animationSpec = Motion.spring()) { value, _ -> view.dragY = value }
             settleJob = null
         }
     }

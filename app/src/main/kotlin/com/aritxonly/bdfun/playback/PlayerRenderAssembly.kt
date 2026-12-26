@@ -58,7 +58,7 @@ internal fun rememberPlayerRenderPorts(
             settings.progressBarMode,
             settings.hotDanmakuEnabled,
             BrandPink,
-            settings.danmakuStroke,
+            hotDanmakuSendSame = settings.hotDanmakuSendSameEnabled, hotDanmakuStrokeDp = settings.danmakuStroke,
             hotDanmakuTextScale = if (presentation.fullscreen) settings.danmakuScaleFullscreen else settings.danmakuScaleInline,
             danmakuOpacity = settings.danmakuOpacity,
             playIcon = TeakIcon.PlayerPlay,
@@ -74,6 +74,8 @@ internal fun rememberPlayerRenderPorts(
             PlayerFullscreenVisuals(fullscreenChrome.appearance, fullscreenChrome.slots, settings.danmakuOn, settings.backgroundPlay,
                 chapterProgressAlwaysVisible = settings.chapterProgressAlwaysVisible,
                 onChapterProgressAlwaysVisibleChanged = { settings.chapterProgressAlwaysVisible = it },
+                danmakuTrendEnabled = settings.danmakuTrendEnabled, onDanmakuTrendEnabledChanged = { settings.danmakuTrendEnabled = it },
+                superResolutionMode = settings.superResolutionMode,
                 chapterSheetMaxHeight = castMaxHeight,
                 viewerVip = viewer?.vip == true)
         },

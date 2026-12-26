@@ -1,7 +1,10 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
+
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.background
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -198,7 +201,9 @@ internal fun HalfMoreChoiceRow(
         Text(text = label, color = colors.onBackground, fontSize = 14.sp)
         Spacer(Modifier.weight(1f))
         if (value.isNotBlank()) {
-            Text(text = value, color = colors.onBackgroundVariant, fontSize = 12.sp)
+            Crossfade(targetState = value, animationSpec = Motion.tween(Motion.QuickMs), label = "halfChoiceValue") { text ->
+                Text(text = text, color = colors.onBackgroundVariant, fontSize = 12.sp)
+            }
             Spacer(Modifier.width(4.dp))
         }
         AppGlyph(teakIcons.ArrowRight, size = 16.dp, tint = colors.onBackgroundVariant)

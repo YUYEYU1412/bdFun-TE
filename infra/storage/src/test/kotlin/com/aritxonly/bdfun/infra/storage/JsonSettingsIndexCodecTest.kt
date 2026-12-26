@@ -86,10 +86,35 @@ class JsonSettingsIndexCodecTest {
         // 2026-11-29：首页大卡自动播放 + 自动播放清晰度两项，总数 82。
         // 同日随后移除「信息流帧率」一项，总数 81。
         // 2026-11-30：默认清晰度一项拆成无线/移动两项（+1），总数 82。
-        // 主分支已有 87 项，云控只为其中的设计风格增加可见性标记。
+        // bdFun TE 定制后的索引共 81 项：移除设计风格/高级材质/色彩风格/界面风格等，
+        // 新增「高能进度条」「AI 总结」「智能云屏蔽」，空降助手由下拉改为进入独立设置页的 action 入口。
+        // 2026-12-26：新增「超分辨率」，总数 82。
+        // 2026-12-26：新增「数据与备份」独立页入口 backup_entry（action），总数 83。
+        // 2026-12-26：新增「评论区模式」comment_tree_mode（原本 / 分层级），总数 84。
+        // 2026-12-26：响度均衡由开关改为三档下拉 loudness_eq_mode，并新增「人声增强」voice_enhance（85）；
+        // 玻璃效果与「减弱动态效果」分开，新增独立开关 glass_enabled（86）。
+        // 2026-12-26：新增「发送同款弹幕」开关 hot_danmaku_send_same（87）。
         assertEquals(87, index.settings.size)
+        assertEquals("glass_enabled", index.categories.first { it.route == "settings/appearance" }
+            .groups.flatMap { it.settings }.first { it.title == "关闭玻璃效果" }.prefName)
         assertFalse(index.settings.containsKey("show_comment_count"))
-        assertTrue(index.settings.getValue("design_style").cloudManaged)
+        assertFalse(index.settings.containsKey("design_style"))
+        assertEquals("none", index.settings.getValue("sponsor_block_entry").storage)
+        assertEquals("switch", index.settings.getValue("ai_summary_enabled").type)
+        assertEquals(SettingValue.Flag(true), index.settings.getValue("danmaku_trend_enabled").default)
+        assertEquals("dropdown", index.settings.getValue("danmaku_cloud_level").type)
+        assertEquals(SettingValue.Number(0), index.settings.getValue("danmaku_cloud_level").default)
+        assertEquals("dropdown", index.settings.getValue("super_resolution_mode").type)
+        assertEquals(SettingValue.Number(0), index.settings.getValue("super_resolution_mode").default)
+        assertEquals("none", index.settings.getValue("backup_entry").storage)
+        assertEquals("backup", index.categories.first { it.route == "settings/backup" }.layout)
+        assertEquals("dropdown", index.settings.getValue("comment_tree_mode").type)
+        assertEquals(SettingValue.Number(0), index.settings.getValue("comment_tree_mode").default)
+        assertEquals("dropdown", index.settings.getValue("loudness_eq_mode").type)
+        assertEquals(SettingValue.Number(0), index.settings.getValue("loudness_eq_mode").default)
+        assertEquals("switch", index.settings.getValue("voice_enhance").type)
+        assertEquals(SettingValue.Flag(false), index.settings.getValue("voice_enhance").default)
+        assertFalse(index.settings.containsKey("loudness_eq"))
         val reasonDisplay = index.settings.getValue("show_recommendation_tags")
         assertEquals("switch", reasonDisplay.type)
         assertEquals("视频推荐理由显示", reasonDisplay.title)

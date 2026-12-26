@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.presentation.popular
 
+import com.aritxonly.bdfun.ui.showToast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -169,7 +170,7 @@ private fun rememberPopularVideoMorphItems(
                     clipboard?.setPrimaryClip(
                         android.content.ClipData.newPlainText("BV 号", video.bvid),
                     )
-                    android.widget.Toast.makeText(context, "已复制 BV 号", android.widget.Toast.LENGTH_SHORT).show()
+                    context.showToast("已复制 BV 号")
                 },
                 com.aritxonly.teakui.navigation.TeakMorphMenuItem(text = "添加至稍后再看") {
                     scope.launch {
@@ -179,7 +180,7 @@ private fun rememberPopularVideoMorphItems(
                         } else {
                             "已添加至稍后再看"
                         }
-                        android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
+                        context.showToast(message)
                     }
                 },
                 com.aritxonly.teakui.navigation.TeakMorphMenuItem(
@@ -194,7 +195,7 @@ private fun rememberPopularVideoMorphItems(
                         } else {
                             "已拉黑 ${video.ownerName}"
                         }
-                        android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
+                        context.showToast(message)
                     }
                 },
                 com.aritxonly.teakui.navigation.TeakMorphMenuItem(text = "举报", enabled = video.aid > 0, danger = true) {

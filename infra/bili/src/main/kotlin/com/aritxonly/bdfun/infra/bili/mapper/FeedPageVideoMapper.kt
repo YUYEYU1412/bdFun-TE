@@ -8,7 +8,6 @@ import com.aritxonly.bdfun.infra.bili.biliImage as image
 import com.aritxonly.bdfun.infra.bili.biliAvatar as avatar
 import com.aritxonly.bdfun.infra.bili.parseBiliCountText as parseCountText
 import com.aritxonly.bdfun.infra.bili.parseBiliDurationText as parseDurationText
-import com.aritxonly.bdfun.infra.bili.cancellableCatching
 
 internal fun parseFeedVideo(archive: JSONObject?, ugcSeason: JSONObject?, author: JSONObject): VideoItem? {
     return archive?.let {

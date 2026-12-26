@@ -2,10 +2,7 @@ package com.aritxonly.bdfun
 
 import android.content.Context
 import com.aritxonly.bdfun.data.BiliApi
-import com.aritxonly.bdfun.data.SentHistoryStore
 import com.aritxonly.bdfun.data.SettingsStore
-import com.aritxonly.bdfun.data.UserProfile
-import com.aritxonly.bdfun.data.VideoItem
 
 /**
  * 进程级单例：多 Activity 共用同一套 api / settings / 登录态 / 待打开的视频。
@@ -49,6 +46,7 @@ object AppGraph {
     internal fun messageFeedStateHolder(kind: com.aritxonly.bdfun.feature.message.application.MessageFeedKind) =
         checkNotNull(container) { "AppGraph 尚未初始化" }.messageFeedStateHolder(kind)
     internal fun settingsCdnStateHolder() = checkNotNull(container) { "AppGraph 尚未初始化" }.settingsCdnStateHolder()
+    internal fun sponsorBlockSettingsStateHolder() = checkNotNull(container) { "AppGraph 尚未初始化" }.sponsorBlockSettingsStateHolder()
     internal val recommendationOptimizer get() = checkNotNull(container).recommendationOptimizer
     internal val mineLayout get() = checkNotNull(container) { "AppGraph 尚未初始化" }.mineLayout
     internal val mineDependencies get() = checkNotNull(container) { "AppGraph 尚未初始化" }.mineDependencies
@@ -91,6 +89,7 @@ object AppGraph {
     /** 登录态：MainActivity 与 LoginActivity 共享，登录成功直接写这里。 */
     internal val mainTabRequests get() = checkNotNull(container) { "AppGraph 尚未初始化" }.mainTabRequests
     val session get() = checkNotNull(container) { "AppGraph 尚未初始化" }.session
+    internal val accountCenter get() = checkNotNull(container) { "AppGraph 尚未初始化" }.accountCenter
     internal suspend fun refreshSession() = checkNotNull(container) { "AppGraph 尚未初始化" }.sessionController.refresh()
     internal fun refreshRemoteSettings() { container?.refreshRemoteSettings() }
     internal fun logout() = checkNotNull(container) { "AppGraph 尚未初始化" }.sessionController.logout()

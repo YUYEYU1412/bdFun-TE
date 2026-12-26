@@ -62,6 +62,22 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
     suspend fun qrGenerate() = api.qrGenerate()
     suspend fun qrPoll(key: String) = api.qrPoll(key)
     fun logout() = api.logout()
+    /** 登录信息备份：导出/导入/重载当前会话 Cookie。 */
+    fun exportSession(): String = api.cookieJar.exportSession()
+    fun importSession(raw: String) = api.cookieJar.importSession(raw)
+    fun reloadSession() = api.cookieJar.reloadFromPrefs()
+    /** 多账号与隐私模式（对齐 PiliPlus 的账号/匿名账号）。 */
+    fun savedAccounts(): List<SavedAccount> = api.savedAccounts()
+    fun rememberAccount(profile: UserProfile) = api.rememberAccount(profile)
+    fun switchAccount(mid: Long): Boolean = api.switchAccount(mid)
+    fun removeAccount(mid: Long) = api.removeAccount(mid)
+    fun clearAccountCaches() = api.clearAccountCaches()
+    var privacyMode: Boolean
+        get() = api.privacyMode
+        set(value) = api.setPrivacyMode(value)
+    fun anonymousBuvid(): String = api.anonymousBuvid()
+    suspend fun ensureAnonymousBuvid() = api.ensureAnonymousBuvid()
+    fun resetAnonymousIdentity() = api.resetAnonymousIdentity()
     suspend fun recommend(freshIndex: Int = 1, web: Boolean = true) = api.recommend(freshIndex, web)
     suspend fun dislikeRecommendation(video: VideoItem, reason: RecommendationReason) = api.dislikeRecommendation(video, reason)
     suspend fun cancelDislikeRecommendation(video: VideoItem, reason: RecommendationReason) =
@@ -85,9 +101,17 @@ open class BiliBackend(context: Context, debug: Boolean, log: (String, String) -
 
     /** 单段弹幕：播放到新的一段时按需补齐（带 LRU 缓存）。 */
     suspend fun danmakuSegment(cid: Long, index: Int) = api.danmakuSegment(cid, index)
-    suspend fun sponsorSegments(bvid: String, cid: Long) = api.sponsorSegments(bvid, cid)
+    suspend fun sponsorSegments(bvid: String, cid: Long, server: String) = api.sponsorSegments(bvid, cid, server)
+    suspend fun sponsorServerReady(server: String) = api.sponsorServerReady(server)
+    suspend fun sponsorUserInfo(server: String, userId: String) = api.sponsorUserInfo(server, userId)
+    suspend fun sponsorMarkViewed(server: String, uuid: String) = api.sponsorMarkViewed(server, uuid)
+    suspend fun danmakuTrend(aid: Long, bvid: String, cid: Long) = api.danmakuTrend(aid, bvid, cid)
+    suspend fun aiConclusion(bvid: String, cid: Long, upMid: Long) = api.aiConclusion(bvid, cid, upMid)
     suspend fun comments( aid: Long, page: Int, upMid: Long = 0, sort: Int = 2, ) = api.comments(aid, page, upMid, sort)
     suspend fun commentsByOid( oid: String, type: Int, page: Int, upMid: Long = 0, sort: Int = 2, ) = api.commentsByOid(oid, type, page, upMid, sort)
+    suspend fun guestCommentsByOid( oid: String, type: Int, offset: String, sortHot: Boolean, upMid: Long = 0, ) = api.guestCommentsByOid(oid, type, offset, sortHot, upMid)
+    /** 未登录或隐私模式下评论列表必须走不带 Cookie 的 guest 请求，否则 B 站只给 3 条。 */
+    val guestComments: Boolean get() = !api.isLoggedIn || api.privacyMode
     suspend fun replies(aid: Long, root: Long, page: Int = 1, upMid: Long = 0) = api.replies(aid, root, page, upMid)
     suspend fun repliesByOid( oid: String, type: Int, root: Long, page: Int = 1, upMid: Long = 0, sortTime: Boolean = false, ) = api.repliesByOid(oid, type, root, page, upMid, sortTime)
     suspend fun addComment( aid: Long, message: String, root: Long = 0, parent: Long = 0, pictures: String? = null, atNameToMid: Map<String, Long> = emptyMap(), ) = api.addComment(aid, message, root, parent, pictures, atNameToMid)

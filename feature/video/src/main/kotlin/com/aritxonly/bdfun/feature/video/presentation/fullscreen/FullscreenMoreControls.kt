@@ -1,9 +1,9 @@
 package com.aritxonly.bdfun.ui
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aritxonly.bdfun.design.Motion
 import com.kyant.shapes.Capsule
 
 @Composable
@@ -65,7 +65,9 @@ internal fun MoreIconChoiceRow(
         Spacer(Modifier.width(12.dp))
         Text(label, color = Color.White, fontSize = 15.sp)
         Spacer(Modifier.weight(1f))
-        Text(value, color = Color.White.copy(alpha = 0.58f), fontSize = 13.sp)
+        Crossfade(targetState = value, animationSpec = Motion.tween(Motion.QuickMs), label = "moreChoiceValue") { text ->
+            Text(text, color = Color.White.copy(alpha = 0.58f), fontSize = 13.sp)
+        }
         Spacer(Modifier.width(4.dp))
         ChevronRightGlyph()
     }
@@ -132,31 +134,4 @@ internal fun MoreSwitch(checked: Boolean, accentColor: Color) {
     }
 }
 
-@Composable
-internal fun QuickAction(
-    label: String,
-    modifier: Modifier = Modifier,
-    glyph: @Composable () -> Unit,
-    onClick: () -> Unit,
-) {
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(interactionSource = null, indication = null, onClick = onClick)
-            .padding(horizontal = 2.dp, vertical = 2.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(52.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(Color.White.copy(alpha = 0.13f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            glyph()
-        }
-        Spacer(Modifier.height(5.dp))
-        Text(text = label, color = Color.White.copy(alpha = 0.85f), fontSize = 10.sp)
-    }
-}

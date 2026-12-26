@@ -12,10 +12,14 @@ class VideoStateFactory(
     private val actions: VideoActionsRepository,
     private val history: PlaybackHistoryRepository,
     private val sponsors: SponsorRepository,
+    private val danmakuTrends: DanmakuTrendRepository,
+    private val aiConclusions: AiConclusionRepository,
 ) {
     fun entry(snapshot: VideoItem?) = VideoEntryStateHolder(entries, snapshot)
     fun detail(related: List<VideoItem>) = VideoDetailStateHolder(videos, related, playback)
     fun interaction() = VideoInteractionStateHolder(actions)
     fun metadata() = VideoMetadataStateHolder(metadata)
     fun tracking() = PlaybackTrackingStateHolder(history, sponsors)
+    fun danmakuTrend() = DanmakuTrendStateHolder(danmakuTrends)
+    fun aiConclusion() = AiConclusionStateHolder(aiConclusions)
 }

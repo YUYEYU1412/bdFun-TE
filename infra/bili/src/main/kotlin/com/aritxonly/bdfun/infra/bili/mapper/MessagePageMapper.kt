@@ -2,9 +2,6 @@ package com.aritxonly.bdfun.infra.bili.mapper
 
 import com.aritxonly.bdfun.core.model.message.*
 import com.aritxonly.bdfun.core.domain.*
-import com.aritxonly.bdfun.infra.bili.cancellableCatching
-import com.aritxonly.bdfun.infra.bili.decodeSharedVideo
-import com.aritxonly.bdfun.infra.bili.biliAvatar as avatar
 import org.json.JSONObject
 
 internal class MessageFeedMapping(

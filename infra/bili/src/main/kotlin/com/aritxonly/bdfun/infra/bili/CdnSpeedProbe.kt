@@ -1,6 +1,5 @@
 package com.aritxonly.bdfun.infra.bili
 
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
 import kotlin.math.min

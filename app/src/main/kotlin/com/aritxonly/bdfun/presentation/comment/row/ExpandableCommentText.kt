@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -48,7 +49,7 @@ internal fun ExpandableCommentText(
     val phase = if (expandable) {
         animateFloatAsState(
             targetValue = if (expanded) 1f else 0f,
-            animationSpec = tween(if (TeakMotion.enabled) 420 else 0, easing = LinearEasing),
+            animationSpec = Motion.tween(if (TeakMotion.enabled) 420 else 0, easing = LinearEasing),
             label = "comment_expand",
         ).value
     } else 0f

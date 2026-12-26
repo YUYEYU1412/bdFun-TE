@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import android.content.Context
 import android.content.Intent
 import com.aritxonly.bdfun.data.LogCollector
@@ -239,7 +240,7 @@ private fun FriendCell(friend: Friend, checked: Boolean, enabled: Boolean, onTog
         Box {
             MessageAvatar(friend.avatar, 56.dp)
             // 保留未选中状态，让组件能完整绘制勾选和取消动画。
-            val scale = animateFloatAsState(if (checked) 1f else 0f, label = "好友勾选")
+            val scale = animateFloatAsState(targetValue = if (checked) 1f else 0f, animationSpec = Motion.spring(), label = "好友勾选")
             TeakCheckbox(
                 state = if (checked) ToggleableState.On else ToggleableState.Off,
                 onClick = null, enabled = true, uncheckedBackground = Color.Transparent,

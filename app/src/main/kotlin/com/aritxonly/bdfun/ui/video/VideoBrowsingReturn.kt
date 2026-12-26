@@ -10,7 +10,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.snapshotFlow
 import com.aritxonly.bdfun.VideoActivity
-import com.aritxonly.bdfun.discardTransitionParents
 import com.aritxonly.bdfun.finishBrowsingReplacement
 import com.aritxonly.bdfun.returnToTransitionParent
 import com.aritxonly.bdfun.VideoBrowsingHandoff

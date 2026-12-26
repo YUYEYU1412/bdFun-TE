@@ -10,6 +10,7 @@
  */
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.Spring
@@ -144,7 +145,7 @@ internal class DisplayOrderDragState(
             settleAnim.snapTo(dragDeltaPx)
             settleAnim.animateTo(
                 targetValue = settleTo,
-                animationSpec = spring(
+                animationSpec = Motion.spring(
                     dampingRatio = Spring.DampingRatioNoBouncy,
                     stiffness = 460f,
                 ),

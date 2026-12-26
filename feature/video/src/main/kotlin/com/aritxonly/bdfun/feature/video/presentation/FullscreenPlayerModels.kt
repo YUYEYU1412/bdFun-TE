@@ -131,6 +131,10 @@ data class FullscreenPlaybackState(
     val options: FullscreenPlaybackOptions,
     val chapterProgress: FullscreenChapterProgress = FullscreenChapterProgress(),
     val qualityMenu: List<com.aritxonly.bdfun.core.domain.PlaybackQualityOption> = emptyList(),
+    /** 高能进度条开关：全屏/竖屏「更多」面板里的开关与设置页共用同一个设置。 */
+    val danmakuTrend: Boolean = false,
+    /** 超分辨率档位：0 关闭 / 1 效率 / 2 画质（与设置页「超分辨率」同一个设置）。 */
+    val superResolutionMode: Int = 0,
 ) {
     val playing get() = transport.playing
     val positionMs get() = transport.positionMs
@@ -221,6 +225,8 @@ class FullscreenActions(
     val onColorAssistChanged get() = preferences.onColorAssistChanged
     val onSleepAtChanged get() = preferences.onSleepAtChanged
     val onBackgroundPlayChanged get() = preferences.onBackgroundPlayChanged
+    val onDanmakuTrendChanged get() = preferences.onDanmakuTrendChanged
+    val onSuperResolutionModeChanged get() = preferences.onSuperResolutionModeChanged
     val onSeekRelative get() = playback.onSeekRelative
 }
 
@@ -266,4 +272,8 @@ data class FullscreenPreferenceActions(
     val onColorAssistChanged: (Int) -> Unit,
     val onSleepAtChanged: (Long) -> Unit,
     val onBackgroundPlayChanged: (Boolean) -> Unit,
+    /** 高能进度条开关：与设置页「弹幕 → 高能进度条」是同一个持久化设置。 */
+    val onDanmakuTrendChanged: (Boolean) -> Unit = {},
+    /** 超分辨率档位：与设置页「播放与解码 → 超分辨率」是同一个持久化设置（0/1/2）。 */
+    val onSuperResolutionModeChanged: (Int) -> Unit = {},
 )

@@ -39,7 +39,9 @@ internal fun androidx.compose.foundation.layout.BoxScope.VideoDetailPlayerWindow
             VideoPlayerContent(video, detail, playInfo, activeQuality, danmaku, selectionState,
                 interactionState, metadataState, content.loggedIn, danmakuCid = content.read.danmakuCid),
             VideoPlayerFlags(fullscreen, immersiveStatusBar, pictureInPicture,
-                presentation.autoFullscreen, presentation.autoExitFullscreen),
+                presentation.autoFullscreen, presentation.autoExitFullscreen,
+                // 半屏窗口高度随上滑收起逐帧变化：整段半屏都固定解码缓冲，避免在收起边界来回切换表面尺寸。
+                fixedVideoSurface = !fullscreen && !pictureInPicture),
         )
         val localItems = content.read.localItems
         val localIndex = localItems.indexOfFirst { it.bvid == content.selection.bvid }

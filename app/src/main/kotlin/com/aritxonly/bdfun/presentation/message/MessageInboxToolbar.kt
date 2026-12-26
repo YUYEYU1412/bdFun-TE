@@ -3,8 +3,6 @@ package com.aritxonly.bdfun.ui
 import com.aritxonly.bdfun.openInAppWebPage
 
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import com.aritxonly.bdfun.core.model.message.*
 import com.aritxonly.bdfun.core.navigation.Route
 import com.aritxonly.bdfun.navigation.createRouteIntent

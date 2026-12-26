@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.tween
@@ -71,7 +72,7 @@ fun FullscreenPlayerChrome(
             if (mode != null && mode.active) {
                 val visibility = androidx.compose.animation.core.animateFloatAsState(
                     if (!sheetOpen && panel == FullscreenPanel.None) 1f else 0f,
-                    tween(160), label = "portraitControls",
+                    Motion.tween(160), label = "portraitControls",
                 )
                 Box(Modifier.fillMaxSize().graphicsLayer { alpha = visibility.value }) {
                     PortraitChrome(info, playback, actions, onPanelChanged, scrub, appearance, slots, mode)
@@ -139,7 +140,7 @@ private fun rememberFullscreenPanelState(
         }
         if (lastPanel == FullscreenPanel.None) return@LaunchedEffect
         val target = if (opening) Offset(0f, 1f) else Offset.Zero
-        if (animate) ui.shade.animateTo(target, tween(180)) else ui.shade.snapTo(target)
+        if (animate) ui.shade.animateTo(target, Motion.tween(180)) else ui.shade.snapTo(target)
         // 保留面板直至退场结束，避免低帧率下结束时间早于最后一帧。
         if (!opening) {
             onHidden()

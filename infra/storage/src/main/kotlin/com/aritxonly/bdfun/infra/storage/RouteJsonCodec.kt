@@ -4,7 +4,6 @@ import com.aritxonly.bdfun.core.model.feed.FeedItemAuthor
 
 import com.aritxonly.bdfun.core.model.feed.FeedCounts
 
-import com.aritxonly.bdfun.core.model.feed.FeedAuthor
 
 import com.aritxonly.bdfun.core.model.feed.FeedAttachments
 

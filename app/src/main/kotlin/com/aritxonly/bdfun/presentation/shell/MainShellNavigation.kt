@@ -4,8 +4,6 @@ import com.aritxonly.teakui.theme.TeakStyle
 
 import com.aritxonly.bdfun.navigateToVideo
 import androidx.compose.runtime.Composable
-import com.aritxonly.teakui.LocalTeakThemeMode
-import com.aritxonly.teakui.ThemeMode
 import com.aritxonly.teakui.AdaptiveDockItem
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.bdfun.ui.rememberTeakHaptics

@@ -1,6 +1,5 @@
 package com.aritxonly.bdfun.infra.bili
 
-import android.net.Uri
 import com.aritxonly.bdfun.infra.bili.message.*
 import com.aritxonly.bdfun.infra.bili.mapper.mapPrivateMessagePage
 import com.aritxonly.bdfun.core.model.message.ChatMessage

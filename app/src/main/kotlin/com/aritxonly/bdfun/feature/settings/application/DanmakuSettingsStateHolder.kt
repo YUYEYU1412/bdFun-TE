@@ -59,6 +59,9 @@ internal class DanmakuSettingsStateHolder(
     )
 
     private val hotDanmakuState = stateCell("hotDanmakuState", prefs.getBoolean("hot_danmaku", true))
+    private val hotDanmakuSendSameState = stateCell("hotDanmakuSendSameState", prefs.getBoolean("hot_danmaku_send_same", true))
+    private val danmakuTrendState = stateCell("danmakuTrendState", prefs.getBoolean("danmaku_trend_enabled", true))
+    private val danmakuCloudLevelState = stateCell("danmakuCloudLevelState", prefs.getInt("danmaku_cloud_level", 0))
     private val videoInteractionState = stateCell(
         "videoInteractionState", prefs.getBoolean("video_interaction", true),
     )
@@ -236,6 +239,27 @@ internal class DanmakuSettingsStateHolder(
         set(value) {
             hotDanmakuState.value = value
             prefs.edit().putBoolean("hot_danmaku", value).apply()
+        }
+
+    override var hotDanmakuSendSameEnabled: Boolean
+        get() = hotDanmakuSendSameState.value
+        set(value) {
+            hotDanmakuSendSameState.value = value
+            prefs.edit().putBoolean("hot_danmaku_send_same", value).apply()
+        }
+
+    override var danmakuTrendEnabled: Boolean
+        get() = danmakuTrendState.value
+        set(value) {
+            danmakuTrendState.value = value
+            prefs.edit().putBoolean("danmaku_trend_enabled", value).apply()
+        }
+
+    override var danmakuCloudLevel: Int
+        get() = danmakuCloudLevelState.value.coerceIn(0, com.aritxonly.bdfun.core.model.video.DANMAKU_WEIGHT_MAX)
+        set(value) {
+            danmakuCloudLevelState.value = value.coerceIn(0, com.aritxonly.bdfun.core.model.video.DANMAKU_WEIGHT_MAX)
+            prefs.edit().putInt("danmaku_cloud_level", danmakuCloudLevelState.value).apply()
         }
 
     override var videoInteraction: Boolean

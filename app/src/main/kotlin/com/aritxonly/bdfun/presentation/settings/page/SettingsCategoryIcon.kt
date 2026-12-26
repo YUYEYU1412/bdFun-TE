@@ -16,19 +16,27 @@ import com.aritxonly.bdfun.core.model.settings.SettingsEntry
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Background
 import top.yukonga.miuix.kmp.icon.symbol.BankCards
+import top.yukonga.miuix.kmp.icon.symbol.BackupData
+import top.yukonga.miuix.kmp.icon.symbol.Community
 import top.yukonga.miuix.kmp.icon.symbol.ContactsCircle
+import top.yukonga.miuix.kmp.icon.symbol.FullScreen
 import top.yukonga.miuix.kmp.icon.symbol.HomeScreen
 import top.yukonga.miuix.kmp.icon.symbol.Info
 import top.yukonga.miuix.kmp.icon.symbol.Messages
 import top.yukonga.miuix.kmp.icon.symbol.Play
+import top.yukonga.miuix.kmp.icon.symbol.Lock
+import top.yukonga.miuix.kmp.icon.symbol.Reply
+import top.yukonga.miuix.kmp.icon.symbol.Search
+import top.yukonga.miuix.kmp.icon.symbol.SmallWindow
 import top.yukonga.miuix.kmp.icon.symbol.SystemUpdate
+import top.yukonga.miuix.kmp.icon.symbol.Video
 import top.yukonga.miuix.kmp.symbol.VariableSymbol
 import top.yukonga.miuix.kmp.symbol.toImageVector
 
 /**
  * 对齐 Megurine TE 的 `SettingsBadge` 规格：
  * 28.dp 纯色圆角方块（7.5.dp 圆角）+ 22.4.dp 白色 HyperOS 符号 + 8.dp 文字间距。
- * 色板直接采用 Megurine `AppColors.Badge*` 澎湃亮色系。
+ * 底色直接取 settings-seperation.json 里每个入口的 `color`，新增入口只改 JSON 即可。
  */
 @Composable
 internal fun SettingsCategoryIcon(entry: SettingsEntry) {
@@ -41,27 +49,23 @@ internal fun SettingsCategoryIcon(iconName: String, color: String) {
         "Background" -> MiuixIcons.Symbol.Background
         "Play" -> MiuixIcons.Symbol.Play
         "Messages" -> MiuixIcons.Symbol.Messages
-        "Home" -> MiuixIcons.Symbol.HomeScreen
+        "Home", "HomeScreen" -> MiuixIcons.Symbol.HomeScreen
         "ContactsCircle" -> MiuixIcons.Symbol.ContactsCircle
+        "Lock" -> MiuixIcons.Symbol.Lock
         "Info" -> MiuixIcons.Symbol.Info
         "BankCards" -> MiuixIcons.Symbol.BankCards
         "SystemUpdate" -> MiuixIcons.Symbol.SystemUpdate
+        "FullScreen" -> MiuixIcons.Symbol.FullScreen
+        "SmallWindow" -> MiuixIcons.Symbol.SmallWindow
+        "Video" -> MiuixIcons.Symbol.Video
+        "Reply" -> MiuixIcons.Symbol.Reply
+        "Community" -> MiuixIcons.Symbol.Community
+        "Search" -> MiuixIcons.Symbol.Search
+        "BackupData" -> MiuixIcons.Symbol.BackupData
         else -> MiuixIcons.Symbol.Background
     }
     val glyph = remember(symbol) { symbol.toImageVector() }
-    val tint = when (iconName) {
-        "Background" -> BadgePurple
-        "Play" -> BadgeBlue
-        "Messages" -> BadgeGreen
-        "Home" -> BadgePink
-        "ContactsCircle" -> BadgeOrange
-        "Info" -> BadgeGray
-        "BankCards" -> BadgeYellow
-        "SystemUpdate" -> BadgePurple
-        else -> runCatching {
-            Color(0xFF000000L or color.removePrefix("#").toLong(16))
-        }.getOrDefault(BadgeGray)
-    }
+    val tint = remember(color) { parseBadgeColor(color) }
     Box(
         modifier = Modifier
             .padding(end = 8.dp)
@@ -78,11 +82,8 @@ internal fun SettingsCategoryIcon(iconName: String, color: String) {
     }
 }
 
-// Megurine TE AppColors.Badge*
-private val BadgeBlue = Color(0xFF4980F7)
-private val BadgeGreen = Color(0xFF61CB51)
-private val BadgeYellow = Color(0xFFF5BF45)
-private val BadgeOrange = Color(0xFFED722E)
-private val BadgeGray = Color(0xFF8F9CAD)
-private val BadgePurple = Color(0xFF7468F0)
-private val BadgePink = Color(0xFFED678A)
+private fun parseBadgeColor(color: String): Color = runCatching {
+    Color(0xFF000000L or color.removePrefix("#").toLong(16))
+}.getOrDefault(FallbackBadgeGray)
+
+private val FallbackBadgeGray = Color(0xFF8F9CAD)

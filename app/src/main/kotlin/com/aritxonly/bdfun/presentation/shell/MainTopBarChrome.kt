@@ -55,10 +55,11 @@ internal fun BoxScope.MainTopBarChrome(
         androidx.compose.runtime.derivedStateOf { 1f - abs(pageFloat() - pageIndex) > 0.01f }
     }
 
-    TeakPageMaterialFrom(shell.backdrops.search.takeIf { ui.showSearch }) {
+    val glassEnabled = com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings.current.blurEnabled
+    TeakPageMaterialFrom(shell.backdrops.search.takeIf { ui.showSearch && glassEnabled }) {
         CompositionLocalProvider(
             // 搜索页打开后顶栏改采样搜索页自己的 backdrop，否则边缘会露出底下的首页。
-            LocalTeakBackdrop provides if (ui.showSearch) shell.backdrops.search else LocalTeakBackdrop.current,
+            LocalTeakBackdrop provides if (ui.showSearch) shell.backdrops.search.takeIf { glassEnabled } else LocalTeakBackdrop.current,
         ) {
             // 半透明层要撑到材质实际高度：材质比顶栏高三分之一，用它收尾底部模糊；
             // 只按顶栏高度裁剪会把那段尾巴切断，快速滚动和淡出时就是一条硬边。

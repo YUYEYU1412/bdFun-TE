@@ -3,13 +3,6 @@ package com.aritxonly.bdfun.infra.bili.mapper
 import com.aritxonly.bdfun.core.model.video.*
 import com.aritxonly.bdfun.core.model.user.*
 import com.aritxonly.bdfun.infra.bili.cancellableCatching
-import com.aritxonly.bdfun.infra.bili.biliImage as image
-import com.aritxonly.bdfun.infra.bili.biliAvatar as avatar
-import com.aritxonly.bdfun.infra.bili.biliAidToBvid as aidToBvid
-import com.aritxonly.bdfun.infra.bili.parseBiliCountText as parseCountText
-import com.aritxonly.bdfun.infra.bili.parseBiliDurationText as parseDurationText
-import org.json.JSONObject
-import org.json.JSONArray
 
 import org.xmlpull.v1.XmlPullParser
 
@@ -33,8 +26,11 @@ internal fun mapDanmakuSegments(parsed: List<ByteArray>, ownHash: String = ""): 
                 likeCount = elem.like,
                 count = elem.count,
                 userHash = elem.midHash,
-                vipColor = elem.colorful == com.android.purebilibili.danmaku.parser.DanmakuProto.DmColorfulTypeVipGradualColor,
-                self = ownHash.isNotEmpty() && ownHash.equals(elem.midHash, ignoreCase = true),
+                traits = DanmakuTraits(
+                    self = ownHash.isNotEmpty() && ownHash.equals(elem.midHash, ignoreCase = true),
+                    vipColor = elem.colorful == com.android.purebilibili.danmaku.parser.DanmakuProto.DmColorfulTypeVipGradualColor,
+                    weight = elem.weight.coerceAtLeast(0),
+                ),
             )
         }
     }
@@ -65,7 +61,11 @@ internal fun parseDanmakuXml(xml: String, ownHash: String = ""): List<DanmakuIte
                             text = text,
                             id = parts.getOrNull(7)?.toLongOrNull() ?: 0L,
                             userHash = parts.getOrNull(6).orEmpty(),
-                            self = ownHash.isNotEmpty() && ownHash.equals(parts.getOrNull(6), ignoreCase = true),
+                            traits = DanmakuTraits(
+                                self = ownHash.isNotEmpty() && ownHash.equals(parts.getOrNull(6), ignoreCase = true),
+                                // XML 兜底接口没有 weight 字段：按最高权重处理，不被「智能云屏蔽」过滤。
+                                weight = DANMAKU_WEIGHT_MAX,
+                            ),
                         )
                     }
                 }

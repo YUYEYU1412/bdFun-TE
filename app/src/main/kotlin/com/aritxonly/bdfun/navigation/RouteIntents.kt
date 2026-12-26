@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.navigation
 
+import com.aritxonly.bdfun.ui.showToast
 import android.content.Context
 import android.content.Intent
 import com.aritxonly.bdfun.VideoActivity
@@ -39,6 +40,6 @@ internal fun readRouteIntent(intent: Intent): Route? = intent.getStringExtra(EXT
 
 /** 非法入口保留原关闭行为，同时让用户知道原因，而不是看到页面一闪而过。 */
 internal fun android.app.Activity.finishForMissingRoute(argument: String) {
-    android.widget.Toast.makeText(this, "缺少$argument，无法打开页面", android.widget.Toast.LENGTH_LONG).show()
+    showToast("缺少$argument，无法打开页面")
     finish()
 }

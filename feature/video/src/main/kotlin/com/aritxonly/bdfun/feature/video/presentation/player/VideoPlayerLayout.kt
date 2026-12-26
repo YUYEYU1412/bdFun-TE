@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -13,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.aritxonly.bdfun.feature.video.presentation.VideoPlaybackPlatform
@@ -46,17 +44,19 @@ fun VideoPlayerLayout(
         PlayerSurface(
             playback, media, presentation, ui, danmakuVisible, btLatencyMs,
             sponsor.prompt,
-            picture = ports.picture,
-            slots = ports.surface,
+            picture = ports.picture, slots = ports.surface, hotDanmakuSend = ports.page.hotDanmakuSend,
         ) { segment ->
             playback.seekTo(segment.endMs)
-            sponsor.dismiss(segment)
+            sponsor.skip(segment)
         }
 
-        // 自动跳过：进入片段即跳到结尾；不写 dismissed，用户拖回片段时会再次生效。
+        // 自动跳过：进入片段即跳到结尾；「跳过一次」记录后本次视频不再重复跳，「总是跳过」拖回片段仍生效。
         val autoSkip = sponsor.autoSkip
         LaunchedEffect(autoSkip) {
-            autoSkip?.let { playback.seekTo(it.endMs) }
+            autoSkip?.let {
+                playback.seekTo(it.endMs)
+                sponsor.onAutoSkipped(it)
+            }
         }
 
         // 新视频/分 P 首帧未出来时保持黑屏加载，不再先闪一下封面；

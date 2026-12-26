@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import com.aritxonly.bdfun.trimBottom
 import com.aritxonly.teakui.material.TeakSlotButton
@@ -22,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -106,6 +106,9 @@ internal fun MineProfileCard(shown: UserProfile, cardShape: androidx.compose.ui.
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.MineIdentity(shown: UserProfile) {
     val colors = MiuixTheme.colorScheme
+    val privacy by com.aritxonly.bdfun.AppGraph.accountCenter.state.collectAsState()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val haptics = rememberTeakHaptics()
     Column(modifier = Modifier.weight(1f)) {
         MineNameAndLevel(shown)
         Spacer(Modifier.height(6.dp))
@@ -116,6 +119,23 @@ private fun androidx.compose.foundation.layout.RowScope.MineIdentity(shown: User
                 Spacer(Modifier.width(9.dp))
             }
             Text("硬币 ${"%.1f".format(shown.coins)}", color = colors.onBackgroundVariant, fontSize = 11.sp)
+            if (privacy.privacyMode) {
+                Spacer(Modifier.width(9.dp))
+                Box(
+                    modifier = Modifier
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
+                        .background(com.aritxonly.bdfun.BrandPink.copy(alpha = 0.16f))
+                        .clickable(interactionSource = null, indication = null) {
+                            haptics.tap()
+                            com.aritxonly.bdfun.AppGraph.accountCenter.setPrivacy(false)
+                            context.showToast("已关闭隐私模式")
+                        }
+                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                ) {
+                    Text("隐私模式", color = com.aritxonly.bdfun.BrandPink, fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium)
+                }
+            }
         }
     }
 }

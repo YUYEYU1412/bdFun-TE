@@ -168,8 +168,8 @@ internal class AppearanceSettingsStateHolder(
         }
     }
 
-    /** bdFun TE：玻璃材质始终开启，统一使用官方 MIUIX 柔光玻璃。 */
-    private val blurState = stateCell("blurState", true)
+    /** 玻璃效果（模糊 + 折射）独立开关：与「减弱动态效果」互不影响，关闭后改用半透明纯色表面。 */
+    private val blurState = stateCell("blurState", prefs.getBoolean("blur", true))
 
     private val vibrationState = stateCell("vibrationState", prefs.getBoolean("vibration", true))
 
@@ -189,10 +189,6 @@ internal class AppearanceSettingsStateHolder(
     /** 预测性返回默认关闭：不跟手预览，返回仍保持原有离散提交。 */
     private val predictiveBackEnabledState = stateCell("predictiveBackEnabledState", prefs.getBoolean("predictive_back", false))
 
-    private val refractionState = stateCell("refractionState", prefs.getBoolean("refraction", true))
-
-    /** 玻璃折射（边缘弯折 + 色散），关闭后只保留模糊。 */
-
     override var dynamicColor: Boolean
         get() = dynamicColorState.value
         set(value) {
@@ -200,12 +196,11 @@ internal class AppearanceSettingsStateHolder(
             prefs.edit().putBoolean("dynamic_color", value).apply()
         }
 
-    /** 玻璃折射固定开启，由官方 MIUIX 玻璃统一处理。 */
+    /** 玻璃折射与模糊共用「玻璃效果」开关。 */
     override var refractionEnabled: Boolean
-        get() = true
+        get() = blurState.value
         set(value) {
-            refractionState.value = true
-            prefs.edit().putBoolean("refraction", true).apply()
+            blurEnabled = value
         }
 
     override var animationsEnabled: Boolean
@@ -321,11 +316,11 @@ internal class AppearanceSettingsStateHolder(
         }
 
     override var blurEnabled: Boolean
-        get() = true
+        get() = blurState.value
         set(value) {
-            blurState.value = true
+            blurState.value = value
             prefs.edit()
-                .putBoolean("blur", true)
+                .putBoolean("blur", value)
                 .putBoolean("blur_pending", false)
                 .apply()
         }

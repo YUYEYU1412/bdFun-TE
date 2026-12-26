@@ -1,9 +1,9 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.teakPressable
 import com.aritxonly.teakui.teakContainerShape
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -75,6 +74,9 @@ internal fun CommentSortRow(
     compactSpacing: Boolean = false,
     repliesCollapsed: Boolean = false,
     onToggleReplies: (() -> Unit)? = null,
+    /** 楼中楼层级模式：非空时在右侧显示「层级 / 平铺」切换，层级模式下隐藏排序（层级固定按时间）。 */
+    treeActive: Boolean? = null,
+    onToggleTree: (() -> Unit)? = null,
 ) {
     val colors = MiuixTheme.colorScheme
     // 外层列表留白因样式而异。平铺时两侧文字都从列表容器边缘留 24dp。
@@ -100,13 +102,30 @@ internal fun CommentSortRow(
             CommentSortControl(if (repliesCollapsed) "折叠回复" else "展开回复", onToggleReplies, repliesCollapsed)
         }
         Spacer(Modifier.weight(1f))
-        CommentSortControl(if (sortHot) "按热度" else "按时间", onSort)
+        if (onToggleTree != null) {
+            CommentTextSortControl(if (treeActive == true) "平铺" else "层级", treeActive == true, onToggleTree)
+        }
+        if (treeActive != true) {
+            CommentSortControl(if (sortHot) "按热度" else "按时间", onSort)
+        }
+    }
+}
+
+@Composable
+private fun CommentTextSortControl(text: String, active: Boolean, onClick: () -> Unit) {
+    val tint = if (active) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onBackgroundVariant
+    Row(
+        modifier = Modifier.clip(Capsule())
+            .teakPressable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = text, color = tint, fontSize = 11.sp)
     }
 }
 
 @Composable
 private fun CommentSortControl(text: String, onClick: () -> Unit, repliesCollapsed: Boolean? = null) {
-    val haptics = rememberTeakHaptics()
     val icon = when (repliesCollapsed) {
         null -> teakIcons.drawables.Filter
         false -> teakIcons.drawables.ArchiveArrowDown
@@ -114,7 +133,7 @@ private fun CommentSortControl(text: String, onClick: () -> Unit, repliesCollaps
     }
     Row(
         modifier = Modifier.clip(Capsule())
-            .clickable(interactionSource = null, indication = null, onClick = { haptics.tap(); onClick() })
+            .teakPressable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

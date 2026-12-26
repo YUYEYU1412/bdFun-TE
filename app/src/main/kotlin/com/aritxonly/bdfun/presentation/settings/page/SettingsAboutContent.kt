@@ -334,12 +334,12 @@ private fun rememberAboutLogoBlend(): List<BlendColorEntry> {
 }
 
 @Composable
-private fun bottomAboutPadding(): Dp =
+internal fun bottomAboutPadding(): Dp =
     WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
         com.aritxonly.bdfun.design.BottomDockMetrics.FixedBottomInset + 60.dp
 
 @Composable
-private fun AboutSection(
+internal fun AboutSection(
     title: String,
     backdrop: Backdrop,
     horizontalPadding: Dp,

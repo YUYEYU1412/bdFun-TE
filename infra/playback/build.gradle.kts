@@ -23,6 +23,8 @@ dependencies {
     implementation(libs.media3.exoplayer)
     // 本地 MPD（多档视频 + 单音轨）播放：换档只改轨道选择，音频不断。
     implementation(libs.media3.exoplayer.dash)
+    // 超分辨率：ExoPlayer.setVideoEffects 的 GL 效果管线（自定义 FSR 1.0 EASU/RCAS 着色器）。
+    implementation(libs.media3.effect)
     implementation(libs.media3.ui)
     implementation(libs.androidx.media)
     implementation(libs.androidx.core)

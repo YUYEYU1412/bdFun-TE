@@ -4,6 +4,7 @@
  */
 package com.aritxonly.bdfun.presentation.update
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -82,18 +83,18 @@ internal fun TeakUpdatePage(
     val transition by animateFloatAsState(
         targetValue = if (available) 1f else 0f,
         animationSpec = if (animationsEnabled) {
-            spring(
+            Motion.spring(
                 dampingRatio = 32.31f / (2f * sqrt(322.2f)),
                 stiffness = 322.2f,
             )
         } else {
-            spring(dampingRatio = 1f, stiffness = 1000f)
+            Motion.spring(dampingRatio = 1f, stiffness = 1000f)
         },
         label = "teakUpdateTransition",
     )
     val titleAlpha by animateFloatAsState(
         targetValue = if (available) 1f else 0f,
-        animationSpec = tween(260, easing = FastOutSlowInEasing),
+        animationSpec = Motion.tween(260, easing = FastOutSlowInEasing),
         label = "teakUpdateTitleAlpha",
     )
 
@@ -221,7 +222,7 @@ private fun TeakUpdateCard(
         SettingsAboutAuroraBackground(Modifier.fillMaxSize(), animationsEnabled = false)
         Crossfade(
             targetState = showNotes,
-            animationSpec = tween(240, easing = FastOutSlowInEasing),
+            animationSpec = Motion.tween(240, easing = FastOutSlowInEasing),
             label = "teakUpdateCardState",
         ) { notesVisible ->
             if (notesVisible) {
@@ -303,7 +304,7 @@ private fun TeakNotesButton(onClick: () -> Unit, tint: Color, dark: Boolean) {
     var pressed by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.88f else 1f,
-        animationSpec = spring(dampingRatio = 0.65f, stiffness = 480f),
+        animationSpec = Motion.spring(dampingRatio = 0.65f, stiffness = 480f),
         label = "teakNotesButtonScale",
     )
     val circleColor = if (dark) Color.Black else Color.White

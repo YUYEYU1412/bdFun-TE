@@ -1,6 +1,5 @@
 package com.aritxonly.bdfun
 
-import kotlinx.coroutines.launch
 
 /** 入口只提供会话输入；搜索栏和正文始终由相同组件绘制。 */
 internal data class MainSearchInput(

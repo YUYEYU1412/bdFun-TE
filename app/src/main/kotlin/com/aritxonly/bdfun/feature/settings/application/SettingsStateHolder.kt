@@ -8,13 +8,15 @@ internal class SettingsStateHolder private constructor(private val groups: Setti
     PlaybackSettings by groups.playback,
     DanmakuSettings by groups.danmaku,
     MessageSettings by groups.message,
-    GeneralSettings by groups.general {
+    GeneralSettings by groups.general,
+    SponsorSettings by groups.sponsor {
     val state get() = groups.values.state
     override val appearance: AppearanceSettings get() = groups.appearance
     override val playback: PlaybackSettings get() = groups.playback
     override val danmaku: DanmakuSettings get() = groups.danmaku
     override val message: MessageSettings get() = groups.message
     override val general: GeneralSettings get() = groups.general
+    override val sponsor: SponsorSettings get() = groups.sponsor
     fun flush() = groups.floats.flush()
 
     companion object {
@@ -35,6 +37,7 @@ internal class SettingsStateHolder private constructor(private val groups: Setti
                 DanmakuSettingsStateHolder(prefs, values, floats, codec),
                 MessageSettingsStateHolder(prefs, values, floats, codec),
                 GeneralSettingsStateHolder(prefs, values, floats, codec),
+                SponsorSettingsStateHolder(prefs, values, floats, codec),
             ))
         }
     }
@@ -48,4 +51,5 @@ private class SettingsGroups(
     val danmaku: DanmakuSettingsStateHolder,
     val message: MessageSettingsStateHolder,
     val general: GeneralSettingsStateHolder,
+    val sponsor: SponsorSettingsStateHolder,
 )

@@ -17,7 +17,7 @@ class SettingsSeperationIndex(val groups: List<SettingsSeperation>, index: Setti
             }
         }
     }
-    companion object { val Icons = setOf("Background", "Play", "Messages", "Home", "ContactsCircle", "Info", "Settings", "SystemUpdate") }
+    companion object { val Icons = setOf("Background", "Play", "Messages", "Home", "HomeScreen", "ContactsCircle", "Info", "Settings", "SystemUpdate", "FullScreen", "SmallWindow", "Video", "Reply", "Community", "Search", "BackupData", "Lock") }
 }
 
 interface SettingsSeperationCodec {

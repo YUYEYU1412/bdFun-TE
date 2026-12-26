@@ -18,6 +18,8 @@ data class CommentItem(
     val oid get() = extras.oid
     val root get() = extras.root
     val parent get() = extras.parent
+    /** 该回复所属的「对话」：根评论下第一条回复的 rpid（直接回复根评论时等于自己）。 */
+    val dialog get() = extras.dialog
     val previewReplies get() = extras.previewReplies
     val emotes get() = extras.emotes
     val ipLocation get() = extras.ipLocation
@@ -31,6 +33,8 @@ data class CommentExtras(
     val oid: Long = 0L,
     val root: Long = 0L,
     val parent: Long = 0L,
+    /** 回复所属的对话 id（接口字段 `dialog`）：根评论下的第一条回复；直接回复根评论时等于 rpid。 */
+    val dialog: Long = 0L,
     /** 官方接口随主评论一起返回的前几条回复（不用额外请求）。 */
     val previewReplies: List<CommentItem> = emptyList(),
     /** 该评论正文里用到的表情：code -> 图片地址（来自 content.emote，不需要额外请求）。 */

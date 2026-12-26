@@ -2,7 +2,6 @@ package com.aritxonly.bdfun
 
 import com.aritxonly.bdfun.ui.EmoteTextContent
 import com.aritxonly.bdfun.ui.EmoteTextStyle
-import com.aritxonly.bdfun.ui.EmoteTextDecorations
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -20,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp

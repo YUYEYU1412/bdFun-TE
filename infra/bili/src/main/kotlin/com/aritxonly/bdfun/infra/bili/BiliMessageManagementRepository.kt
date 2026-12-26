@@ -30,21 +30,31 @@ class BiliMessageManagementRepository(private val backend: BiliBackend) : Messag
         }
     }
     override suspend fun settings(type: Int) = biliOutcome {
-        mapImSettings(backend.api.imRequest("GetImSettings", "GetImSettingsReq", "GetImSettingsReply", JSONObject().put("type", type)))
+        if (backend.api.webOnlyIm) backend.api.webImSettings(type)
+        else mapImSettings(backend.api.imRequest("GetImSettings", "GetImSettingsReq", "GetImSettingsReply", JSONObject().put("type", type)))
     }
     override suspend fun setSetting(setting: ImSetting, enabled: Boolean?, choice: Int?) = biliOutcome {
-        backend.api.imRequest("SetImSettings", "SetImSettingsReq", "SetImSettingsReply", settingUpdate(setting, enabled, choice)); Unit
+        if (backend.api.webOnlyIm) backend.api.setWebImSetting(setting, enabled, choice)
+        else backend.api.imRequest("SetImSettings", "SetImSettingsReq", "SetImSettingsReply", settingUpdate(setting, enabled, choice))
+        Unit
     }
     override suspend fun keywords() = biliOutcome {
-        val data = backend.api.imRequest("KeywordBlockingList", "KeywordBlockingListReq", "KeywordBlockingListReply")
-        MessageKeywordList(data.optJSONArray("items").imObjects().map { it.optString("keyword") },
-            data.optInt("list_limit"), data.optInt("char_limit"), data.optString("list_limit_text"))
+        if (backend.api.webOnlyIm) backend.api.webBlockWords()
+        else {
+            val data = backend.api.imRequest("KeywordBlockingList", "KeywordBlockingListReq", "KeywordBlockingListReply")
+            MessageKeywordList(data.optJSONArray("items").imObjects().map { it.optString("keyword") },
+                data.optInt("list_limit"), data.optInt("char_limit"), data.optString("list_limit_text"))
+        }
     }
     override suspend fun addKeyword(keyword: String) = biliOutcome {
-        backend.api.imRequest("KeywordBlockingAdd", "KeywordBlockingAddReq", "KeywordBlockingAddReply", JSONObject().put("keyword", keyword)); Unit
+        if (backend.api.webOnlyIm) backend.api.webAddBlockWord(keyword)
+        else backend.api.imRequest("KeywordBlockingAdd", "KeywordBlockingAddReq", "KeywordBlockingAddReply", JSONObject().put("keyword", keyword))
+        Unit
     }
     override suspend fun deleteKeyword(keyword: String) = biliOutcome {
-        backend.api.imRequest("KeywordBlockingDelete", "KeywordBlockingDeleteReq", "KeywordBlockingDeleteReply", JSONObject().put("keyword", keyword)); Unit
+        if (backend.api.webOnlyIm) backend.api.webDeleteBlockWord(keyword)
+        else backend.api.imRequest("KeywordBlockingDelete", "KeywordBlockingDeleteReq", "KeywordBlockingDeleteReply", JSONObject().put("keyword", keyword))
+        Unit
     }
 }
 

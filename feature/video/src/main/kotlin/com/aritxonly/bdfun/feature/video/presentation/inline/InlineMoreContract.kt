@@ -8,6 +8,9 @@ data class HalfMoreState(
     val backgroundPlay: Boolean,
     val subtitlesOn: Boolean,
     val sleepAtMs: Long,
+    val danmakuTrend: Boolean = false,
+    /** 超分辨率档位：0 关闭 / 1 效率 / 2 画质（与设置页「超分辨率」同一个设置）。 */
+    val superResolutionMode: Int = 0,
 )
 
 data class HalfMoreQuickActions(
@@ -30,4 +33,8 @@ data class HalfMoreSettingsActions(
     /** 关闭「更多」并打开 CDN 设置：只有这一刻才允许测速。 */
     val onCdnSettings: () -> Unit = {},
     val onSleepAt: (Long) -> Unit,
+    /** 高能进度条开关：与设置页「弹幕 → 高能进度条」是同一个持久化设置。 */
+    val onDanmakuTrend: () -> Unit = {},
+    /** 超分辨率档位切换（0/1/2）：与设置页「超分辨率」同一个持久化设置。 */
+    val onSuperResolutionMode: (Int) -> Unit = {},
 )

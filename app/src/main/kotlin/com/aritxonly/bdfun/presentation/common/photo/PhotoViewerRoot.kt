@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -167,7 +168,7 @@ private fun BindPhotoRotation(view: PhotoViewerTransitionState) {
     val quarter = view.rotationQuarter
     LaunchedEffect(rotation, quarter, view.animationsEnabled) {
         val target = quarter * 90f
-        if (view.animationsEnabled) rotation.animateTo(target, tween(220))
+        if (view.animationsEnabled) rotation.animateTo(target, Motion.tween(220))
         else rotation.snapTo(target)
     }
     val rotationState = remember(rotation) { rotation.asState() }

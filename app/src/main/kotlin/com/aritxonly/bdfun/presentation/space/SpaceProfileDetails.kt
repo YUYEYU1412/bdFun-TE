@@ -1,6 +1,5 @@
 package com.aritxonly.bdfun
 
-import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.bdfun.openInAppWebPage
 
 import androidx.compose.foundation.clickable

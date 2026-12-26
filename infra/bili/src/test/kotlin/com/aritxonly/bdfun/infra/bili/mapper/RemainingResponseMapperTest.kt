@@ -8,12 +8,23 @@ import org.junit.Test
 
 /** 迁移前字段形状回归；不是登录、直播在线状态或账号写操作验收。 */
 class RemainingResponseMapperTest {
-    @Test fun sponsorSegmentsRespectCidAndAction() {
-        val text = """[{"cid":"564881041","category":"sponsor","actionType":"skip","segment":[18.913,32.876],"UUID":"abc"},{"cid":"564881042","actionType":"skip","segment":[1,2]},{"cid":"564881041","actionType":"mute","segment":[3,4]}]"""
+    @Test fun sponsorSegmentsRespectCidAndKeepAllActionTypes() {
+        // 对齐 PiliPlus：不再按 actionType 过滤（mute 等也保留，由类别设置决定是否跳过）；
+        // full / poi 片段起止相同，由 end<=start 剔除。
+        val text = """[{"cid":"564881041","category":"sponsor","actionType":"skip","segment":[18.913,32.876],"UUID":"abc"},{"cid":"564881042","actionType":"skip","segment":[1,2]},{"cid":"564881041","actionType":"mute","segment":[3,4]},{"cid":"564881041","actionType":"full","segment":[0,0]}]"""
         val segments = mapSponsorSegments(text, 564881041L)
-        assertEquals(1, segments.size)
-        assertEquals(18913L, segments.single().startMs)
-        assertEquals("abc", segments.single().uuid)
+        assertEquals(2, segments.size)
+        assertEquals(18913L, segments[0].startMs)
+        assertEquals("abc", segments[0].uuid)
+        assertEquals("mute", segments[1].actionType)
+    }
+
+    @Test fun sponsorUserInfoParsesStatsAndClampsInvalidMinutes() {
+        val info = mapSponsorUserInfo("""{"minutesSaved":4.5,"segmentCount":3,"viewCount":12}""")
+        assertEquals(3, info.segmentCount)
+        assertEquals(12, info.viewCount)
+        assertEquals(4.5, info.minutesSaved, 0.0)
+        assertEquals(0.0, mapSponsorUserInfo("""{"minutesSaved":-1}""").minutesSaved, 0.0)
     }
     private fun live(playurl: JSONObject) = JSONObject().put("data", JSONObject()
         .put("playurl_info", JSONObject().put("playurl", playurl)))

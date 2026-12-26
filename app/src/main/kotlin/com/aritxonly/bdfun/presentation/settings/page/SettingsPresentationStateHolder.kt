@@ -7,7 +7,6 @@ import androidx.compose.runtime.setValue
 
 internal class SettingsAppearancePresentationStateHolder {
     var pendingDark by mutableStateOf<Int?>(null)
-    var pendingColor by mutableStateOf<Int?>(null)
 }
 internal class SettingsFontScalePresentationStateHolder(value: Float) {
     var value by mutableFloatStateOf(value)

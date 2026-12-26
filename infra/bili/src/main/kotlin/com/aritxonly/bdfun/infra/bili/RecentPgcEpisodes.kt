@@ -23,4 +23,7 @@ internal class RecentPgcEpisodes(private val now: () -> Long = System::nanoTime)
         }
         return entry.episode
     }
+
+    @Synchronized
+    fun clear() = entries.clear()
 }

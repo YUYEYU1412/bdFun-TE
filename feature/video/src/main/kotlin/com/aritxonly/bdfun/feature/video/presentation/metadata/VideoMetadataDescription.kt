@@ -2,7 +2,6 @@ package com.aritxonly.bdfun.ui
 
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.icons.AppGlyph
-import com.aritxonly.teakui.theme.LocalTeakContentColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -14,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,7 +36,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 internal fun VideoMetadataIdentifier(
     content: VideoMetadataContent, description: VideoDescriptionStateHolder,
-    descProgress: Float, slots: VideoMetadataSlots,
+    descProgress: Float, slots: VideoMetadataSlots, actions: VideoMetadataActions? = null,
 ) {
     val colors = MiuixTheme.colorScheme
     val tapFeedback = com.aritxonly.teakui.theme.rememberTeakTapFeedback()
@@ -58,6 +58,10 @@ internal fun VideoMetadataIdentifier(
     ) {
         Text(text = bvid, color = colors.onBackgroundVariant, fontSize = 12.sp)
         Spacer(Modifier.weight(1f))
+        if (actions?.aiSummaryEnabled == true) {
+            AiSummaryEntryButton(onClick = { tapFeedback(); actions.openAiSummary() })
+            Spacer(Modifier.width(8.dp))
+        }
         if (description.expandable) {
             Box(
                 modifier = Modifier.size(width = 34.dp, height = 24.dp),
@@ -176,48 +180,3 @@ private fun VideoTagFlow(tags: List<VideoTag>, onSearch: (String) -> Unit, expan
     }
 }
 
-/** 番剧/影视内容类型标签；普通稿件不会有这些分区名。 */
-private val pgcTypeLabels = setOf("番剧", "电影", "纪录片", "国创", "电视剧", "综艺")
-
-@Composable
-internal fun VideoMetadataCategory(content: VideoMetadataContent) {
-    val colors = MiuixTheme.colorScheme
-    val detail = content.detail
-    // 番剧/影视的 tname 就是内容类型（"番剧"/"电影"……），这不是分区，
-    // 挂在简介下面只会多一个看不懂的小标签，所以这些内容不显示。
-    val showTname = detail?.tname !in pgcTypeLabels && !detail?.tname.isNullOrBlank()
-    // 标签和直播分区/搜索历史同一套灰色胶囊：32dp 高、全圆角、16dp 横向内边距。
-    val tags = content.tags.map { tag ->
-        when (tag.type) {
-            "bgm" -> "♫ ${tag.name.removePrefix("发现")}"
-            "topic" -> "#${tag.name}"
-            else -> tag.name
-        }
-    }.ifEmpty { if (showTname) listOf(detail?.tname.orEmpty()) else emptyList() }
-    if (tags.isEmpty()) return
-    Spacer(Modifier.height(12.dp))
-    androidx.compose.foundation.layout.FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-    ) {
-        tags.forEach { label ->
-            Box(
-                modifier = Modifier
-                    .height(32.dp)
-                    .clip(Capsule())
-                    .background(colors.surfaceContainerHigh)
-                    .padding(horizontal = 16.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = label,
-                    color = colors.onBackgroundVariant,
-                    fontSize = 13.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-}

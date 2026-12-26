@@ -21,8 +21,10 @@ internal fun localCommentItem(
     nowMs: Long,
     /** 回复楼里某人时，本地条目也要带上提及，否则刚发出去的 @ 点不开。 */
     mentions: List<CommentMention> = emptyList(),
-): CommentItem = CommentItem(
-    rpid = if (rpid > 0) rpid else nowMs,
+): CommentItem {
+    val id = if (rpid > 0) rpid else nowMs
+    return CommentItem(
+    rpid = id,
     uname = profile?.name ?: "我",
     avatar = profile?.face.orEmpty(),
     message = text,
@@ -37,9 +39,12 @@ internal fun localCommentItem(
         oid = oid,
         root = root,
         parent = parent,
+        // 直接回复根评论时对话就是自己；回复楼内某人时挂到对方所在的对话上（接口语义）。
+        dialog = if (parent == 0L || parent == root) id else parent,
         mentions = mentions,
     ),
 )
+}
 
 /** 本地回复追加在已有预览之后，重复 rpid 只显示一次。 */
 internal fun mergePreviewReplies(

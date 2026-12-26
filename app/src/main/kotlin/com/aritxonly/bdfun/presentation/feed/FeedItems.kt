@@ -5,6 +5,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.structuralEqualityPolicy
+import androidx.compose.ui.Modifier
 import com.aritxonly.bdfun.core.model.feed.FeedItem
 
 internal fun androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope.dynamicFeedItems(
@@ -60,11 +61,13 @@ internal fun androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridSco
                 muted = media.muted,
             )
         }
-        FeedCard(
-            item = displayItem,
-            actions = cardActions,
-            presentation = presentation,
-            live = liveMids.contains(item.mid),
-        )
+        androidx.compose.foundation.layout.Box(Modifier.animateItem()) {
+            FeedCard(
+                item = displayItem,
+                actions = cardActions,
+                presentation = presentation,
+                live = liveMids.contains(item.mid),
+            )
+        }
     }
 }

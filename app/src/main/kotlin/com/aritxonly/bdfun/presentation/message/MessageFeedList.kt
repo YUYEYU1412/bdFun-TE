@@ -90,8 +90,10 @@ internal fun MessageFeedList(
                         color = colors.onBackgroundVariant, fontSize = 13.sp,
                         modifier = Modifier.padding(start = 12.dp, top = if (index == 0) 2.dp else 10.dp, bottom = 6.dp))
                 }
-                MessageFeedCard(kind, item, snapshot, actions) { anchor ->
-                    if (!snapshot.busy && loadingByTab[key] != true) menu.open(key, item, anchor)
+                androidx.compose.foundation.layout.Box(Modifier.animateItem()) {
+                    MessageFeedCard(kind, item, snapshot, actions) { anchor ->
+                        if (!snapshot.busy && loadingByTab[key] != true) menu.open(key, item, anchor)
+                    }
                 }
             }
             // 首次加载由整屏居中图标负责，footer 只在已有内容或失败时出现。

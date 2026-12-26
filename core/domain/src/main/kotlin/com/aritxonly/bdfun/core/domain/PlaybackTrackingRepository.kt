@@ -16,7 +16,8 @@ interface PlaybackHistoryRepository {
     suspend fun reportHistory(report: PlaybackHistoryReport): Outcome<Unit>
 }
 interface SponsorRepository {
-    suspend fun segments(bvid: String, cid: Long): Outcome<List<SponsorSegment>>
+    /** 拉取当前视频的空降片段；[server] 为空或非法时回退默认服务器。 */
+    suspend fun segments(bvid: String, cid: Long, server: String = DEFAULT_SPONSOR_SERVER): Outcome<List<SponsorSegment>>
 }
 
 /** 保留首次 3 秒门槛、15 秒周期和结束时的 3 秒补报周期。 */

@@ -1,6 +1,5 @@
 package com.aritxonly.bdfun.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -141,8 +140,7 @@ internal fun SearchFollowButton(user: SearchUser) {
                 try {
                     when (AppGraph.videoActions.follow(user.mid, target)) {
                         is Outcome.Success -> followed = target
-                        is Outcome.Failure -> android.widget.Toast.makeText(context,
-                            "关注操作失败，请检查登录状态", android.widget.Toast.LENGTH_SHORT).show()
+                        is Outcome.Failure -> context.showToast("关注操作失败，请检查登录状态")
                     }
                 } finally { busy = false }
             }

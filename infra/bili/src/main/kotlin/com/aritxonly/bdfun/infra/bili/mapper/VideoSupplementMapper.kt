@@ -2,12 +2,6 @@ package com.aritxonly.bdfun.infra.bili.mapper
 
 import com.aritxonly.bdfun.core.model.video.*
 import com.aritxonly.bdfun.core.model.user.*
-import com.aritxonly.bdfun.infra.bili.cancellableCatching
-import com.aritxonly.bdfun.infra.bili.biliImage as image
-import com.aritxonly.bdfun.infra.bili.biliAvatar as avatar
-import com.aritxonly.bdfun.infra.bili.biliAidToBvid as aidToBvid
-import com.aritxonly.bdfun.infra.bili.parseBiliCountText as parseCountText
-import com.aritxonly.bdfun.infra.bili.parseBiliDurationText as parseDurationText
 import org.json.JSONObject
 import org.json.JSONArray
 
@@ -40,13 +34,17 @@ internal fun mapSubtitleCues(text: String): List<SubtitleCue> {
     }
 }
 
+/**
+ * 解析空降助手片段列表：`actionType` 不再作为过滤条件（与 PiliPlus 一致，由类别设置决定行为）；
+ * `full`（整片）与 `poi`（精彩时刻）片段的起止相同，由 `end <= start` 统一剔除；
+ * 指定 [cid] 时只保留属于该分 P 的片段。
+ */
 internal fun mapSponsorSegments(text: String, cid: Long? = null): List<SponsorSegment> {
     val array = JSONArray(text)
     return buildList {
         for (i in 0 until array.length()) {
             val obj = array.optJSONObject(i) ?: continue
             if (cid != null && obj.optString("cid").toLongOrNull() != cid) continue
-            if (obj.optString("actionType", "skip") != "skip") continue
             val segment = obj.optJSONArray("segment") ?: continue
             if (segment.length() < 2) continue
             val start = (segment.optDouble(0, 0.0) * 1000.0).toLong()
@@ -63,6 +61,17 @@ internal fun mapSponsorSegments(text: String, cid: Long? = null): List<SponsorSe
             )
         }
     }
+}
+
+/** 解析空降助手 `/api/userInfo` 返回的提交数、节省片段数与节省分钟数。 */
+internal fun mapSponsorUserInfo(text: String): SponsorUserInfo {
+    val obj = JSONObject(text)
+    val minutes = obj.optDouble("minutesSaved", 0.0)
+    return SponsorUserInfo(
+        segmentCount = obj.optInt("segmentCount", 0),
+        viewCount = obj.optInt("viewCount", 0),
+        minutesSaved = if (minutes.isFinite() && minutes > 0.0) minutes else 0.0,
+    )
 }
 
 internal fun mapCdnSampleUrl(data: JSONObject, isMcdnResource: (String) -> Boolean): String? {

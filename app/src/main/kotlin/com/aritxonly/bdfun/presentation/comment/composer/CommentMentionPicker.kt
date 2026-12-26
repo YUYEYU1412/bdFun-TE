@@ -6,10 +6,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
+import com.aritxonly.teakui.modal.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.aritxonly.teakui.modal.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,6 +42,7 @@ internal fun CommentMentionPicker(
         loading = false
     }
     AlertDialog(
+        show = true,
         onDismissRequest = onDismiss,
         title = { Text("选择要 @ 的用户") },
         text = {
@@ -63,6 +64,6 @@ internal fun CommentMentionPicker(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        confirmButton = { TextButton(onClick = onDismiss, miuixText = "取消") { Text("取消") } },
     )
 }

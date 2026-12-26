@@ -26,23 +26,24 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.concurrent.CopyOnWriteArrayList
 
-/** 淇濈暀鍘熻В鐮併€侀煶棰戠劍鐐癸紱鎵€鏈変紶杈撳懡浠ゅ彧钀藉埌杩欎竴閫傞厤鍣ㄣ€?*/
 @OptIn(UnstableApi::class)
 class Media3PlaybackController(
     context: Context,
     decoderMode: Int,
     private val buffering: com.aritxonly.bdfun.core.domain.buffering.BufferSession,
     private val bufferOptions: () -> Pair<String, Boolean>,
-    loudnessEq: Boolean,
+    loudnessEqMode: Int,
     diagnosticLog: ((String) -> Unit)? = null,
     concurrentPlayback: kotlinx.coroutines.flow.Flow<Boolean> = kotlinx.coroutines.flow.emptyFlow(),
+    private val superResolutionMode: Int = 0, voiceEnhance: Boolean = false, // 超分辨率档位 0/1/2；人声增强
 ) : PlaybackController {
     private val receivedBytes = java.util.concurrent.atomic.AtomicLong()
     override val transferredBytes: Long get() = receivedBytes.get()
     private val transferCounter = PlaybackTransferCounter(receivedBytes)
     private val appContext = context.applicationContext
     private val network = PlaybackNetworkMonitor(appContext, diagnosticLog)
-    val player: ExoPlayer = buildPlayer(appContext, decoderMode, buffering, loudnessEq, diagnosticLog, network)
+    val player: ExoPlayer = buildPlayer(appContext, decoderMode, buffering, loudnessEqMode, diagnosticLog, network, superResolutionMode, voiceEnhance)
+    internal val superResolutionLiveSwitchable: Boolean get() = superResolutionMode != 0 && !released // 建播放器时已开超分才建了视频效果管线，可实时切档
     private val diagnostics = diagnosticLog?.let { PlaybackDiagnostics(appContext, it) }
     private val mutableState = MutableStateFlow(PlaybackSnapshot())
     override val state = mutableState.asStateFlow()

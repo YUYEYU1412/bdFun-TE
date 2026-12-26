@@ -7,8 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.aritxonly.bdfun.core.application.PlaybackVideoOutputMode
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 
 @Composable
 fun VideoPlayerEntry(
@@ -36,10 +34,32 @@ fun VideoPlayerEntry(
         onDispose { ports.engine.page.seekAction = null }
     }
     val observed = rememberPlayerObservedState(playback)
+    // 发送同款弹幕确认弹窗画在页面顶层浮层里：播放器只登记发送与全屏取帧端口。
+    androidx.compose.runtime.DisposableEffect(ui, ports.engine.page) {
+        val page = ports.engine.page
+        page.hotDanmakuSend.bind(
+            owner = ui,
+            send = { text -> ui.danmakuHit.sendSame?.invoke(text) == true },
+            captureFrame = { ui.playerViewRef.value?.portraitTransitionFrame() },
+        )
+        onDispose { page.hotDanmakuSend.unbind(ui) }
+    }
     BindPlayerAutoFullscreen(media.bvid, presentation, observed, actions.navigation)
     BindPlayerInitialEffects(playback, media, ui, ports.engine)
     val tracking = remember { ports.tracking() }
-    val sponsor = rememberPlayerSponsor(media.bvid, presentation.fullscreenInfo.currentCid, tracking, observed, ports.sponsorSkipMode)
+    val sponsor = rememberPlayerSponsor(media.bvid, presentation.fullscreenInfo.currentCid, tracking, observed,
+        ports.sponsorBlock, ports.engine.diagnostics.toast)
+    // 高能进度条：按当前分 P 拉取弹幕活跃度曲线；开关关闭、番剧无数据时为空，进度条上不画曲线。
+    val trendHolder = remember { ports.danmakuTrend.holder() }
+    val trendState by trendHolder.state.collectAsState()
+    val trendCid = presentation.fullscreenInfo.currentCid
+    val trendEnabled = ports.danmakuTrend.enabled()
+    androidx.compose.runtime.LaunchedEffect(media.detail?.aid, media.bvid, trendCid, trendEnabled) {
+        trendHolder.load(media.detail?.aid ?: 0L, media.bvid, trendCid, trendEnabled)
+    }
+    val danmakuTrend = trendState.trend.takeIf {
+        trendEnabled && trendState.bvid == media.bvid && trendState.cid == trendCid
+    }
     val story = LocalPortraitMode.current?.active == true
     BindPlayerPresentationSetup(media, presentation, ui, ports.engine, story || observed.portraitVideo.value)
     val latencyMs = ports.bluetoothLatency()
@@ -60,7 +80,11 @@ fun VideoPlayerEntry(
     val visiblePresentation = if (media.autoQuality || visibleQualityId == media.quality?.id) presentation else {
         presentation.withQualityLabel(media.info?.qualities?.firstOrNull { it.id == visibleQualityId }?.label)
     }
-    androidx.compose.runtime.CompositionLocalProvider(LocalSponsorSegments provides sponsor.segments) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalSponsorSegments provides sponsor.segments,
+        LocalSponsorCategoryColors provides sponsor.categoryColors,
+        LocalDanmakuTrend provides danmakuTrend,
+    ) {
         VideoPlayerLayout(playback, observed, media, visiblePresentation, actions, ui, danmakuVisible, latencyMs, sponsor, modifier,
             ports.render(playback, media, visiblePresentation, actions, ui), continuing)
     }

@@ -16,6 +16,8 @@ internal class GeneralSettingsStateHolder(
 
     private val showViewerCountState = stateCell("showViewerCountState", prefs.getBoolean("show_viewer_count", true))
 
+    private val aiSummaryEnabledState = stateCell("aiSummaryEnabledState", prefs.getBoolean("ai_summary_enabled", true))
+
     private val showHotSearchState = stateCell("showHotSearchState", prefs.getBoolean("show_hot_search", true))
 
     private val showSearchHistoryState = stateCell("showSearchHistoryState", prefs.getBoolean("show_search_history", true))
@@ -80,6 +82,13 @@ internal class GeneralSettingsStateHolder(
         set(value) {
             showViewerCountState.value = value
             prefs.edit().putBoolean("show_viewer_count", value).apply()
+        }
+
+    override var aiSummaryEnabled: Boolean
+        get() = aiSummaryEnabledState.value
+        set(value) {
+            aiSummaryEnabledState.value = value
+            prefs.edit().putBoolean("ai_summary_enabled", value).apply()
         }
 
     override var showHotSearch: Boolean

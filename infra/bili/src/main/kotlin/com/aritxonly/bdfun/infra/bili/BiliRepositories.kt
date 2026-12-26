@@ -3,7 +3,6 @@ package com.aritxonly.bdfun.infra.bili
 import com.aritxonly.bdfun.core.common.AppError
 import com.aritxonly.bdfun.core.common.Outcome
 import com.aritxonly.bdfun.core.domain.*
-import com.aritxonly.bdfun.core.model.comment.CommentPage
 import com.aritxonly.bdfun.core.model.feed.FeedPage
 import com.aritxonly.bdfun.core.model.user.*
 import com.aritxonly.bdfun.core.model.video.*
@@ -19,15 +18,6 @@ class BiliVideoRepository(
     override suspend fun videoDetail(bvid: String) = biliOutcome { detail(bvid) }
     override suspend fun related(bvid: String) = biliOutcome { relatedVideos(bvid) }
     override suspend fun pgcEpisode(epId: Long, seasonId: Long) = biliOutcome { pgcDetail(epId, seasonId) }
-}
-
-class BiliCommentRepository(
-    private val loadComments: suspend (String, Int, Int) -> CommentPage,
-    private val loadReplies: suspend (String, Int, Long, Int) -> CommentPage,
-) : CommentRepository {
-    override suspend fun comments(oid: String, type: Int, page: Int) = biliOutcome { loadComments(oid, type, page) }
-    override suspend fun replies(oid: String, type: Int, root: Long, page: Int) =
-        biliOutcome { loadReplies(oid, type, root, page) }
 }
 
 class BiliPortraitFeedRepository(private val backend: BiliBackend) : PortraitFeedRepository {

@@ -88,8 +88,8 @@ class VideoMetadataStateHolderTest {
         val holder = VideoMetadataStateHolder(Fake().apply { send = { calls++; Outcome.Success(Unit) } })
         val item = DanmakuItem(0, 1, 0, 25f, "弹幕", id = 18)
         assertFalse(holder.danmakuModeration.recall(9, item))
-        assertFalse(holder.danmakuModeration.recall(9, item.copy(id = 0, self = true)))
-        assertTrue(holder.danmakuModeration.recall(9, item.copy(self = true)))
+        assertFalse(holder.danmakuModeration.recall(9, item.copy(id = 0, traits = item.traits.copy(self = true))))
+        assertTrue(holder.danmakuModeration.recall(9, item.copy(traits = item.traits.copy(self = true))))
         assertEquals(1, calls)
         assertEquals(setOf(9L to 18L), holder.danmakuModeration.state.value.recalled)
     }

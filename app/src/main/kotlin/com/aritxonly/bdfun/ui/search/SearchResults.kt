@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import com.aritxonly.bdfun.core.domain.SearchFilterState
 import androidx.compose.runtime.Composable
@@ -26,7 +25,6 @@ import com.aritxonly.bdfun.data.VideoItem
 import com.aritxonly.teakui.search.teakSearchUnderlay
 import com.aritxonly.teakui.material.LocalTeakBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
-import kotlin.math.roundToInt
 
 @Composable
 internal fun SearchResults(

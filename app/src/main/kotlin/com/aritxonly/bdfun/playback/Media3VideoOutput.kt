@@ -29,6 +29,9 @@ internal class Media3VideoOutput(
     private var visible: PlayerView? = null
     private var sizeListener: Player.Listener? = null
     private var visibleMode = PlaybackVideoOutputMode.Standard
+    private var videoSize = VideoSize.UNKNOWN
+    /** 半屏播放器窗口高度逐帧变化，期间固定解码表面缓冲（见 applySurfaceSize）。 */
+    private var fixedVideoSurface = false
 
     override var resizeMode: Int = 0
         set(value) {
@@ -44,7 +47,36 @@ internal class Media3VideoOutput(
         if (visible?.player === player && visibleMode == mode) return
         remove(visible)
         visibleMode = mode
+        videoSize = player.videoSize
         visible = newView(player, mode).also { view.addView(it, size()) }
+        applySurfaceSize()
+    }
+
+    override fun setSurfaceSizeFixed(fixed: Boolean) {
+        if (fixedVideoSurface == fixed) return
+        fixedVideoSurface = fixed
+        applySurfaceSize()
+    }
+
+    /** 逐帧改 View 高度时解码缓冲保持视频尺寸，由合成器缩放显示，避免每帧重建 Surface 缓冲。 */
+    private fun applySurfaceSize() {
+        if (visibleMode != PlaybackVideoOutputMode.Standard) return
+        val surface = visible?.videoSurfaceView as? SurfaceView ?: return
+        if (videoSize.width <= 0 || videoSize.height <= 0) return
+        if (fixedVideoSurface || videoSize.height > videoSize.width) {
+            val longSide = maxOf(videoSize.width, videoSize.height)
+            if (longSide > MAX_FIXED_SURFACE_LONG_SIDE) {
+                val scale = MAX_FIXED_SURFACE_LONG_SIDE.toFloat() / longSide
+                surface.holder.setFixedSize(
+                    (videoSize.width * scale).toInt().coerceAtLeast(1),
+                    (videoSize.height * scale).toInt().coerceAtLeast(1),
+                )
+            } else {
+                surface.holder.setFixedSize(videoSize.width, videoSize.height)
+            }
+        } else {
+            surface.holder.setSizeFromLayout()
+        }
     }
 
     override fun captureThirdSize(): Bitmap? {
@@ -99,25 +131,17 @@ internal class Media3VideoOutput(
             resizeMode = aspectMode()
             setShutterBackgroundColor(Color.BLACK)
             if (mode != PlaybackVideoOutputMode.DolbyVision) setBackgroundColor(Color.BLACK)
-            // 竖屏展开逐帧改变 View 高度，解码缓冲保持视频尺寸，避免反复重建表面。
+            // 竖屏视频在竖屏里展开/收起会逐帧改 View 高度；半屏收起见 setSurfaceSizeFixed。
             val surface = videoSurfaceView as? SurfaceView
             if (surface != null && mode == PlaybackVideoOutputMode.Standard) {
                 val listener = object : Player.Listener {
-                    private var fixed = false
-                    override fun onVideoSizeChanged(videoSize: VideoSize) {
-                        if (videoSize.width <= 0 || videoSize.height <= 0) return
-                        if (videoSize.height > videoSize.width) {
-                            surface.holder.setFixedSize(videoSize.width, videoSize.height)
-                            fixed = true
-                        } else if (fixed) {
-                            surface.holder.setSizeFromLayout()
-                            fixed = false
-                        }
+                    override fun onVideoSizeChanged(newSize: VideoSize) {
+                        videoSize = newSize
+                        applySurfaceSize()
                     }
                 }
                 sizeListener = listener
                 player.addListener(listener)
-                listener.onVideoSizeChanged(player.videoSize)
             }
             this.player = player
         }
@@ -139,5 +163,10 @@ internal class Media3VideoOutput(
         1 -> AspectRatioFrameLayout.RESIZE_MODE_FILL
         2 -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
         else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
+    }
+
+    private companion object {
+        /** 固定解码缓冲的尺寸上限（长边）：4K 视频半屏播放也只按 1080p 输出，避免白白多出几倍带宽。 */
+        const val MAX_FIXED_SURFACE_LONG_SIDE = 1920
     }
 }

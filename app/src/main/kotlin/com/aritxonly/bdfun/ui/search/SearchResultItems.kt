@@ -11,12 +11,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -97,7 +95,7 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.videoResultRows
     // 既没有补位动画，删除粒子也会把后面的项全部误判成「被删」。
     val stableKeys = stableVideoKeys(videos, keyPrefix)
     itemsIndexed(items = videos, key = { index, _ -> stableKeys[index] }) { _, video ->
-        val animateRemoval = if (particleState != null) Modifier.animateItem() else Modifier
+        val animateRemoval = Modifier.animateItem()
         val oneTake = rememberOneTakeAnchor()
         // 页面没显式接线时读取本地形变菜单：搜索、收藏、空间等共用这一行自动获得同一套效果。
         val localMorph = LocalVideoCardMorphMenu.current

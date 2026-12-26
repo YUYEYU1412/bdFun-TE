@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
@@ -48,7 +49,7 @@ internal fun rememberContentSwitch(key: Any?, direction: Int): ContentSwitchStat
             animate(
                 initialValue = 0f,
                 targetValue = 1f,
-                animationSpec = tween(durationMillis = ContentSwitchDurationMs, easing = LinearOutSlowInEasing),
+                animationSpec = Motion.tween(durationMillis = ContentSwitchDurationMs, easing = LinearOutSlowInEasing),
             ) { value, _ -> state.progress = value }
         }
         last = key

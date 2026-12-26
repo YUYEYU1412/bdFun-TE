@@ -1,7 +1,6 @@
 package com.aritxonly.bdfun.feature.video.application
 
 import com.aritxonly.bdfun.core.domain.shouldReportPlaybackHistory
-import com.aritxonly.bdfun.core.domain.activeSponsorSegmentAt
 import com.aritxonly.bdfun.core.common.Outcome
 import com.aritxonly.bdfun.core.domain.*
 import com.aritxonly.bdfun.core.application.PlaybackSnapshot
@@ -23,16 +22,14 @@ class PlaybackTrackingStateHolder(
     val state = mutableState.asStateFlow()
     private var reportedEpisode = 0L
     private var segmentRevision = 0L
-    fun activeSegment(snapshot: PlaybackTrackingState, bvid: String, cid: Long, positionMs: Long, dismissed: Set<String>): SponsorSegment? =
-        activeSponsorSegmentAt(if (snapshot.bvid == bvid && snapshot.cid == cid) snapshot.segments else emptyList(), positionMs, dismissed)
 
-    suspend fun loadSegments(bvid: String, cid: Long, enabled: Boolean) {
+    suspend fun loadSegments(bvid: String, cid: Long, enabled: Boolean, server: String = DEFAULT_SPONSOR_SERVER) {
         val version = ++segmentRevision
         if (!enabled || cid <= 0) {
             mutableState.update { it.copy(bvid = bvid, cid = cid, segments = emptyList()) }
             return
         }
-        val result = sponsors.segments(bvid, cid)
+        val result = sponsors.segments(bvid, cid, server)
         if (version == segmentRevision) mutableState.update { it.copy(bvid = bvid, cid = cid,
             segments = (result as? Outcome.Success)?.value.orEmpty()) }
     }

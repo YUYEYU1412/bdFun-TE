@@ -23,6 +23,9 @@ internal class MessageSettingsStateHolder(
     private val commentAiBlockReplyModeState =
         stateCell("commentAiBlockReplyModeState", prefs.getInt("comment_ai_block_reply_mode", REPLY_MODE_ONLY))
 
+    /** 评论区模式：默认 0 原本（平铺），1 为分层级。 */
+    private val commentTreeModeState = stateCell("commentTreeModeState", prefs.getInt("comment_tree_mode", 0))
+
     /** 全局字号倍率（基于当前默认字号，100% 即完全不缩放）。 */
 
     override var showIpLocation: Boolean
@@ -58,6 +61,13 @@ internal class MessageSettingsStateHolder(
         set(value) {
             commentAiBlockReplyModeState.value = value
             prefs.edit().putInt("comment_ai_block_reply_mode", value).apply()
+        }
+
+    override var commentTreeMode: Int
+        get() = commentTreeModeState.value.coerceIn(0, 1)
+        set(value) {
+            commentTreeModeState.value = value.coerceIn(0, 1)
+            prefs.edit().putInt("comment_tree_mode", commentTreeModeState.value).apply()
         }
 
 }

@@ -18,7 +18,8 @@ internal suspend fun BiliApiContext.imChatPreferences(talker: Long): ChatPrefere
         dataRequest("/link_setting/v1/link_setting/get_msg_dnd",
             imChatReadParams(csrf, mapOf("own_uid" to mid.toString(), "uids_str" to talker.toString())), base = BILI_VC)
     }
-    val pin = biliOutcome { imChatReadStage("置顶设置") {
+    // 置顶会话只有 App gRPC 接口，网页登录（无 access_key）时跳过并给出说明，其余项走网页接口。
+    val pin = if (webOnlyIm) null else biliOutcome { imChatReadStage("置顶设置") {
         imRequest("SessionUpdate", "SessionUpdateReq", "SessionUpdateReply",
             JSONObject().put("session_id", privateIdentity(talker)))
             .optJSONObject("session")?.optBoolean("is_pinned") ?: error("响应缺少会话")
@@ -31,13 +32,18 @@ internal suspend fun BiliApiContext.imChatPreferences(talker: Long): ChatPrefere
         dnd.optJSONArray("uid_settings")?.optJSONObject(0)?.optInt("setting") == 1,
         if (ss.optInt("show_push_setting") == 1) ss.optInt("push_setting") == 0 else null,
         ss.optInt("follow_status") == 128,
-        pinError = (pin as? Outcome.Failure)?.error?.messageOr("置顶设置加载失败"))
+        pinError = when {
+            webOnlyIm -> "网页登录暂不支持置顶聊天"
+            pin is Outcome.Failure -> pin.error.messageOr("置顶设置加载失败")
+            else -> null
+        })
 }
 
 internal suspend fun BiliApiContext.imSetChatPreference(talker: Long, action: ChatPreferenceAction, enabled: Boolean) {
     val params = mapOf("csrf" to csrf, "csrf_token" to csrf, "build" to "0", "mobi_app" to "web")
     when (action) {
         ChatPreferenceAction.Pin -> {
+            check(!webOnlyIm) { "网页登录暂不支持置顶聊天" }
             val method = if (enabled) "PinSession" else "UnpinSession"
             val type = if (enabled) "PinSession" else "UnPinSession"
             imRequest(method, type + "Req", type + "Reply", JSONObject().put("session_id", privateIdentity(talker)))

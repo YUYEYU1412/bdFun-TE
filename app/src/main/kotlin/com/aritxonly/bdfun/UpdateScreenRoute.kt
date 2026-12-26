@@ -1,9 +1,9 @@
 package com.aritxonly.bdfun
 
+import com.aritxonly.bdfun.ui.showToast
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -89,7 +89,7 @@ internal fun UpdateScreenRoute() {
             checking = false
             if (checked is TeakUpdateResult.Available) lastInfo = checked.info
             if (checked is TeakUpdateResult.Failed) {
-                Toast.makeText(context, "检查更新失败", Toast.LENGTH_SHORT).show()
+                context.showToast("检查更新失败")
             }
         }
     }
@@ -115,13 +115,13 @@ internal fun UpdateScreenRoute() {
             ) { progress = it }
             downloading = false
             if (uri == null) {
-                Toast.makeText(context, "下载失败", Toast.LENGTH_SHORT).show()
+                context.showToast("下载失败")
                 return@launch
             }
             progress = 1f
             if (!canInstall()) {
                 pendingInstallUri = uri
-                Toast.makeText(context, "请允许安装未知应用，返回后自动安装", Toast.LENGTH_LONG).show()
+                context.showToast("请允许安装未知应用，返回后自动安装")
                 requestInstallPermission()
                 return@launch
             }

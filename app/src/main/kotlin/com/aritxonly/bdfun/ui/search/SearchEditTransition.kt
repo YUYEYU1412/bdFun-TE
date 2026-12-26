@@ -1,5 +1,6 @@
 package com.aritxonly.bdfun.ui
 
+import com.aritxonly.bdfun.design.Motion
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -32,8 +33,8 @@ internal class SearchEditTransition {
             if (animate) {
                 coroutineScope {
                     launch { progress.animateTo(if (toEditor) 1f else 0f, TeakSearchTransitionDefaults.spec()) }
-                    launch { alpha.animateTo(if (toEditor) 0f else 1f, tween(TeakSearchTransitionDefaults.UnderlayAlphaMs, easing = LinearEasing)) }
-                    launch { blur.animateTo(if (toEditor) 1f else 0f, tween(TeakSearchTransitionDefaults.UnderlayBlurMs, easing = LinearEasing)) }
+                    launch { alpha.animateTo(if (toEditor) 0f else 1f, Motion.tween(TeakSearchTransitionDefaults.UnderlayAlphaMs, easing = LinearEasing)) }
+                    launch { blur.animateTo(if (toEditor) 1f else 0f, Motion.tween(TeakSearchTransitionDefaults.UnderlayBlurMs, easing = LinearEasing)) }
                     launch {
                         foregroundAlpha.animateTo(
                             if (toEditor) 1f else 0f,

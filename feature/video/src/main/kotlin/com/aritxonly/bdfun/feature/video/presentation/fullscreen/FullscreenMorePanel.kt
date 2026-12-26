@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun MorePanel(
@@ -40,27 +41,37 @@ fun MorePanel(
 }
 
 
+/** 全屏「更多」面板的快捷入口：与我的页共用 TeakQuickAction，只换成面板的深色玻璃规格。 */
+@Composable
+private fun FullscreenQuickAction(label: String, modifier: Modifier = Modifier, glyph: @Composable () -> Unit, onClick: () -> Unit) =
+    com.aritxonly.bdfun.design.TeakQuickAction(
+        label = label, modifier = modifier, onClick = onClick,
+        boxSize = 52.dp, boxShape = androidx.compose.foundation.shape.RoundedCornerShape(com.aritxonly.bdfun.design.TeakRadius.lg),
+        boxColor = Color.White.copy(alpha = 0.13f), glyphSize = 26.dp,
+        labelColor = Color.White.copy(alpha = 0.85f), labelSize = 10.sp,
+    ) { glyph() }
+
 @Composable
 private fun FullscreenMoreQuickActions(actions: FullscreenActions, onClose: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        QuickAction("听视频", Modifier.weight(1f), { HeadphoneGlyph() }) {
+        FullscreenQuickAction("听视频", Modifier.weight(1f), { HeadphoneGlyph() }) {
             // 和半屏的听视频按钮一致：进入听视频时顺便打开后台播放。
             actions.onBackgroundPlayChanged(true)
             actions.onAudioOnlyChanged(true)
             onClose()
         }
-        QuickAction("稍后再看", Modifier.weight(1f), { androidx.compose.material3.Icon(teakIcons.SearchDevice, null, Modifier.size(24.dp), tint = Color.White) }) {
+        FullscreenQuickAction("稍后再看", Modifier.weight(1f), { androidx.compose.material3.Icon(teakIcons.SearchDevice, null, Modifier.size(24.dp), tint = Color.White) }) {
             actions.onAddWatchLater()
             onClose()
         }
-        QuickAction("小窗播放", Modifier.weight(1f), { PipGlyph() }) {
+        FullscreenQuickAction("小窗播放", Modifier.weight(1f), { PipGlyph() }) {
             actions.onPictureInPicture()
             onClose()
         }
-        QuickAction("投屏", Modifier.weight(1f), { CastGlyph() }) {
+        FullscreenQuickAction("投屏", Modifier.weight(1f), { CastGlyph() }) {
             actions.onCast()
             onClose()
         }
@@ -92,12 +103,31 @@ private fun FullscreenMoreSettings(playback: FullscreenPlaybackState, actions: F
             actions.onMirrorChanged(!playback.mirror)
         }
         MoreIconSwitchRow(
+            label = "高能进度条",
+            accentColor = accentColor,
+            checked = playback.danmakuTrend,
+            glyph = { DanmakuTrendGlyph() },
+        ) {
+            actions.onDanmakuTrendChanged(!playback.danmakuTrend)
+        }
+        MoreIconSwitchRow(
             label = "后台听视频",
             accentColor = accentColor,
             checked = playback.backgroundPlay,
             glyph = { BackgroundListenGlyph() },
         ) {
             actions.onBackgroundPlayChanged(!playback.backgroundPlay)
+        }
+        MoreIconChoiceRow(
+            label = "超分辨率",
+            value = when (playback.superResolutionMode) {
+                1 -> "效率"
+                2 -> "画质"
+                else -> "关闭"
+            },
+            glyph = { SuperResolutionGlyph() },
+        ) {
+            actions.onSuperResolutionModeChanged((playback.superResolutionMode + 1) % 3)
         }
         MoreIconChoiceRow(
             label = "画面尺寸",
