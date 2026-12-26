@@ -1,1 +1,240 @@
-IyBiZEZ1biBURQoKPHAgYWxpZ249ImNlbnRlciI+CiAgPHBpY3R1cmU+CiAgICA8c291cmNlIG1lZGlhPSIocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIiBzcmNzZXQ9ImRvY3MvYnJhbmQvYmRGdW4td29yZG1hcmstd2hpdGUucG5nIj4KICAgIDxzb3VyY2UgbWVkaWE9IihwcmVmZXJzLWNvbG9yLXNjaGVtZTogbGlnaHQpIiBzcmNzZXQ9ImRvY3MvYnJhbmQvYmRGdW4td29yZG1hcmstcGluay5wbmciPgogICAgPGltZyBzcmM9ImRvY3MvYnJhbmQvYmRGdW4td29yZG1hcmstd2hpdGUucG5nIiB3aWR0aD0iMzAwIiBhbHQ9ImJkRnVuIFRFIj4KICA8L3BpY3R1cmU+CjwvcD4KCjxwIGFsaWduPSJjZW50ZXIiPgogIDxhIGhyZWY9Imh0dHBzOi8vZ2l0aHViLmNvbS9ZVVlFWVUxNDEyL2JkRnVuLVRFL3JlbGVhc2VzIj48aW1nIHNyYz0iaHR0cHM6Ly9pbWcuc2hpZWxkcy5pby9naXRodWIvdi9yZWxlYXNlL1lVWUVZVTE0MTIvYmRGdW4tVEU/aW5jbHVkZV9wcmVyZWxlYXNlcyZsYWJlbD1yZWxlYXNlJmNvbG9yPUZCNzI5OSZzdHlsZT1mbGF0LXNxdWFyZSIgYWx0PSJyZWxlYXNlIj48L2E+CiAgPGEgaHJlZj0iaHR0cHM6Ly9naXRodWIuY29tL1lVWUVZVTE0MTIvYmRGdW4tVEUvcmVsZWFzZXMiPjxpbWcgc3JjPSJodHRwczovL2ltZy5zaGllbGRzLmlvL2dpdGh1Yi9kb3dubG9hZHMvWVVZRVlVMTQxMi9iZEZ1bi1URS90b3RhbD9sYWJlbD1kb3dubG9hZHMmY29sb3I9NENBRjUwJnN0eWxlPWZsYXQtc3F1YXJlIiBhbHQ9ImRvd25sb2FkcyI+PC9hPgogIDxpbWcgc3JjPSJodHRwczovL2ltZy5zaGllbGRzLmlvL2dpdGh1Yi9saWNlbnNlL1lVWUVZVTE0MTIvYmRGdW4tVEU/bGFiZWw9bGljZW5zZSZjb2xvcj1GRkE1MDAmc3R5bGU9ZmxhdC1zcXVhcmUiIGFsdD0ibGljZW5zZSI+CiAgPGltZyBzcmM9Imh0dHBzOi8vaW1nLnNoaWVsZHMuaW8vYmFkZ2UvcGxhdGZvcm0tQW5kcm9pZC0zRERDODQ/bG9nbz1hbmRyb2lkJmxvZ29Db2xvcj13aGl0ZSZzdHlsZT1mbGF0LXNxdWFyZSIgYWx0PSJwbGF0Zm9ybSI+CiAgPGltZyBzcmM9Imh0dHBzOi8vaW1nLnNoaWVsZHMuaW8vYmFkZ2UvS290bGluLTIuNC4yMS03RjUyRkY/bG9nbz1rb3RsaW4mbG9nb0NvbG9yPXdoaXRlJnN0eWxlPWZsYXQtc3F1YXJlIiBhbHQ9ImtvdGxpbiI+CiAgPGltZyBzcmM9Imh0dHBzOi8vaW1nLnNoaWVsZHMuaW8vYmFkZ2UvQ29tcG9zZS1KZXRwYWNrLTQyODVGND9sb2dvPWpldHBhY2tjb21wb3NlJmxvZ29Db2xvcj13aGl0ZSZzdHlsZT1mbGF0LXNxdWFyZSIgYWx0PSJjb21wb3NlIj4KICA8aW1nIHNyYz0iaHR0cHM6Ly9pbWcuc2hpZWxkcy5pby9iYWRnZS9idWlsZC1HcmFkbGUtMDIzMDNBP2xvZ289Z3JhZGxlJmxvZ29Db2xvcj13aGl0ZSZzdHlsZT1mbGF0LXNxdWFyZSIgYWx0PSJidWlsZCI+CjwvcD4KCjxwIGFsaWduPSJjZW50ZXIiPmJkRnVuIFRFIC0g5Z+65LqO5Y6f54mIYmRGdW7lpJrpobnkvJjljJbvvIzorqnkvb/nlKjkvZPpqozop4bop4npo47moLzmm7TliqDov5vkuIDmraU8L3A+CgojIyAxLjEuMCDmlrDlip/og70KCiMjIyDmkq3mlL7kuI7lvLnluZUKCi0gKirpq5jog73ov5vluqbmnaEqKu+8mui/m+W6puadoeS4iuaWueaYvuekuuW8ueW5leWvhuW6puabsue6v++8iOeyieiJsuaPj+i+uSArIOa4kOmakOmdouenr++8ie+8jOiuvue9ruS4juaSreaUvuWZqOOAjOabtOWkmuOAjemdouadv+Wdh+WPr+W8gOWFswotICoq56m66ZmN5Yqp5omL5a6M5pW06K6+572u77yI54us56uL6K6+572u6aG177yJKirvvJrmqKHlvI/vvIjlhbPpl60gLyDmj5DnpLogLyDoh6rliqjot7Pov4fvvInjgIHmnIDnn63niYfmrrXml7bplb/jgIHot7Pov4fmj5DnpLrjgIHot7Pov4fnu5/orqHvvJsxMiDkuKogU3BvbnNvckJsb2NrIOexu+WIq+WPr+WNleeLrOiuvue9ruWkhOeQhuaWueW8j++8iOi3n+maj+WFqOWxgCAvIOaAu+aYr+i3s+i/hyAvIOi3s+i/h+S4gOasoSAvIOaJi+WKqOi3s+i/hyAvIOS7heaYvuekuiAvIOemgeeUqO+8ieW5tuaUr+aMgeaNouiJsu+8m+acjeWKoeWZqOeKtuaAgeOAgeeUqOaIt+S/oeaBr+OAgeeUqOaItyBJROOAgeacjeWKoeWZqOWcsOWdgAotICoq5by55bmV5pm66IO95LqR5bGP6JS9KirvvJrmjIkgQiDnq5nlvLnluZUgQUkg5p2D6YeN77yIMe+9njExIOe6p++8iei/h+a7pOS9juadg+mHjeW8ueW5le+8jOiuvue9rumhteS4i+aLieS4juaSreaUvuWZqOOAjOW8ueW5leiuvue9ruOAjea7keadhuWPjOWQkeWQjOatpQotICoq6LaF5YiG6L6o546H77yIR1BVIOWunuaXtiBGU1IgMS4wIEVBU1UgKyBSQ0FT77yJKirvvJrlhbPpl60gLyDmlYjnjofvvIjmnIDpq5ggMTA4MHDvvIkvIOeUu+i0qO+8iOacgOmrmCAxNDQwcO+8ie+8m+iuvue9rumhteOAjOaSreaUvuS4juino+eggSDihpIg6LaF5YiG6L6o546H44CN5LiO5pKt5pS+5Zmo44CM5pu05aSa44CN6I+c5Y2V5Z2H5Y+v5YiH5o2i77yI5Yib5bu65pKt5pS+5Zmo5pe25bey5byA5ZCv55qE5qGj5L2N5pSv5oyB5pKt5pS+5Lit5a6e5pe25YiH5o2i77yJCi0gKirlk43luqblnYfooaHljYfnuqfvvIhFQlUgUjEyOO+8iSoq77ya55Sx5byA5YWz5pS55Li65LiJ5qGj5LiL5ouJ77yI5YWz6ZetIC8g5qCH5YeGIC0xNiBMVUZTIC8g5by6IC0xNCBMVUZT77yJ77yM5bim5bOw5YC86ZmQ5Yi25Zmo77yb5pen54mI5byA5ZCv6L+H55qE6Ieq5Yqo6L+B56e75Li644CM5qCH5YeG44CNCi0gKirkurrlo7Dlop7lvLoqKu+8muS4ree9ruaPkOWPliArIOS6uuWjsOmikeautSBFUSArIOi9u+W6puWOi+e8qe+8jOWvueeZvSAvIOS6uuWjsOabtOa4heaZsO+8iOm7mOiupOWFs++8iQotICoq5Y+R6YCB5ZCM5qy+5by55bmVKirvvJrng63pl6jlvLnluZXlj7PkvqfjgIzlj5HkuIDmnaHlkIzmrL7lvLnluZXjgI3mjInpkq7vvIzngrnlh7vlvLnlh7rnoa7orqTlvLnnqpflkI7kuIDplK7lj5HpgIHlkIzmrL7vvJtg6K6+572uIOKGkiDop4bpopHor6bmg4XkuI7lvLnluZUg4oaSIOW8ueW5lSDihpIg5Y+R6YCB5ZCM5qy+5by55bmVYO+8iOm7mOiupOW8gO+8ieWPr+WFs+mXreivpeaMiemSrgoKIyMjIOinhumikeivpuaDhemhtQoKLSAqKkFJIOaAu+e7kyoq77ya6KeG6aKR6K+m5oOF6aG1IEJWIOWPt+ihjOWPs+S+p+OAjEFJIOaAu+e7k+OAjeiDtuWbiu+8jOWxleekuuaAu+iniOS4juWIhueroOiKguimgeeCue+8jOeCueaXtumXtOaIs+ebtOaOpei3s+i9rOi/m+W6pgotICoq6K+E6K665Yy65YiG5bGC57qnKirvvJrmpbzkuK3mpbzmjInlm57lpI3lhbPns7vnvKnov5vmmL7npLrvvIjmr4/ooYzlj6rnlLvoh6rlt7Hov5nkuIDlsYLnmoTlvanoibLnq5bnur/vvIzmlK/mjIHmipjlj6AgLyDlsZXlvIDjgIHmnKrliqDovb3lrozmj5DnpLrkuIDplK7liqDovb3vvIkKLSAqKuivhOiuuuWMuuaooeW8jyoq77yaYOiuvue9riDihpIg6K+E6K665Yy6IOKGkiDor4TorrrljLrmqKHlvI9g77yI6buY6K6kIC8g5YiG5bGC57qn77yJCgojIyMg6LSm5Y+35LiO5pWw5o2uCgotICoq5aSa6LSm5Y+3566h55CGKirvvJrorr7nva7kuLvoj5zljZXmlrDlop7jgIzotKblj7fjgI3ni6znq4vpobXvvIzlj6/mt7vliqDotKblj7fvvIjmiavnoIEgLyDnvZHpobXnmbvlvZXvvInjgIHliIfmjaLotKblj7fjgIHliKDpmaTotKblj7fvvJvnmbvlvZXmgIHoh6rliqjorrDlhaXotKblj7fliJfooagKLSAqKumakOengeaooeW8jyoq77ya5byA5ZCv5ZCO5rWP6KeIIC8g5pCc57SiIC8g5Y+W5rWBIC8g6K+E6K66IC8g5b+D6Lez562J6K+35rGC5pS555So54us56uL55qE5Yy/5ZCN6Lqr5Lu977yI5Yy/5ZCNIGJ1dmlk77yM5Y+v5p+l55yL5LiO6YeN572u77yJ77yM54K56LWeIC8g5pS26JePIC8g6K+E6K66IC8g5raI5oGv5LuN55So55m75b2V6LSm5Y+377yb5oiR55qE6aG15pi+56S644CM6ZqQ56eB5qih5byP44CN6IO25ZuK77yM54K55oyJ5Y+v6YCA5Ye66ZqQ56eB5qih5byPCi0gKirmlbDmja7kuI7lpIfku73vvIjni6znq4vlhaXlj6PvvIkqKu+8muWvvOWFpSAvIOWvvOWHuueZu+W9leS/oeaBr+OAgeiuvue9ruOAgeaJgOacieaVsOaNru+8iOWOi+e8qeWMhe+8ie+8jOaUr+aMgeWJqui0tOadv+S4juezu+e7n+aWh+S7tumAieaLqeWZqAotICoq572R6aG155m75b2V5raI5oGv6K6+572uKirvvJrnvZHpobXnmbvlvZXvvIjml6AgQXBwIOWHreivge+8ieaXtua2iOaBr+iuvue9ruOAgem7keWQjeWNleOAgea2iOaBr+Wxj+iUveivjeaUueeUqOe9kemhteaOpeWPo++8jOS4jeWGjeaPkOekuuOAjOmcgOimgSBBcHAg55m75b2V5Yet6K+B44CNCgojIyMg6K6+572u5LiO55WM6Z2iCgotICoq6K6+572u5Li76I+c5Y2V6YeN57uEKirvvJo1IOe7hCAxNCDkuKrlhaXlj6PigJTigJTkuKrmgKfljJbvvIjlpJbop4LkuI7mmL7npLrjgIHmiJHnmoTpobXjgIHotKblj7fvvInjgIHmkq3mlL7vvIjmkq3mlL7kuI7op6PnoIHjgIHmkq3mlL7nlYzpnaLkuI7miYvlir/jgIHlkI7lj7Dmkq3mlL7vvInjgIHop4bpopHkuI7lvLnluZXvvIjop4bpopHor6bmg4XpobXjgIHlvLnluZXjgIHor4TorrrljLrvvInjgIHlhoXlrrnvvIjpppbpobXkuI7mjqjojZDjgIHliqjmgIHjgIHmkJzntKLvvInjgIHmlbDmja7kuI7lupTnlKjvvIjmlbDmja7kuI7lpIfku73jgIHlhbPkuo7jgIHmo4Dmn6Xmm7TmlrDvvIkKLSAqKuWFs+mXreeOu+eSg+aViOaenCoq77yaYOWkluinguS4juaYvuekuiDihpIg55WM6Z2i5pWI5p6cIOKGkiDlhbPpl63njrvnkoPmlYjmnpxg77yM5YWz6Zet5ZCO5pS555So5Y2K6YCP5piO57qv6Imy6KGo6Z2i77yM5LiN5YaN5qih57OK5LiO5oqY5bCE77yb5LiO44CM5YeP5byx5Yqo5oCB5pWI5p6c44CN5a6M5YWo54us56uL77yI5YWz546755KD5LiN5b2x5ZON6aG16Z2i5YiH5o2i5Yqo55S777yJCi0gKipVSSDliqjmlYjnu5/kuIAqKu+8muWFqOW6lOeUqOWKqOeUu+e7n+S4gOi1sOWFseS6qyBgTW90aW9uYCDml7bplb8gLyDmm7Lnur8gLyDlvLnnsKfop4TmoLzvvIzlhbPpl63jgIzlh4/lvLHliqjmgIHmlYjmnpzjgI3ml7blhajpg6jpgIDljJbkuLogMG1zIOW/q+eFp++8m+aWsOWinuiHquWumuS5ieiDtuWbiiBUb2FzdO+8iOabv+aNouezu+e7nyBUb2FzdO+8ie+8m+e7n+S4gOaMieWOi+e8qeaUvuWPjemmiOOAgeaVsOWAvOa7muWKqOOAgeWFs+azqOiDtuWbiuW9ouWPmOOAgemdouadvyBDcm9zc2ZhZGXjgIHliJfooajpobkgYGFuaW1hdGVJdGVtYCDnrYkKLSAqKue7hOS7tuS4juWbvuagh+e7n+S4gCoq77ya5paw5aKeIGBUZWFrUXVpY2tBY3Rpb25g77yI5oiR55qE6aG15bi455So5Yqf6IO95LiO5YWo5bGP44CM5pu05aSa44CN5YWx55So77yJ44CBYFRlYWtSYWRpdXMgLyBUZWFrU3BhY2luZyAvIFRlYWtUZXh0U2l6ZWAg6K6+6K6hIHRva2Vu44CBYFRlYWtMb2FkaW5nYCDnnJ/lrp7muLLmn5PvvJvmipXlsY8gLyDlsI/nqpcgLyDmtYvpgJ8gLyBDRE4g562J5Zu+5qCH57uf5LiA5Li6IGx1Y2lkZSAvIE1pdWl4IOespuWPtwoKIyMjIOS/ruWkjQoKLSAqKuinhumikeivpuaDhemhtemDqOWIhuaTjeS9nOaYvuekuuW8guW4uCoq77ya5LiK5ruR5pS26LW3IC8g5LiL5ouJ5bGV5byA5pe255S76Z2i6aKk5Yqo77yM5Lul5Y+K5Y+R6YCB5ZCM5qy+5by55bmV5by556qX55qE5L2N572u44CB5pi+56S65LiO6KeG6aKR55S76Z2i6Lez5Yqo6Zeu6aKYCi0gKirmnKrnmbvlvZXor4TorrrljLrlj6rmmL7npLogMyDmnaEqKu+8muacqueZu+W9lSAvIOmakOengeaooeW8j+S4i+ivhOiuuuWMuuWPr+WujOaVtOWKoOi9vQotICoqVG9hc3Qg6YeN5aSN5by55Ye6KirvvJrmlrDpobXpnaLkuI3lho3ph43mkq3kuIrkuIDmrKHnmoTmj5DnpLoKLSAqKumakOengeaooeW8j+ebuOWFs+mXrumimCoq77ya5byA5YWz56uL5Y2z55Sf5pWI77yM5Ya35ZCv5YqoIC8g5Yy/5ZCN6Lev55Sx562J6Zeu6aKY5L+u5aSNCi0gKirliIfmjaLotKblj7cgLyDpgIDlh7rnmbvlvZXmrovnlZkqKu+8muWIh+WPt+OAgemAgOWHuuWQjuS4jeWGjeaui+eVmeS4iuS4gOS4qui0puWPt+eahOaVsOaNrgoKIyMg55u46L6D5LqO5Y6f54mI5pyJ5ZOq5Lqb5LyY5YyWCgrln7rkuo4gUXhUZWFrL2JkRnVuIOS4iua4uCBgZTBkOGUzNGAg5rex5bqm5a6a5Yi277yM57uf5LiAIE1JVUlYIC8gSHlwZXJPUyA0IOinhuinieS4juS6pOS6kgoKIyMjIOS4gOOAgeW6lemDqCBEb2NrIOS4juWFqOWxgOWHoOS9lQoKLSAqKkRvY2sg5Yqo5pWIKirvvJrmgqzmta7lupXmoI/lm57lvLnmiYvmhJ/vvIzkuI3otornlYzjgIHmnb7miYvlrozlhajlm57ljp/kvY0KLSAqKuWbuuWumueVmeeZvSoq77ya5bqV5qCP55WZ55m95Zu65a6a77yM5LiN5YaN6ZqP57O757uf5omL5Yq/5p2h5pi+6ZqQ6Lez5Yqo77yb6L6T5YWl5qGG44CB5riQ6ZqQ562J5L2N572u5LiOIERvY2sg5a+56b2QCgojIyMg5LqM44CB6aG25qCP5p2Q6LSo5LiO6aG16Z2i6L+H5rihCgotICoq5riQ6L+b5byP546755KD6aG25qCPKirvvJrpppbpobXkuI7liqjmgIHpobXmjInmu5rliqggLyDmqKrmu5HmuJDov5votbfnjrvnkoPvvIzliIflm57lt7LkuIrmu5HpobXpnaLml7bov5vluqbljbPml7bliLDkvY0KLSAqKuaoqua7keiBlOWKqCoq77ya6aaW6aG16aKR6YGT5LiO5Yqo5oCB5YiG57G75YWx55So5ZCM5LiA5p2h6L+H5rih5puy57q/Ci0gKirmiJHnmoTpobXpobbmoI8qKu+8muWOu+aOieS4iua7keaooeeziu+8jOS/neaMgemhtuagj+a4heeIvQotICoq6L+U5Zue5oyJ6ZKuKirvvJrmkJzntKLpobXov5Tlm57plK7njrvnkoPlnIblnIjluLjpqbvjgIHnrq3lpLTlsYXkuK3vvIzlhajlsYDov5Tlm57liqjnlLvnu5/kuIAKCiMjIyDkuInjgIHpppbpobXkuI7liqjmgIHpobUKCi0gKirpppbpobXpopHpgZMgLyDliqjmgIHnsbvlnovnrqHnkIYqKu+8muaUr+aMgeaYvuekuiAvIOaOkuW6jyAvIOmakOiXjwotICoq5Yqo5oCB5Zu65a6aIFVQIOWktOWDj+agjyoq77ya5LiJ5Liq5YiG57G75YWx55So5LiA5Lu95Zu65a6a5aS05YOP5qCP77yM5YiH5YiG57G75oyJIHBhZ2VyIOi/nue7reihlOaOpQotICoq5Yqo5oCB6aG25qCP5Y+N6aaIKirvvJrnu5/kuIDngrnlh7vlvLnnsKfkuI7pnIfliqgKLSAqKlVQIOS4u+mhtSoq77ya5Y+v6ZqQ6JeP5bCP5bqX77yb5L+u5aSN6L+b5YWl6Zeq6YCACgojIyMg5Zub44CB5oiR55qE6aG1CgotICoq5o6S54mI5pS257SnKirvvJrmjIkgTUlVSVgg6K6+6K6h6KeE6IyD5pS257Sn5pW05L2T6KeG6KeJCi0gKirmnb/lnZfmmL7npLrkuI7mjpLluo8qKu+8muaIkeeahOmhteadv+Wdl+aUr+aMgeaYvuekuiAvIOaOkuW6jyAvIOmakOiXjwotICoq5pS26JeP5aS555u06L6+KirvvJrngrnlhbfkvZPmlLbol4/lpLnnm7TmjqXov5vlhaXlr7nlupTmlLbol4/lpLkKCiMjIyDkupTjgIHmlLbol4/lpLnkuI7liIfmjaLkvZPpqowKCi0gKirml6Dml6fop4bpopHmrovlvbEqKu+8mueCueWHu+W9k+W4p+WQjOatpea4heepuuaXp+WIl+ihqAotICoq5peg5bem5Y+z5oq95pCQKirvvJrljrvmjonlpJrkvZnnmoTmqKrlkJHlhaXlnLrkvY3np7sKLSAqKuiDtuWbiuagj+S9jee9ruS/neeVmSoq77ya5YiH5o2i5pS26JeP5aS55LiN5YaN5oqK6aG26YOo6YCJ5oup5qCP6YeN572u5Zue5byA5aS0CgojIyMg5YWt44CB6YCa55So5Lqk5LqS5LiO5Y+N6aaICgotICoq57uf5LiA54K55Ye75Yqo5pWIKirvvJrkuLsgdGFi44CB5pCc57Si57uT5p6c44CBVVAg6aG144CB6KeG6aKR6aG144CB5pS26JeP5aS55YiH5o2i5p2h5YWx55So5ZCM5LiA5p2h5by557Cn5LiO6ZyH5YqoCi0gKirmkJzntKLpobbmoI8qKu+8muW/q+mAn+i/nueCueS4gOasoeWIsOS9je+8jOaoqua7keS7jeS4jumhtuagj+WQjOatpQotICoq5pCc57Si6aG1KirvvJrnjrvnkoPog4zmma/jgIHov5Tlm57lnIblnIjjgIHorrDlvZXog7blm4rkuI7li77pgInmoYbnu4boioLkv67mraMKCiMjIyDkuIPjgIHns7vnu5/lsI/nqpfop4bpopEKCi0gKirmvo7muYPoh6rnlLHlsI/nqpfpgILphY0qKu+8mumBv+iuqemhtumDqOaTjeS9nOadhuS4juW6lemDqOS4ieaMiemSru+8jOiHqueUseeql+S4i+eKtuaAgeagjyAvIOWvvOiIquagj+S9v+eUqOS4jemAj+aYjuW6leiJsu+8jOW6lemDqOS4ieaMiemSruato+W4uOWPr+ingQoKIyMjIOWFq+OAgeS4u+imgemXrumimOS/ruWkjQoKLSBEb2NrIOWbnuW8uei2iueVjCAvIOWbnuS9jeS4jeWHhgotIOaOkuW6j+euoeeQhuaLluWKqOmUmeS9jSAvIOaKveaQkCAvIOaXoOmch+WKqAotIOWKqOaAgSBVUCDmoI/ov5Tlm57lm57lvIDlpLQgLyDliIfliIbnsbvlibLoo4IgLyDpl6rliIcKLSDmlLbol4/lpLnot7Ppu5jorqQgLyDmrovlvbEgLyDmir3mkJAgLyDog7blm4rmoI/ph43nva4KLSDmkJzntKLnu5PmnpzpobbmoI/lv6vpgJ/ov57ngrnpnIDkuKTmrKEKLSDmvo7muYPlsI/nqpfmk43kvZzmnYbpga7mjKHjgIHlupXpg6jkuInmjInpkq7kuI3lj6/op4EKLSDov7fkvaDnlLvkuK3nlLvmmoLlgZzlm77moIfkuI3liLfmlrAKCiMjIyDkuZ3jgIHmnoTlu7rkuI7pqozor4EKCi0gR3JhZGxlIDkuOS4zICsgSkRLIDIxIC8gU0RLIDM377yM5q2j5byP5YyFIGA6YXBwOmFzc2VtYmxlUmVsZWFzZWDvvIhSOCDmt7fmt4YgKyDotYTmupDljovnvKnvvInvvIzmraPlvI/nrb7lkI0gYGJkZnVudGVg77yIQVBLIFNpZ25hdHVyZSBTY2hlbWUgdjLvvIkKCmJkRnVuIOaYr+S4gOS4quesrOS4ieaWueWTlOWTqeWTlOWTqSBBbmRyb2lkIOWuouaIt+err++8jOS9v+eUqCBLb3RsaW4gKyBKZXRwYWNrIENvbXBvc2Ug57yW5YaZ77yM6Ie05Yqb5LqO6L275b+r44CB5rWB55WF44CB566A5rSB44CB576O6KeC55qE5L2/55So5L2T6aqM44CCCgo+IOacrOmhueebruS4uuesrOS4ieaWuemdnuWumOaWueWuouaIt+err++8jOS4juWTlOWTqeWTlOWTqe+8iOS4iua1t+WuveWoseaVsOeggeenkeaKgOaciemZkOWFrOWPuO+8ieWPiuWFtuWFs+iBlOaWueaXoOS7u+S9lematuWxnuOAgeaOiOadg+aIluWQiOS9nOWFs+ezu+OAgumhueebruS7heeUqOS6juWtpuS5oOOAgeeglOeptuS4juaKgOacr+S6pOa1ge+8jOS4jeaPkOS+m+OAgeS4jeWMheWQq+OAgeS4jeS8oOaSreS7u+S9leegtOino+WGheWuueOAgeS7mOi0ueWGheWuuee7lei/h+acuuWItuaIluS8muWRmOadg+ebiuegtOino+WKn+iDveOAggoKIyMg55WM6Z2i6aKE6KeICgo8cCBhbGlnbj0iY2VudGVyIj4KICA8aW1nIHNyYz0iZG9jcy9wcmV2aWV3L3Nob3QtMS5wbmciIGhlaWdodD0iMzQwIiBhbHQ9IueVjOmdoumihOiniCAxIj4KICA8aW1nIHNyYz0iZG9jcy9wcmV2aWV3L3Nob3QtMi5wbmciIGhlaWdodD0iMzQwIiBhbHQ9IueVjOmdoumihOiniCAyIj4KICA8aW1nIHNyYz0iZG9jcy9wcmV2aWV3L3Nob3QtMy5wbmciIGhlaWdodD0iMzQwIiBhbHQ9IueVjOmdoumihOiniCAzIj4KICA8aW1nIHNyYz0iZG9jcy9wcmV2aWV3L3Nob3QtNC5wbmciIGhlaWdodD0iMzQwIiBhbHQ9IueVjOmdoumihOiniCA0Ij4KPC9wPgo8cCBhbGlnbj0iY2VudGVyIj4KICA8aW1nIHNyYz0iZG9jcy9wcmV2aWV3L3Nob3QtNS5wbmciIGhlaWdodD0iMzQwIiBhbHQ9IueVjOmdoumihOiniCA1Ij4KICA8aW1nIHNyYz0iZG9jcy9wcmV2aWV3L3Nob3QtNi5wbmciIGhlaWdodD0iMzQwIiBhbHQ9IueVjOmdoumihOiniCA2Ij4KICA8aW1nIHNyYz0iZG9jcy9wcmV2aWV3L3Nob3QtNy5wbmciIGhlaWdodD0iMzQwIiBhbHQ9IueVjOmdoumihOiniCA3Ij4KICA8aW1nIHNyYz0iZG9jcy9wcmV2aWV3L3Nob3QtOC5wbmciIGhlaWdodD0iMzQwIiBhbHQ9IueVjOmdoumihOiniCA4Ij4KPC9wPgoK5pW05L2T6YeH55SoIEh5cGVyT1MgNCDnmoTorr7orqHpo47moLzjgIIKCiMjIOWuieijhQoK57O757uf6KaB5rGC77yaQW5kcm9pZCAxMysKCiMjIOWPjemmiAoK5bu66K6u6YCa6L+H5o+Q5LqkIElzc3VlIOWPjemmiOmXrumimOOAgeaPkOWHuuW7uuiuruOAgmJkRnVuIFRFIOS8muWvueavj+S4gOmhueW7uuiurui/m+ihjOS4peagvOWuoeaguOivhOS8sO+8jOS4jeS8muaPkOS+m+mrmOiHquWumuS5ieaAp+eahOmAieaLqeOAggoKIyMg5p6E5bu6Cgrnjq/looPvvJoKCi0gSkRLIDIxCi0gQW5kcm9pZCBTREsgUGxhdGZvcm0gMzcuMiAvIEJ1aWxkIFRvb2xzIDM3LjAuMAotIEdyYWRsZSBXcmFwcGVy77yI5LuT5bqT6Ieq5bim77yJCgpgYGBiYXNoCnB5dGhvbjMgdG9vbHMvc2V0dXAtYWRhcHRpdmUtdGVha3VpLnB5CnB5dGhvbjMgdG9vbHMvc2V0dXAtbWl1aXgucHkKCiMgTGludXggLyBtYWNPUwpiYXNoIC4vZ3JhZGxldyA6YXBwOmFzc2VtYmxlRGVidWcKCiMgV2luZG93cwpncmFkbGV3LmJhdCA6YXBwOmFzc2VtYmxlRGVidWcKYGBgCgpBZGFwdGl2ZVRlYWtVSSDnmoTmj5DkuqTlm7rlrprlnKggYGdyYWRsZS9hZGFwdGl2ZS10ZWFrdWkvcmV2aXNpb25g44CC5YeG5aSH6ISa5pys5qOA5Ye65Zu65a6a5rqQ56CB5YiwIGAubG9jYWwvYO+8jOWPr+S8oCBgLS1zb3VyY2UgL3BhdGgvdG8vQWRhcHRpdmVUZWFrVUlgIOS7juacrOWcsCBHaXQg5LuT5bqT56a757q/5YeG5aSH44CC57uE5Lu244CB5Y+M5Li76aKY44CB6YCC6YWN5Zmo5ZKM57yW6K+R5Zmo5o+S5Lu255Sx57uE5Lu25bqT5p6E5bu677yb5a6/5Li7IGA6VGVha1VJYCDlj6rljIXlkKsgYmRGdW4g5LiT55So6K6+6K6h6YCC6YWN44CCTWl1aXgg5Zu65a6a5b+r54Wn5Y+K5a6a5Yi26KGl5LiB55Sx57uE5Lu25bqT55qE5YeG5aSH6ISa5pys57uf5LiA57u05oqk77yM5a6/5Li76ISa5pys5bCG5a6D5YeG5aSH5Yiw5Zu65a6a57uE5Lu25bqT5qOA5Ye655qEIGAubG9jYWwvYO+8jOS4pOS4quaehOW7uuWFseeUqOWQjOS4gOi3r+W+hOOAggoKYmRGdW4g5LiT5bGe55qE5pKt5pS+5Zmo5Zu+5qCH5ZKM5p2Q6LSo5o6l57q/6KeBIFtBZGFwdGl2ZVRlYWtVSSDmjqXlhaXnuqblrppdKGRvY3MvQURBUFRJVkVfVEVBS19VSV9JTlRFR1JBVElPTi5tZCnjgIIKCuW/hemhu+WFiOi/kOihjOWHhuWkh+iEmuacrO+8m+iLpeiuvue9riBgTUlVSVhfU09VUkNFYO+8jOS4pOS4quaehOW7uumDveS8muS9v+eUqOeUseWQjOS4gOeJiOacrOiEmuacrOWHhuWkh+eahOaMh+WumuW/q+eFp+OAguW3peWFt+mTvuS4uiBBR1AgOS41LjPjgIFLb3RsaW4gMi40LjIx44CBQ29tcG9zZSAxLjEzLjAtcmMwMeOAggpSZWxlYXNl77yaCgpgYGBiYXNoCmJhc2ggLi9ncmFkbGV3IDphcHA6YXNzZW1ibGVSZWxlYXNlCmBgYAoK5aaC5p6c5pys5py65rKh5pyJ6YWN572uIEFuZHJvaWQgU0RL77yM6K+35Zyo6aG555uu5qC555uu5b2V5Yib5bu6IGBsb2NhbC5wcm9wZXJ0aWVzYO+8mgoKYGBgcHJvcGVydGllcwpzZGsuZGlyPS9wYXRoL3RvL0FuZHJvaWQvU2RrCmBgYAoKIyMg6aG555uu57uT5p6ECgpgYGB0ZXh0CmFwcC8gICAgICAgICAgICAgIOS4u+W6lOeUqO+8iOWMheWQjSBjb20udGUuYmRmdW7vvIkKVGVha1VJLyAgICAgICAgICAgYmRGdW4g5LiT55So6K6+6K6h6YCC6YWNCmRhbm1ha3UtZW5naW5lLyAgIOWfuuS6jiBCaWxpUGFpIC8gYnl0ZWRhbmNlIERhbm1ha3VSZW5kZXJFbmdpbmUg55qE5by55bmV5riy5p+T5qih5Z2XCmBgYAoK5YWs5YWx6aG16Z2i6aqo5p6244CB546755KD5p2Q6LSo44CB5a+86Iiq5LiO5Li76aKY5p2l6IeqIFtBZGFwdGl2ZVRlYWtVSV0oaHR0cHM6Ly9naXRodWIuY29tL0FyaXR4T25seS9BZGFwdGl2ZVRlYWtVSSnvvJvlrr/kuLsgYFRlYWtVSS9gIOS7heWMheWQqyBiZEZ1biDkuJPnlKjpgILphY3jgIIKCmBkYW5tYWt1LWVuZ2luZWAg5pivIDQuMCDlvJXlhaXnmoTni6znq4vlvLnluZXmuLLmn5PmqKHlnZfvvIzotJ/otKPlvLnluZXop6PmnpDjgIHovajpgZPorqHnrpflkoznu5jliLbvvIzkv53nlZnkuIrmuLggQXBhY2hlLTIuMCDniYjmnYPkuI7orrjlj6/or7TmmI7jgIIKCuabtOWkmumhtemdouinhOiMg+ingSBb6aG16Z2i6KeE6IyDXShodHRwczovL2dpdGh1Yi5jb20vQXJpdHhPbmx5L0FkYXB0aXZlVGVha1VJL2Jsb2IvbWFpbi9jb21wb25lbnRzL2RvY3MvUEFHRV9DSFJPTUVfU1BFQy5tZCnvvIznrKzkuInmlrnmnaXmupDmuIXljZXop4EgW+adpea6kOa4heWNlV0oaHR0cHM6Ly9naXRodWIuY29tL0FyaXR4T25seS9BZGFwdGl2ZVRlYWtVSS9ibG9iL21haW4vY29tcG9uZW50cy9kb2NzL1BST1ZFTkFOQ0UubWQp44CCCgojIyDoh7TosKIKCmJkRnVuIFRFIOWfuuS6jiBReFRlYWsvYmRGdW4g5a6a5Yi277yM5bm25L2/55So5LqGIC8g5Y+C6ICD5LqG5Lul5LiL6aG555uu77yM5oSf6LCi5L2c6ICF5ZKM56S+5Yy655qE5bel5L2c77yaCgotIFtIeXBlci1QaWxpUGx1c10oaHR0cHM6Ly9naXRodWIuY29tL0FyaXR4T25seS9IeXBlci1QaWxpUGx1cynvvIhbQEFyaXR4T25seV0oaHR0cHM6Ly9naXRodWIuY29tL0FyaXR4T25seSnvvIxmb3JrIFtATXV0eDE2M10oaHR0cHM6Ly9naXRodWIuY29tL011dHgxNjMp77yJ77ya546755KD5p2Q6LSo44CB5oqY5bCE44CB6Zi05b2x44CB5bqV5qCP5by557Cn44CBUHJvZ3Jlc3NpdmVUb3BCYXIg562JCi0gW0h5cGVySXNsYW5kXShodHRwczovL2dpdGh1Yi5jb20vMTgxMnovSHlwZXJJc2xhbmQp77yIW0AxODEyel0oaHR0cHM6Ly9naXRodWIuY29tLzE4MTJ6Ke+8ie+8mua4kOi/m+aooeeziuWPguaVsOinguaEn+WPguiAg++8jOWFs+S6jumhteiDjOaZr+enu+akjQotIFtQaWxpUGx1c10oaHR0cHM6Ly9naXRodWIuY29tL2JnZ1JHalFhVWJDb0UvUGlsaVBsdXMp77yIW0BiZ2dSR2pRYVViQ29FXShodHRwczovL2dpdGh1Yi5jb20vYmdnUkdqUWFVYkNvRSnvvInvvJrlip/og73kuI7kuqTkupLlj4LogIPvvIzmipXluIHnlYzpnaLlrp7njrDvvIzmjqXlj6Pojrflj5YKLSBbTWl1aXhdKGh0dHBzOi8vZ2l0aHViLmNvbS9jb21wb3NlLW1pdWl4LXVpL21pdWl4Ke+8iFtAY29tcG9zZS1taXVpeC11aV0oaHR0cHM6Ly9naXRodWIuY29tL2NvbXBvc2UtbWl1aXgtdWkp77yJ77yaQ29tcG9zZSBVSSAvIOeOu+eSgyBibHVyIOS+nei1lgotIFtBbmRyb2lkTGlxdWlkR2xhc3NdKGh0dHBzOi8vZ2l0aHViLmNvbS9LeWFudDAvQW5kcm9pZExpcXVpZEdsYXNzKe+8iFtAS3lhbnQwXShodHRwczovL2dpdGh1Yi5jb20vS3lhbnQwKe+8jEFwYWNoZS0yLjDvvInvvJrmn5TlhYnnjrvnkoPnu4Tku7bkvb/nlKjkuoblhbbkuK3pg6jliIbmuLLmn5PnrqHnur/og73lipvvvIzljIXmi6zmipjlsITnnYDoibLlmajnmoTlnIblvaLpgI/plZzova7lu5PkuI7lnIbop5Lnn6nlvaIgU0RGIOaAnei3rwotIFtTaGFwZXNdKGh0dHBzOi8vZ2l0aHViLmNvbS9LeWFudDAvU2hhcGVzKe+8iFtAS3lhbnQwXShodHRwczovL2dpdGh1Yi5jb20vS3lhbnQwKe+8jEFwYWNoZS0yLjDvvInvvJrkvb/nlKggYENhcHN1bGUoKWAg6IO25ZuK5b2i54q277yM55So5LqO546755KD6KGo6Z2i44CB5a+86Iiq5qCP44CBVGFiIOaMh+ekuuWZqOetiQotIFtiaWxpYmlsaS1BUEktY29sbGVjdF0oaHR0cHM6Ly9naXRodWIuY29tL1NvY2lhbFNpc3RlcllpL2JpbGliaWxpLUFQSS1jb2xsZWN0Ke+8iFtAU29jaWFsU2lzdGVyWWldKGh0dHBzOi8vZ2l0aHViLmNvbS9Tb2NpYWxTaXN0ZXJZaSnvvInvvJrlk5Tlk6nlk5Tlk6nmjqXlj6PotYTmlpkKLSBbQmlsaWJpbGlTcG9uc29yQmxvY2tdKGh0dHBzOi8vZ2l0aHViLmNvbS9CaWxpYmlsaVNwb25zb3JCbG9jay9wbHVnaW4p77ya56m66ZmN5Yqp5omL77yM6LWe5YqpL+aBsOmlreeJh+auteeahOS8l+WMheaVsOaNruadpea6kO+8iGBic2IucHJ0cy5jY2Ag5YWs5YWxIEFQSe+8iQotIFtCaWxpUGFpXShodHRwczovL2dpdGh1Yi5jb20vamF5My15eS9CaWxpUGFpKSAvIFtieXRlZGFuY2UgRGFubWFrdVJlbmRlckVuZ2luZV0oaHR0cHM6Ly9naXRodWIuY29tL2J5dGVkYW5jZS9EYW5tYWt1UmVuZGVyRW5naW5lKe+8muW8ueW5leWunueOsOenu+akje+8jOinhumikeaUtui1t+WKn+iDveenu+akje+8jOWKn+iDveS4juS6pOS6kuWPguiAg++8jOaOpeWPo+iOt+WPlgotIFtHdWl5dWFuXShodHRwczovL2dpdGh1Yi5jb20vQ0hTLUhhcGxlL0d1aXl1YW4p77yIW0BDSFMtSGFwbGVdKGh0dHBzOi8vZ2l0aHViLmNvbS9DSFMtSGFwbGUp77yJ77ya5byA5aeL6aG156e75qSNCi0gW2JpbGliaWxpLWRhZmVpeXUtYmxvY2tlcl0oaHR0cHM6Ly9naXRodWIuY29tL3lieXoyL2JpbGliaWxpLWRhZmVpeXUtYmxvY2tlcinvvIhbQHlieXoyXShodHRwczovL2dpdGh1Yi5jb20veWJ5ejIp77yMTUlU77yJ77ya6K+E6K665Yy6IEFJIOS6uuagvOi0puWPt+OAjOWkp+iCpemxvOOAjeeahOivhuWIq+S4juWxj+iUveWunueOsAotIFtUZWxlZ3JhbSBBbmRyb2lkXShodHRwczovL2dpdGh1Yi5jb20vVGVsZWdyYW1NZXNzZW5nZXIvVGVsZWdyYW0tQW5kcm9pZCnvvIhbQFRlbGVncmFtTWVzc2VuZ2VyXShodHRwczovL2dpdGh1Yi5jb20vVGVsZWdyYW1NZXNzZW5nZXIp77yJ77ya5Zu+54mH5p+l55yL5Zmo56e75qSNCi0gQW5kcm9pZFggLyBKZXRwYWNrIENvbXBvc2XjgIFNZWRpYTMgLyBFeG9QbGF5ZXLjgIFPa0h0dHDjgIFDb2ls44CBS290bGluIC8ga290bGlueC5jb3JvdXRpbmVz44CBWlhpbmcKCuaEn+iwouaJgOacieS4iua4uOmhueebruS9nOiAheS4jui0oeeMruiAheOAggoKIyMg6K645Y+v6K+BCgrmnKzpobnnm67ku6UgKipHTlUgR2VuZXJhbCBQdWJsaWMgTGljZW5zZSB2My4wKiog5Y+R5biD77yM5a6M5pW05paH5pys6KeBIFtMSUNFTlNFXShMSUNFTlNFKeOAggoKQ29weXJpZ2h0IChDKSAyMDI2IGJkRnVuIFRFIGNvbnRyaWJ1dG9ycwoK5L2g5Y+v5Lul6Ieq55Sx5L2/55So44CB5L+u5pS544CB5YaN5YiG5Y+R77yM5L2G6ZyA6KaB77yaCgoxLiDkv53nlZkgYExJQ0VOU0Vg44CBYFRISVJEX1BBUlRZX05PVElDRVMubWRg44CBW+adpea6kOa4heWNlV0oaHR0cHM6Ly9naXRodWIuY29tL0FyaXR4T25seS9BZGFwdGl2ZVRlYWtVSS9ibG9iL21haW4vY29tcG9uZW50cy9kb2NzL1BST1ZFTkFOQ0UubWQp77ybCjIuIOWvueWkluWIhuWPkeS/ruaUueeJiOaXtu+8jOaMiSBHUEwtMy4wIOaPkOS+m+WvueW6lOWujOaVtOa6kOegge+8mwozLiDkuI3pop3lpJbmt7vliqDkuI4gR1BMLTMuMCDlhrLnqoHnmoTpmZDliLbjgIIKCuesrOS4ieaWueS+nei1luS4juiuuOWPr+ivtOaYjuingSBbVEhJUkRfUEFSVFlfTk9USUNFUy5tZF0oVEhJUkRfUEFSVFlfTk9USUNFUy5tZCnjgIIKCiMjIOWFjei0o+WjsOaYjgoKLSDmnKzpobnnm67mjInigJznjrDnirbigJ3mj5DkvpvvvIzkuI3lr7nnqLPlrprmgKfjgIHlj6/nlKjmgKfjgIHlronlhajmgKfkvZzku7vkvZXkv53or4HjgIIKLSDmiYDmnInop4bpopHjgIHpn7PpopHjgIHlm77niYfjgIHlvLnluZXnrYnlhoXlrrnniYjmnYPlvZLlk5Tlk6nlk5Tlk6nlj4rnm7jlupTmnYPliKnkurrmiYDmnInvvIzmnKzpobnnm67kuI3kuLvlvKDku7vkvZXlhoXlrrnmnYPliKnjgIIKLSDlm6DlrpjmlrnmjqXlj6Plj5jmm7TjgIHnrZbnlaXosIPmlbTmiJbkuI3lj6/mipflipvlr7zoh7TnmoTlip/og73lpLHmlYjmiJbmjZ/lpLHvvIzlvIDlj5HogIXkuI3mib/mi4XotKPku7vjgIIKLSDkvb/nlKjmnKzpobnnm67ljbPooajnpLrkvaDlt7LpmIXor7vlubblkIzmhI/lrozmlbTnmoTkvb/nlKjpobvnn6XvvJvlpoLkuI3lkIzmhI/vvIzor7flgZzmraLkvb/nlKjlubbliKDpmaTmnKzpobnnm67jgIIK
+# bdFun TE
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/bdFun-wordmark-white.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/brand/bdFun-wordmark-pink.png">
+    <img src="docs/brand/bdFun-wordmark-white.png" width="300" alt="bdFun TE">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://github.com/YUYEYU1412/bdFun-TE/releases"><img src="https://img.shields.io/github/v/release/YUYEYU1412/bdFun-TE?include_prereleases&label=release&color=FB7299&style=flat-square" alt="release"></a>
+  <a href="https://github.com/YUYEYU1412/bdFun-TE/releases"><img src="https://img.shields.io/github/downloads/YUYEYU1412/bdFun-TE/total?label=downloads&color=4CAF50&style=flat-square" alt="downloads"></a>
+  <img src="https://img.shields.io/github/license/YUYEYU1412/bdFun-TE?label=license&color=FFA500&style=flat-square" alt="license">
+  <img src="https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white&style=flat-square" alt="platform">
+  <img src="https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white&style=flat-square" alt="kotlin">
+  <img src="https://img.shields.io/badge/Compose-Jetpack-4285F4?logo=jetpackcompose&logoColor=white&style=flat-square" alt="compose">
+  <img src="https://img.shields.io/badge/build-Gradle-02303A?logo=gradle&logoColor=white&style=flat-square" alt="build">
+</p>
+
+<p align="center">bdFun TE - 基于原版bdFun多项优化，让使用体验视觉风格更进一步</p>
+
+## 1.1.0 新功能
+
+### 播放与弹幕
+
+- **高能进度条**：进度条上方显示弹幕密度曲线（粉色描边 + 渐隐面积），设置与播放器「更多」面板均可开关
+- **空降助手完整设置（独立设置页）**：模式（关闭 / 提示 / 自动跳过）、最短片段时长、跳过提示、跳过统计；12 个 SponsorBlock 类别可单独设置处理方式（跟随全局 / 总是跳过 / 跳过一次 / 手动跳过 / 仅显示 / 禁用）并支持换色；服务器状态、用户信息、用户 ID、服务器地址
+- **弹幕智能云屏蔽**：按 B 站弹幕 AI 权重（1～11 级）过滤低权重弹幕，设置页下拉与播放器「弹幕设置」滑杆双向同步
+- **超分辨率（GPU 实时 FSR 1.0 EASU + RCAS）**：关闭 / 效率（最高 1080p）/ 画质（最高 1440p）；设置页「播放与解码 → 超分辨率」与播放器「更多」菜单均可切换（创建播放器时已开启的档位支持播放中实时切换）
+- **响度均衡升级（EBU R128）**：由开关改为三档下拉（关闭 / 标准 -16 LUFS / 强 -14 LUFS），带峰值限制器；旧版开启过的自动迁移为「标准」
+- **人声增强**：中置提取 + 人声频段 EQ + 轻度压缩，对白 / 人声更清晰（默认关）
+- **发送同款弹幕**：热门弹幕右侧「发一条同款弹幕」按钮，点击弹出确认弹窗后一键发送同款；`设置 → 视频详情与弹幕 → 弹幕 → 发送同款弹幕`（默认开）可关闭该按钮
+
+### 视频详情页
+
+- **AI 总结**：视频详情页 BV 号行右侧「AI 总结」胶囊，展示总览与分章节要点，点时间戳直接跳转进度
+- **评论区分层级**：楼中楼按回复关系缩进显示（每行只画自己这一层的彩色竖线，支持折叠 / 展开、未加载完提示一键加载）
+- **评论区模式**：`设置 → 评论区 → 评论区模式`（默认 / 分层级）
+
+### 账号与数据
+
+- **多账号管理**：设置主菜单新增「账号」独立页，可添加账号（扫码 / 网页登录）、切换账号、删除账号；登录态自动记入账号列表
+- **隐私模式**：开启后浏览 / 搜索 / 取流 / 评论 / 心跳等请求改用独立的匿名身份（匿名 buvid，可查看与重置），点赞 / 收藏 / 评论 / 消息仍用登录账号；我的页显示「隐私模式」胶囊，点按可退出隐私模式
+- **数据与备份（独立入口）**：导入 / 导出登录信息、设置、所有数据（压缩包），支持剪贴板与系统文件选择器
+- **网页登录消息设置**：网页登录（无 App 凭证）时消息设置、黑名单、消息屏蔽词改用网页接口，不再提示「需要 App 登录凭证」
+
+### 设置与界面
+
+- **设置主菜单重组**：5 组 14 个入口——个性化（外观与显示、我的页、账号）、播放（播放与解码、播放界面与手势、后台播放）、视频与弹幕（视频详情页、弹幕、评论区）、内容（首页与推荐、动态、搜索）、数据与应用（数据与备份、关于、检查更新）
+- **关闭玻璃效果**：`外观与显示 → 界面效果 → 关闭玻璃效果`，关闭后改用半透明纯色表面，不再模糊与折射；与「减弱动态效果」完全独立（关玻璃不影响页面切换动画）
+- **UI 动效统一**：全应用动画统一走共享 `Motion` 时长 / 曲线 / 弹簧规格，关闭「减弱动态效果」时全部退化为 0ms 快照；新增自定义胶囊 Toast（替换系统 Toast）；统一按压缩放反馈、数值滚动、关注胶囊形变、面板 Crossfade、列表项 `animateItem` 等
+- **组件与图标统一**：新增 `TeakQuickAction`（我的页常用功能与全屏「更多」共用）、`TeakRadius / TeakSpacing / TeakTextSize` 设计 token、`TeakLoading` 真实渲染；投屏 / 小窗 / 测速 / CDN 等图标统一为 lucide / Miuix 符号
+
+### 修复
+
+- **视频详情页部分操作显示异常**：上滑收起 / 下拉展开时画面颤动，以及发送同款弹幕弹窗的位置、显示与视频画面跳动问题
+- **未登录评论区只显示 3 条**：未登录 / 隐私模式下评论区可完整加载
+- **Toast 重复弹出**：新页面不再重播上一次的提示
+- **隐私模式相关问题**：开关立即生效，冷启动 / 匿名路由等问题修复
+- **切换账号 / 退出登录残留**：切号、退出后不再残留上一个账号的数据
+
+## 相较于原版有哪些优化
+
+基于 QxTeak/bdFun 上游 `e0d8e34` 深度定制，统一 MIUIX / HyperOS 4 视觉与交互
+
+### 一、底部 Dock 与全局几何
+
+- **Dock 动效**：悬浮底栏回弹手感，不越界、松手完全回原位
+- **固定留白**：底栏留白固定，不再随系统手势条显隐跳动；输入框、渐隐等位置与 Dock 对齐
+
+### 二、顶栏材质与页面过渡
+
+- **渐进式玻璃顶栏**：首页与动态页按滚动 / 横滑渐进起玻璃，切回已上滑页面时进度即时到位
+- **横滑联动**：首页频道与动态分类共用同一条过渡曲线
+- **我的页顶栏**：去掉上滑模糊，保持顶栏清爽
+- **返回按钮**：搜索页返回键玻璃圆圈常驻、箭头居中，全局返回动画统一
+
+### 三、首页与动态页
+
+- **首页频道 / 动态类型管理**：支持显示 / 排序 / 隐藏
+- **动态固定 UP 头像栏**：三个分类共用一份固定头像栏，切分类按 pager 连续衔接
+- **动态顶栏反馈**：统一点击弹簧与震动
+- **UP 主页**：可隐藏小店；修复进入闪退
+
+### 四、我的页
+
+- **排版收紧**：按 MIUIX 设计规范收紧整体视觉
+- **板块显示与排序**：我的页板块支持显示 / 排序 / 隐藏
+- **收藏夹直达**：点具体收藏夹直接进入对应收藏夹
+
+### 五、收藏夹与切换体验
+
+- **无旧视频残影**：点击当帧同步清空旧列表
+- **无左右抽搐**：去掉多余的横向入场位移
+- **胶囊栏位置保留**：切换收藏夹不再把顶部选择栏重置回开头
+
+### 六、通用交互与反馈
+
+- **统一点击动效**：主 tab、搜索结果、UP 页、视频页、收藏夹切换条共用同一条弹簧与震动
+- **搜索顶栏**：快速连点一次到位，横滑仍与顶栏同步
+- **搜索页**：玻璃背景、返回圆圈、记录胶囊与勾选框细节修正
+
+### 七、系统小窗视频
+
+- **澎湃自由小窗适配**：避让顶部操作杆与底部三按钮，自由窗下状态栏 / 导航栏使用不透明底色，底部三按钮正常可见
+
+### 八、主要问题修复
+
+- Dock 回弹越界 / 回位不准
+- 排序管理拖动错位 / 抽搐 / 无震动
+- 动态 UP 栏返回回开头 / 切分类割裂 / 闪切
+- 收藏夹跳默认 / 残影 / 抽搐 / 胶囊栏重置
+- 搜索结果顶栏快速连点需两次
+- 澎湃小窗操作杆遮挡、底部三按钮不可见
+- 迷你画中画暂停图标不刷新
+
+### 九、构建与验证
+
+- Gradle 9.9.3 + JDK 21 / SDK 37，正式包 `:app:assembleRelease`（R8 混淆 + 资源压缩），正式签名 `bdfunte`（APK Signature Scheme v2）
+
+bdFun 是一个第三方哔哩哔哩 Android 客户端，使用 Kotlin + Jetpack Compose 编写，致力于轻快、流畅、简洁、美观的使用体验。
+
+> 本项目为第三方非官方客户端，与哔哩哔哩（上海宽娱数码科技有限公司）及其关联方无任何隶属、授权或合作关系。项目仅用于学习、研究与技术交流，不提供、不包含、不传播任何破解内容、付费内容绕过机制或会员权益破解功能。
+
+## 界面预览
+
+<p align="center">
+  <img src="docs/preview/shot-1.png" height="340" alt="界面预览 1">
+  <img src="docs/preview/shot-2.png" height="340" alt="界面预览 2">
+  <img src="docs/preview/shot-3.png" height="340" alt="界面预览 3">
+  <img src="docs/preview/shot-4.png" height="340" alt="界面预览 4">
+</p>
+<p align="center">
+  <img src="docs/preview/shot-5.png" height="340" alt="界面预览 5">
+  <img src="docs/preview/shot-6.png" height="340" alt="界面预览 6">
+  <img src="docs/preview/shot-7.png" height="340" alt="界面预览 7">
+  <img src="docs/preview/shot-8.png" height="340" alt="界面预览 8">
+</p>
+
+整体采用 HyperOS 4 的设计风格。
+
+## 安装
+
+系统要求：Android 13+
+
+## 反馈
+
+建议通过提交 Issue 反馈问题、提出建议。bdFun TE 会对每一项建议进行严格审核评估，不会提供高自定义性的选择。
+
+## 构建
+
+环境：
+
+- JDK 21
+- Android SDK Platform 37.2 / Build Tools 37.0.0
+- Gradle Wrapper（仓库自带）
+
+```bash
+python3 tools/setup-adaptive-teakui.py
+python3 tools/setup-miuix.py
+
+# Linux / macOS
+bash ./gradlew :app:assembleDebug
+
+# Windows
+gradlew.bat :app:assembleDebug
+```
+
+AdaptiveTeakUI 的提交固定在 `gradle/adaptive-teakui/revision`。准备脚本检出固定源码到 `.local/`，可传 `--source /path/to/AdaptiveTeakUI` 从本地 Git 仓库离线准备。组件、双主题、适配器和编译器插件由组件库构建；宿主 `:TeakUI` 只包含 bdFun 专用设计适配。Miuix 固定快照及定制补丁由组件库的准备脚本统一维护，宿主脚本将它准备到固定组件库检出的 `.local/`，两个构建共用同一路径。
+
+bdFun 专属的播放器图标和材质接线见 [AdaptiveTeakUI 接入约定](docs/ADAPTIVE_TEAK_UI_INTEGRATION.md)。
+
+必须先运行准备脚本；若设置 `MIUIX_SOURCE`，两个构建都会使用由同一版本脚本准备的指定快照。工具链为 AGP 9.5.3、Kotlin 2.4.21、Compose 1.13.0-rc01。
+Release：
+
+```bash
+bash ./gradlew :app:assembleRelease
+```
+
+如果本机没有配置 Android SDK，请在项目根目录创建 `local.properties`：
+
+```properties
+sdk.dir=/path/to/Android/Sdk
+```
+
+## 项目结构
+
+```text
+app/              主应用（包名 com.te.bdfun）
+TeakUI/           bdFun 专用设计适配
+danmaku-engine/   基于 BiliPai / bytedance DanmakuRenderEngine 的弹幕渲染模块
+```
+
+公共页面骨架、玻璃材质、导航与主题来自 [AdaptiveTeakUI](https://github.com/AritxOnly/AdaptiveTeakUI)；宿主 `TeakUI/` 仅包含 bdFun 专用适配。
+
+`danmaku-engine` 是 4.0 引入的独立弹幕渲染模块，负责弹幕解析、轨道计算和绘制，保留上游 Apache-2.0 版权与许可说明。
+
+更多页面规范见 [页面规范](https://github.com/AritxOnly/AdaptiveTeakUI/blob/main/components/docs/PAGE_CHROME_SPEC.md)，第三方来源清单见 [来源清单](https://github.com/AritxOnly/AdaptiveTeakUI/blob/main/components/docs/PROVENANCE.md)。
+
+## 致谢
+
+bdFun TE 基于 QxTeak/bdFun 定制，并使用了 / 参考了以下项目，感谢作者和社区的工作：
+
+- [Hyper-PiliPlus](https://github.com/AritxOnly/Hyper-PiliPlus)（[@AritxOnly](https://github.com/AritxOnly)，fork [@Mutx163](https://github.com/Mutx163)）：玻璃材质、折射、阴影、底栏弹簧、ProgressiveTopBar 等
+- [HyperIsland](https://github.com/1812z/HyperIsland)（[@1812z](https://github.com/1812z)）：渐进模糊参数观感参考，关于页背景移植
+- [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus)（[@bggRGjQaUbCoE](https://github.com/bggRGjQaUbCoE)）：功能与交互参考，投币界面实现，接口获取
+- [Miuix](https://github.com/compose-miuix-ui/miuix)（[@compose-miuix-ui](https://github.com/compose-miuix-ui)）：Compose UI / 玻璃 blur 依赖
+- [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass)（[@Kyant0](https://github.com/Kyant0)，Apache-2.0）：柔光玻璃组件使用了其中部分渲染管线能力，包括折射着色器的圆形透镜轮廓与圆角矩形 SDF 思路
+- [Shapes](https://github.com/Kyant0/Shapes)（[@Kyant0](https://github.com/Kyant0)，Apache-2.0）：使用 `Capsule()` 胶囊形状，用于玻璃表面、导航栏、Tab 指示器等
+- [bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect)（[@SocialSisterYi](https://github.com/SocialSisterYi)）：哔哩哔哩接口资料
+- [BilibiliSponsorBlock](https://github.com/BilibiliSponsorBlock/plugin)：空降助手，赞助/恰饭片段的众包数据来源（`bsb.prts.cc` 公共 API）
+- [BiliPai](https://github.com/jay3-yy/BiliPai) / [bytedance DanmakuRenderEngine](https://github.com/bytedance/DanmakuRenderEngine)：弹幕实现移植，视频收起功能移植，功能与交互参考，接口获取
+- [Guiyuan](https://github.com/CHS-Haple/Guiyuan)（[@CHS-Haple](https://github.com/CHS-Haple)）：开始页移植
+- [bilibili-dafeiyu-blocker](https://github.com/ybyz2/bilibili-dafeiyu-blocker)（[@ybyz2](https://github.com/ybyz2)，MIT）：评论区 AI 人格账号「大肥鱼」的识别与屏蔽实现
+- [Telegram Android](https://github.com/TelegramMessenger/Telegram-Android)（[@TelegramMessenger](https://github.com/TelegramMessenger)）：图片查看器移植
+- AndroidX / Jetpack Compose、Media3 / ExoPlayer、OkHttp、Coil、Kotlin / kotlinx.coroutines、ZXing
+
+感谢所有上游项目作者与贡献者。
+
+## 许可证
+
+本项目以 **GNU General Public License v3.0** 发布，完整文本见 [LICENSE](LICENSE)。
+
+Copyright (C) 2026 bdFun TE contributors
+
+你可以自由使用、修改、再分发，但需要：
+
+1. 保留 `LICENSE`、`THIRD_PARTY_NOTICES.md`、[来源清单](https://github.com/AritxOnly/AdaptiveTeakUI/blob/main/components/docs/PROVENANCE.md)；
+2. 对外分发修改版时，按 GPL-3.0 提供对应完整源码；
+3. 不额外添加与 GPL-3.0 冲突的限制。
+
+第三方依赖与许可说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+## 免责声明
+
+- 本项目按“现状”提供，不对稳定性、可用性、安全性作任何保证。
+- 所有视频、音频、图片、弹幕等内容版权归哔哩哔哩及相应权利人所有，本项目不主张任何内容权利。
+- 因官方接口变更、策略调整或不可抗力导致的功能失效或损失，开发者不承担责任。
+- 使用本项目即表示你已阅读并同意完整的使用须知；如不同意，请停止使用并删除本项目。
