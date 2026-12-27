@@ -11,6 +11,8 @@ class BiliLibraryRepository(private val backend: BiliBackend) : LibraryRepositor
     override suspend fun folders() = biliOutcome { backend.favoriteFolders() }
     override suspend fun videos(folderId: Long, page: Int) = biliOutcome { backend.favoriteVideosPage(folderId, page) }
     override suspend fun history(max: Long, viewAt: Long, business: String) = biliOutcome { backend.historyPage(max, viewAt, business) }
+    override suspend fun historyByType(type: String, max: Long, viewAt: Long, business: String) =
+        biliOutcome { backend.historyPage(max, viewAt, business, type) }
     override suspend fun enrich(items: List<HistoryItem>) = biliOutcome { backend.enrichHistoryStats(items) }
     override suspend fun watchLater() = biliOutcome { backend.watchLater() }
     override suspend fun removeFavorite(aid: Long, folderId: Long) = biliOutcome { backend.removeFavoriteAll(aid, listOf(folderId)) }

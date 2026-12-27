@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import com.aritxonly.bdfun.core.common.Outcome
 import com.aritxonly.bdfun.core.domain.PgcDiscoverRepository
 import com.aritxonly.bdfun.core.model.pgc.BangumiCard
+import com.aritxonly.bdfun.core.model.pgc.BangumiTimelineDay
 import com.aritxonly.bdfun.presentation.common.discover.readable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -23,10 +24,19 @@ internal class BangumiPageStateHolder(private val repository: PgcDiscoverReposit
         private set
     var following by mutableStateOf<List<BangumiCard>>(emptyList())
         private set
+    /** 追番 / 追剧总数：「最近追番 N」标题用，未登录为 0。 */
+    var followingTotal by mutableIntStateOf(0)
+        private set
     var cards by mutableStateOf<List<BangumiCard>>(emptyList())
         private set
     /** 正在更新的新番时间表；头图优先用它，失败时优雅退回榜单/推荐。 */
     var timeline by mutableStateOf<List<BangumiCard>>(emptyList())
+        private set
+    /** 追番时间表（按天分组，含当天更新的每一集）；影视没有时间表，保持空。 */
+    var timelineDays by mutableStateOf<List<BangumiTimelineDay>>(emptyList())
+        private set
+    /** 当前选中的时间表日期键（[BangumiTimelineDay.key]）；默认今天。 */
+    var selectedDay by mutableStateOf<String?>(null)
         private set
     var loading by mutableStateOf(false)
         private set
@@ -44,6 +54,12 @@ internal class BangumiPageStateHolder(private val repository: PgcDiscoverReposit
     private var page = 1
     private var hasMore = true
     private var token = 0
+    /** 推荐是否还有下一页：滚到底部的预取哨兵据此决定要不要继续拉。 */
+    val canLoadMore: Boolean get() = hasMore
+
+    fun selectDay(key: String) {
+        selectedDay = key
+    }
 
     suspend fun ensureLoaded() {
         if (cards.isNotEmpty() || loading) return
@@ -114,9 +130,12 @@ internal class BangumiPageStateHolder(private val repository: PgcDiscoverReposit
                 launch {
                     val followed = when (val result = repository.following(1)) {
                         is Outcome.Success -> result.value
-                        is Outcome.Failure -> emptyList()
+                        is Outcome.Failure -> com.aritxonly.bdfun.core.model.pgc.PgcFollowPage()
                     }
-                    if (current == token) following = followed
+                    if (current == token) {
+                        following = followed.cards
+                        followingTotal = followed.total
+                    }
                 }
                 launch {
                     val fresh = when (val result = repository.timeline()) {
@@ -124,6 +143,18 @@ internal class BangumiPageStateHolder(private val repository: PgcDiscoverReposit
                         is Outcome.Failure -> emptyList()
                     }
                     if (current == token) timeline = fresh
+                }
+                launch {
+                    val days = when (val result = repository.timelineDays()) {
+                        is Outcome.Success -> result.value
+                        is Outcome.Failure -> emptyList()
+                    }
+                    if (current != token) return@launch
+                    timelineDays = days
+                    // 默认停在「今天」；没有今天时退回第一天。
+                    if (days.isNotEmpty() && days.none { it.key == selectedDay }) {
+                        selectedDay = (days.firstOrNull { it.isToday } ?: days.first()).key
+                    }
                 }
                 launch {
                     try {

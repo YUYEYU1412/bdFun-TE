@@ -58,7 +58,7 @@ private fun VideoScreenMetadata(
     val metadata = slots.metadata()
     VideoMetadataSection(
         VideoMetadataContent(detail, video, metaReady, upFollowers, upVideos, onlineCount, onlineText,
-            content.metadata.tags),
+            content.metadata.tags, content.metadata.pgcRelated),
         interactionState, description,
         actions,
         appearance = metadata.appearance, slots = metadata.slots,
@@ -82,7 +82,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.videoScreenTail(
     videoLocalCollection(content.read.localItems, content.read.localTitle, detail, metaReady, tailSlots, maxSheetHeight, actions.onRelated)
     videoDetailTail(detail, metaReady, currentCid, error, related,
         textColor, actions.onPage,
-        onRelated = actions.onRelated, slots = tailSlots, maxSheetHeight = maxSheetHeight, subscription = subscription)
+        onRelated = actions.onRelated, slots = tailSlots, maxSheetHeight = maxSheetHeight, subscription = subscription,
+        pgc = PgcTailState(content.metadata.pgcRelated, actions.onOpenSeason, actions.onSwitchSeason),
+    )
 }
 
 @Composable

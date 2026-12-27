@@ -6,6 +6,7 @@ import com.aritxonly.bdfun.core.common.messageOr
 import com.aritxonly.bdfun.core.domain.SearchFilterState
 import com.aritxonly.bdfun.core.domain.SearchRepository
 import com.aritxonly.bdfun.core.domain.SearchRequest
+import com.aritxonly.bdfun.core.model.article.SearchArticleItem
 import com.aritxonly.bdfun.core.model.pgc.SearchPgcItem
 import com.aritxonly.bdfun.core.model.user.SearchUser
 import com.aritxonly.bdfun.core.model.video.VideoItem
@@ -30,6 +31,18 @@ internal data class SearchLiveState(
     val loading: Boolean = false, val loaded: Boolean = false, val error: String? = null,
 )
 
+internal data class SearchArticleState(
+    val items: List<SearchArticleItem> = emptyList(),
+    val paging: SearchUserPagingState = SearchUserPagingState(),
+    val loading: Boolean = false, val loaded: Boolean = false, val error: String? = null,
+)
+
+/** 直播与专栏两组独立频道状态：合并成一个构造参数，避免主状态构造器超过门槛。 */
+internal data class SearchChannelsState(
+    val live: SearchLiveState = SearchLiveState(),
+    val articles: SearchArticleState = SearchArticleState(),
+)
+
 internal data class SearchLandingData(
     val hotKeywords: List<com.aritxonly.bdfun.core.domain.SearchHotWord> = emptyList(),
     val discoveryKeywords: List<String> = emptyList(),
@@ -41,13 +54,15 @@ internal data class SearchUiState(
     val users: List<SearchUser> = emptyList(), val popularUsers: List<SearchUser> = emptyList(), val suggestions: List<String> = emptyList(),
     /** 番剧 / 影视 Tab 的结果；与视频/用户同时请求，互不阻塞。 */
     val pgc: SearchPgcState = SearchPgcState(),
-    val live: SearchLiveState = SearchLiveState(),
+    val channels: SearchChannelsState = SearchChannelsState(),
     val loading: Boolean = false, val loadedOnce: Boolean = false, val error: String? = null,
     /** 往下翻页中的状态；与首屏 loading 分开，列表不会被清空。 */
     val videoPaging: SearchUserPagingState = SearchUserPagingState(),
     /** 用户 Tab 自己的一组分页状态：不能和视频结果共用一个 end，否则会互相提前结束。 */
     val userPaging: SearchUserPagingState = SearchUserPagingState(),
 ) {
+    val live get() = channels.live
+    val articles get() = channels.articles
     val hotKeywords get() = landing.hotKeywords
     val discoveryKeywords get() = landing.discoveryKeywords
     val loadingMore get() = videoPaging.loadingMore
@@ -75,6 +90,8 @@ internal class SearchStateHolder(
     private var usersPage = 0
     private var livePage = 0
     private var liveKeyword: String? = null
+    private var articlePage = 0
+    private var articleKeyword: String? = null
     /** 当前结果对应的请求（含页码与筛选），翻下一页时在它上面 +1。 */
     private var lastRequest: SearchRequest? = null
 
@@ -121,16 +138,18 @@ internal class SearchStateHolder(
             lastRequest = null
             liveKeyword = null
             livePage = 0
+            articleKeyword = null
+            articlePage = 0
             mutable.update { it.copy(results = emptyList(), users = emptyList(), popularUsers = emptyList(), pgc = SearchPgcState(),
                 error = null, loadedOnce = false, loading = false, videoPaging = SearchUserPagingState(),
-                userPaging = SearchUserPagingState(), live = SearchLiveState()) }
+                userPaging = SearchUserPagingState(), channels = SearchChannelsState()) }
             return@coroutineScope
         }
         lastRequest = null
         if (lastPopularKeyword != submitted) lastPopularKeyword = null
         mutable.update { it.copy(loading = true, loadedOnce = false,
             pgc = SearchPgcState(loading = true),
-            live = SearchLiveState(),
+            channels = SearchChannelsState(),
             error = null, videoPaging = SearchUserPagingState(),
             // 换关键词时别把上一组用户留在列表里冒充新结果。
             users = if (lastUserKeyword != submitted) emptyList() else it.users,
@@ -138,6 +157,8 @@ internal class SearchStateHolder(
             userPaging = SearchUserPagingState()) }
         liveKeyword = submitted
         livePage = 0
+        articleKeyword = submitted
+        articlePage = 0
         try {
             wait(if (lastUserKeyword != submitted) 90 else 180)
             if (revision != searchRevision) return@coroutineScope
@@ -240,14 +261,51 @@ internal class SearchStateHolder(
         if (!live.loaded && live.error == null) loadMoreLiveRooms()
     }
 
+    suspend fun ensureArticles() {
+        val articles = mutable.value.articles
+        if (!articles.loaded && articles.error == null) loadMoreArticles()
+    }
+
+    suspend fun loadMoreArticles() {
+        val keyword = articleKeyword ?: return
+        val snapshot = mutable.value
+        if (snapshot.articles.loading || snapshot.articles.paging.loadingMore || snapshot.articles.paging.end) return
+        val revision = searchRevision
+        val next = articlePage + 1
+        mutable.update { it.copy(channels = it.channels.copy(articles = it.articles.copy(loading = next == 1,
+            paging = it.articles.paging.copy(loadingMore = next > 1), error = null))) }
+        try {
+            when (val result = repository.articles(keyword, next)) {
+                is Outcome.Success -> if (revision == searchRevision) {
+                    articlePage = next
+                    mutable.update { current ->
+                        val known = current.articles.items.mapTo(HashSet()) { it.id }
+                        val added = result.value.filter { known.add(it.id) }
+                        current.copy(channels = current.channels.copy(articles = current.articles.copy(
+                            items = current.articles.items + added, loaded = true, error = null,
+                            paging = SearchUserPagingState(end = added.isEmpty()),
+                        )))
+                    }
+                }
+                is Outcome.Failure -> if (revision == searchRevision) mutable.update {
+                    it.copy(channels = it.channels.copy(articles = it.articles.copy(error = result.error.messageOr("搜索专栏失败"), loaded = true)))
+                }
+            }
+        } finally {
+            if (revision == searchRevision) mutable.update {
+                it.copy(channels = it.channels.copy(articles = it.articles.copy(loading = false, paging = it.articles.paging.copy(loadingMore = false))))
+            }
+        }
+    }
+
     suspend fun loadMoreLiveRooms() {
         val keyword = liveKeyword ?: return
         val snapshot = mutable.value
         if (snapshot.live.loading || snapshot.live.paging.loadingMore || snapshot.live.paging.end) return
         val revision = searchRevision
         val next = livePage + 1
-        mutable.update { it.copy(live = it.live.copy(loading = next == 1,
-            paging = it.live.paging.copy(loadingMore = next > 1), error = null)) }
+        mutable.update { it.copy(channels = it.channels.copy(live = it.live.copy(loading = next == 1,
+            paging = it.live.paging.copy(loadingMore = next > 1), error = null))) }
         try {
             when (val result = repository.liveRooms(keyword, next)) {
                 is Outcome.Success -> if (revision == searchRevision) {
@@ -255,16 +313,16 @@ internal class SearchStateHolder(
                     mutable.update { current ->
                         val known = current.live.rooms.mapTo(HashSet()) { it.roomId }
                         val added = result.value.filter { known.add(it.roomId) }
-                        current.copy(live = current.live.copy(rooms = current.live.rooms + added, loaded = true, error = null,
-                            paging = SearchUserPagingState(end = added.isEmpty())))
+                        current.copy(channels = current.channels.copy(live = current.live.copy(rooms = current.live.rooms + added, loaded = true, error = null,
+                            paging = SearchUserPagingState(end = added.isEmpty()))))
                     }
                 }
                 is Outcome.Failure -> if (revision == searchRevision) mutable.update {
-                    it.copy(live = it.live.copy(error = result.error.messageOr("搜索直播失败"), loaded = true))
+                    it.copy(channels = it.channels.copy(live = it.live.copy(error = result.error.messageOr("搜索直播失败"), loaded = true)))
                 }
             }
         } finally {
-            if (revision == searchRevision) mutable.update { it.copy(live = it.live.copy(loading = false, paging = it.live.paging.copy(loadingMore = false))) }
+            if (revision == searchRevision) mutable.update { it.copy(channels = it.channels.copy(live = it.live.copy(loading = false, paging = it.live.paging.copy(loadingMore = false)))) }
         }
     }
 

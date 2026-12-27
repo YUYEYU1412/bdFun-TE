@@ -23,6 +23,9 @@ interface VideoMetadataRepository {
     suspend fun online(aid: Long, cid: Long): Outcome<Pair<Long, String>>
     /** 视频标签（话题/BGM/普通标签），接口与 PiliPlus 的 videoTags 一致。 */
     suspend fun tags(bvid: String): Outcome<List<VideoTag>>
+    /** 番剧详情页底部的「番剧推荐」；非番剧或接口失败返回空列表。 */
+    suspend fun pgcRelated(seasonId: Long): Outcome<List<com.aritxonly.bdfun.core.model.pgc.BangumiRecommendSeason>> =
+        Outcome.Success(emptyList())
     suspend fun chapters(aid: Long, cid: Long): Outcome<List<VideoChapter>> = Outcome.Success(emptyList())
     suspend fun subtitles(page: SubtitlePage): Outcome<List<SubtitleTrack>>
     suspend fun subtitleCues(url: String): Outcome<List<SubtitleCue>>

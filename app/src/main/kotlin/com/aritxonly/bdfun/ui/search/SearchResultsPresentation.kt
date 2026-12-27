@@ -22,6 +22,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 internal data class SearchResultsPresentation(
     val pager: androidx.compose.foundation.pager.PagerState, val position: androidx.compose.runtime.State<Float>,
     val videos: androidx.compose.foundation.lazy.grid.LazyGridState,
+    val articles: androidx.compose.foundation.lazy.grid.LazyGridState,
     val bangumi: androidx.compose.foundation.lazy.grid.LazyGridState,
     val films: androidx.compose.foundation.lazy.grid.LazyGridState,
     val users: androidx.compose.foundation.lazy.grid.LazyGridState,
@@ -34,14 +35,14 @@ internal data class SearchResultsPresentation(
     val scrollStates: List<com.aritxonly.teakui.chrome.TeakPageScrollState>,
     val backdrop: top.yukonga.miuix.kmp.blur.LayerBackdrop,
 ) {
-    /** Tab 顺序：视频 / 直播 / 番剧 / 影视 / 用户。 */
-    val listStates get() = listOf(videos, live, bangumi, films, users)
+    /** Tab 顺序：视频 / 专栏 / 直播 / 番剧 / 影视 / 用户。 */
+    val listStates get() = listOf(videos, articles, live, bangumi, films, users)
     fun scrollState(tab: Int) = scrollStates[tab.coerceIn(0, scrollStates.lastIndex)]
 }
 
 @Composable
 internal fun rememberSearchResultsPresentation(tab: Int, onTabChange: (Int) -> Unit): SearchResultsPresentation {
-    val pagerState = rememberPagerState(pageCount = { 5 })
+    val pagerState = rememberPagerState(pageCount = { 6 })
     val latestOnTabChange by rememberUpdatedState(onTabChange)
     // 点击 tab 是唯一驱动：tab 变则取消上一段翻页动画并滑向新目标。
     // 不能只比 currentPage：取消动画后可能停在两页之间（currentPage 已是目标但偏移未归零），
@@ -73,14 +74,15 @@ internal fun rememberSearchResultsPresentation(tab: Int, onTabChange: (Int) -> U
         derivedStateOf { pagerState.currentPage + pagerState.currentPageOffsetFraction }
     }
     val videoListState = rememberLazyGridState()
+    val articleListState = rememberLazyGridState()
     val bangumiListState = rememberLazyGridState()
     val filmsListState = rememberLazyGridState()
     val userListState = rememberLazyGridState()
     val liveListState = rememberLazyGridState()
-    val states = listOf(videoListState, liveListState, bangumiListState, filmsListState, userListState)
+    val states = listOf(videoListState, articleListState, liveListState, bangumiListState, filmsListState, userListState)
     // 每个列表各自跟踪自己的滚动状态：切 Tab 时不会把上一页的滚动位置当成方向变化，
     // 也就不会再出现「切回视频整条分段被收起」。
-    val scrollStates = remember { List(5) { com.aritxonly.teakui.chrome.TeakPageScrollState() } }
+    val scrollStates = remember { List(6) { com.aritxonly.teakui.chrome.TeakPageScrollState() } }
     states.forEachIndexed { index, state -> TrackTeakPageScroll(state, scrollStates[index]) }
     // 顶栏的渐进模糊 / 大标题折叠仍然读页面级滚动状态：只喂当前页那一条。
     // 不能只保留上面按 Tab 的状态，否则页面级材质进度永远是 0，模糊就消失了。
@@ -94,6 +96,7 @@ internal fun rememberSearchResultsPresentation(tab: Int, onTabChange: (Int) -> U
     }
 
     return SearchResultsPresentation(
-        pagerState, position, videoListState, bangumiListState, filmsListState, userListState, liveListState, scrollStates, tabBackdrop,
+        pagerState, position, videoListState, articleListState, bangumiListState, filmsListState, userListState,
+        liveListState, scrollStates, tabBackdrop,
     )
 }

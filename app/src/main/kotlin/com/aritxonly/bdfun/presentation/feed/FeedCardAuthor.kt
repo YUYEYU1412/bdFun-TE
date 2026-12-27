@@ -35,6 +35,21 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 internal val FeedItem.isPinnedPost: Boolean get() = moduleTag.trim() == "置顶"
 
+/** 番剧 / 剧集动态：作者位显示的就是番剧本身，没有对应的 UP 主页。 */
+internal val FeedItem.isBangumiDynamic: Boolean
+    get() = pgcSeasonId > 0L || pgcCover.isNotBlank() || pgcTitle.isNotBlank()
+
+/** 动态作者位点击：番剧动态进番剧页，其余进 UP 主页。 */
+internal fun openFeedAuthor(context: android.content.Context, item: FeedItem) {
+    if (item.isBangumiDynamic) {
+        if (item.pgcSeasonId > 0L) {
+            com.aritxonly.bdfun.presentation.pgc.openBangumi(context, item.pgcSeasonId, item.pgcEpId)
+        }
+    } else if (item.mid > 0L) {
+        navigateToSpace(context, item.mid)
+    }
+}
+
 @Composable
 internal fun FeedCardAuthor(
     item: FeedItem,
@@ -55,9 +70,7 @@ internal fun FeedCardAuthor(
                     .clip(CircleShape)
                     .background(colors.surfaceContainerHigh)
                     .clickable(interactionSource = null, indication = null) {
-                        if (item.mid > 0L) {
-                            navigateToSpace(context, item.mid)
-                        }
+                        openFeedAuthor(context, item)
                     },
             )
             if (live) {
@@ -95,9 +108,7 @@ internal fun FeedCardAuthor(
                 modifier = Modifier
                     .offset(y = 2.dp)
                     .clickable(interactionSource = null, indication = null) {
-                        if (item.mid > 0L) {
-                            navigateToSpace(context, item.mid)
-                        }
+                        openFeedAuthor(context, item)
                     },
             )
             Text(

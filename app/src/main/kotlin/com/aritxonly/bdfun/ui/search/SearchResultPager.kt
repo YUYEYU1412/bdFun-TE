@@ -8,15 +8,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalViewConfiguration
 import com.aritxonly.bdfun.data.SearchUser
 import com.aritxonly.bdfun.data.VideoItem
+import com.aritxonly.bdfun.core.model.article.SearchArticleItem
 
 @Composable
 internal fun SearchResultPager(
     presentation: SearchResultsPresentation,
     content: com.aritxonly.bdfun.feature.search.application.SearchUiState,
     onOpenVideo: (VideoItem) -> Unit, onOpenUser: (SearchUser) -> Unit,
+    onOpenArticle: (SearchArticleItem) -> Unit = {},
     onLoadMore: () -> Unit = {},
     onLoadMoreUsers: () -> Unit = {},
     onLoadMoreLive: () -> Unit = {},
+    onLoadMoreArticles: () -> Unit = {},
 ) {
     CompositionLocalProvider(
         LocalViewConfiguration provides rememberStricterSwipeConfiguration(),
@@ -27,7 +30,8 @@ internal fun SearchResultPager(
             beyondViewportPageCount = 1,
             overscrollEffect = null,
         ) { page ->
-            SearchResultList(page, presentation, content, onOpenVideo, onOpenUser, onLoadMore, onLoadMoreUsers, onLoadMoreLive)
+            SearchResultList(page, presentation, content, onOpenVideo, onOpenUser, onOpenArticle,
+                onLoadMore, onLoadMoreUsers, onLoadMoreLive, onLoadMoreArticles)
         }
     }
 }

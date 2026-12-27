@@ -173,6 +173,7 @@ internal suspend fun BiliApiContext.historyPage(
     maxCursor: Long,
     viewAtCursor: Long,
     businessCursor: String = "",
+    type: String = "all",
 ): HistoryPage = withContext(Dispatchers.IO) {
     val data = dataRequest(
         "/x/web-interface/history/cursor",
@@ -181,11 +182,17 @@ internal suspend fun BiliApiContext.historyPage(
             "view_at" to viewAtCursor.toString(),
             "business" to businessCursor,
             "ps" to "20",
+            "type" to type,
         ),
     )
     val mapped = mapHistoryPage(data)
     prefetchHistoryDimensions(mapped.items)
-    log("HISTORY", "page max=$maxCursor viewAt=$viewAtCursor items=${mapped.items.size} " + describeHistoryCursor(data))
+    val businesses = mapped.items.groupingBy { it.business }.eachCount()
+    val tabs = data.optJSONArray("tab")?.objects()?.joinToString(",") { "${it.s("type")}:${it.s("name")}" }.orEmpty()
+    val types = mapped.items.filter { it.business != "archive" }
+        .groupingBy { "${it.business}/${it.badge}" }.eachCount()
+    log("HISTORY", "page type=$type max=$maxCursor viewAt=$viewAtCursor items=${mapped.items.size} " +
+        "businesses=$businesses types=$types tabs=[$tabs] " + describeHistoryCursor(data))
     mapped
 }
 

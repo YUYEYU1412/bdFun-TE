@@ -79,16 +79,10 @@ private fun LibraryGridBody(
 ) {
     var historyCategory by rememberSaveable { mutableStateOf(HistoryCategory.All) }
     LaunchedEffect(actions.owner, historyCategory) { if (layout.mode == 1) actions.onHistoryCategory(historyCategory) }
-    // 历史分类切换的滑动方向：按标签索引差给出，内容从切换那一侧滑进来。
-    // 收藏夹切换本身已有圆圈加载过渡，加载完直接稳稳呈现新列表，不参与这里的 key，
-    // 避免圆圈消失后视频列表再横向滑一下（左右抽搐）。
-    var switchDirection by remember { mutableStateOf(1) }
-    val switch = rememberContentSwitch(Pair(layout.mode, historyCategory), switchDirection)
     // 胶囊滚动状态托管在下方 key 之外：列表重建清残影时不让选择栏弹回第一枚。
     val chipRowScrollState = androidx.compose.foundation.rememberScrollState()
     val selectCategory: (HistoryCategory) -> Unit = { category ->
         if (category != historyCategory) {
-            switchDirection = if (category.ordinal > historyCategory.ordinal) 1 else -1
             actions.onHistoryCategory(category)
             historyCategory = category
             gridState.requestScrollToItem(0)
@@ -104,7 +98,7 @@ private fun LibraryGridBody(
     // 稍后再看进视频时用完整列表建队列，历史/收藏仍按当前可见结果。
     val queueRows = if (layout.mode == 2 && content.extras.allWatchLater.isNotEmpty()) content.extras.allWatchLater else rows
     // 只对「用户手动删除」炸：切页签/收藏夹/历史分类是整页换内容，generation 一变只重置基线。
-    val rowKeys = remember(rows) { rows.map { it.bvid } }
+    val rowKeys = remember(rows) { rows.map { it.rowKey } }
     // 用重新布局前的可见项筛选，排除预载及此前滚出屏幕的旧锚点。
     val visibleRemovals = remember(layout.removal?.seq, layout.mode) {
         val removal = layout.removal
@@ -123,12 +117,10 @@ private fun LibraryGridBody(
         keys = rowKeys,
         expectedRemovals = visibleRemovals,
     )
-    androidx.compose.runtime.CompositionLocalProvider(LocalContentSwitch provides switch) {
-        // 组合期取好：LazyGrid 的 scope 不是 @Composable，不能在里面读 CompositionLocal。
-        val switchItem = Modifier.contentSwitchItem()
-        // 换收藏夹时整棵列表子树换新：视频行常驻 animateItem() 会在清空时播退场动画，
-        // 让上一夹的视频残留几百毫秒、和新插入的圆圈叠在一起。
-        androidx.compose.runtime.key(content.extras.folderSwitching) {
+    Box(Modifier.fillMaxSize()) {
+        // 换收藏夹或历史分类时整棵列表子树换新：直接呈现完整的新列表，
+        // 不保留上一页的行、不做横向/淡入过渡，避免旧行残影和新行半透明叠在一起。
+        androidx.compose.runtime.key(content.extras.folderSwitching, if (layout.mode == 1) historyCategory else 0) {
             LazyVerticalGrid(
                 state = gridState,
                 modifier = libraryTabSwipe(content, layout, historyCategory, selectCategory, selectFolder),
@@ -150,8 +142,14 @@ private fun LibraryGridBody(
                         }
                     }
                 } else {
-                    libraryModeGridItems(content, layout, actions, historyCategory, rows, queueRows, switchItem, particle)
+                    libraryModeGridItems(content, layout, actions, historyCategory, rows, queueRows, Modifier, particle)
                 }
+            }
+        }
+        // 首屏加载放在列表外、页面正中：放在网格项里会随头部下移，也会被网格项高度裁切。
+        if (content.loading && rows.isEmpty()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                com.aritxonly.teakui.chrome.TeakLoadingIndicator(label = "正在加载…")
             }
         }
     }
@@ -273,11 +271,12 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.libraryGridHead
 
 internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.libraryGridFooter(
     content: LibraryModeContent, layout: LibraryModeLayout, actions: LibraryModeActions,
+    autoLoad: Boolean = true,
 ) {
     val mode = layout.mode; val canLoadMore = content.canLoadMore
     val folderVideos = content.folderVideos; val historyEntries = content.historyEntries; val watchLaterEntries = content.watchLaterEntries
     val error = content.error; val onLoadMore = actions.onLoadMore
-    if (canLoadMore) {
+    if (canLoadMore && autoLoad) {
         item(key = "load-more", span = { GridItemSpan(maxLineSpan) }) {
             // 滑到底时这个哨兵会被组合，随即请求下一页；用列表长度做 key，
             // 新数据到达后如果还没到底，会再次触发。

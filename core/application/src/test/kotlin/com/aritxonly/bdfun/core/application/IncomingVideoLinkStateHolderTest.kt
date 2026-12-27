@@ -105,7 +105,7 @@ class IncomingVideoLinkStateHolderTest {
         val holder = IncomingVideoLinkStateHolder(VideoLinkResolver {
             withContext(NonCancellable) { gate.await() }; VideoLinkResolution.Resolved(first)
         })
-        var navigation: Route.Video? = null
+        var navigation: Route? = null
         val job = launch(start = CoroutineStart.UNDISPATCHED) { navigation = holder.resolve(holder.begin(first)!!) }
         job.cancel(); gate.complete(Unit); job.join(); assertNull(navigation)
     }
@@ -120,5 +120,21 @@ class IncomingVideoLinkStateHolderTest {
         val fake = Fake(); val holder = IncomingVideoLinkStateHolder(fake)
         assertNotNull(holder.clipboard(first)); holder.close()
         assertNotNull(IncomingVideoLinkStateHolder(fake).clipboard(first))
+    }
+    @Test fun nonVideoLinksBecomeTypedRoutesAndPgcGetsPlaceholderSnapshot() = runBlocking {
+        val fake = Fake(); val holder = IncomingVideoLinkStateHolder(fake)
+        fake.result = VideoLinkResolution.Live(14047L)
+        assertEquals(Route.Live(14047L), holder.resolve(holder.begin("https://live.bilibili.com/14047")!!))
+        fake.result = VideoLinkResolution.Article(6470274L)
+        assertEquals(Route.Article(cvId = 6470274L), holder.resolve(holder.begin("https://www.bilibili.com/read/cv6470274")!!))
+        fake.result = VideoLinkResolution.Opus("669255981799047237")
+        assertEquals(Route.Article(opusId = "669255981799047237"), holder.resolve(holder.begin("https://www.bilibili.com/opus/669255981799047237")!!))
+        fake.result = VideoLinkResolution.Space(546195L)
+        assertEquals(Route.Space(546195L), holder.resolve(holder.begin("https://space.bilibili.com/546195")!!))
+        fake.result = VideoLinkResolution.Pgc(33378L, 323085L)
+        val pgc = holder.resolve(holder.begin("https://www.bilibili.com/bangumi/play/ep323085")!!) as Route.Video
+        assertEquals(33378L, pgc.seasonId)
+        assertEquals(323085L, pgc.epId)
+        assertNotNull(pgc.snapshot)
     }
 }

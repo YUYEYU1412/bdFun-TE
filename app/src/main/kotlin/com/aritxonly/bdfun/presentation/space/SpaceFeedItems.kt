@@ -11,7 +11,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.ui.FeedCard
-import com.aritxonly.bdfun.ui.TeakLoading
 
 internal fun androidx.compose.foundation.lazy.LazyListScope.spaceFeedItems(
     content: SpaceScreenContent, actions: SpaceScreenActions,
@@ -29,7 +28,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.spaceFeedItems(
                     .padding(vertical = 28.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                TeakLoading(size = 34.dp)
+                com.aritxonly.teakui.chrome.TeakLoadingIndicator()
             }
         }
     } else if (dynamics.isEmpty()) {

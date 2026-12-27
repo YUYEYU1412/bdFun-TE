@@ -19,7 +19,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.spaceArticleItems(
             modifier = tabEnterModifier,
             onClick = {
                 runCatching {
-                    openInAppWebPage(context, "https://www.bilibili.com/read/cv${article.id}")
+                    com.aritxonly.bdfun.navigateToArticle(context, article.id)
                 }.onFailure { context.showToast("无法打开图文") }
             },
         )

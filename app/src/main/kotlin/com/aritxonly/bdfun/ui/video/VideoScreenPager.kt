@@ -41,10 +41,13 @@ internal fun androidx.compose.foundation.layout.BoxScope.VideoScreenPager(
                 aiSheetVisible = true
                 aiScope.launch { aiHolder.load(aiBvid, aiCid, aiUpMid) }
             },
-            aiSummaryEnabled = aiEnabled),
+            aiSummaryEnabled = aiEnabled && content.read.detail?.isPgc != true,
+            toggleSeasonFollow = actions::toggleSeasonFollow),
         onPage = actions::switchPage,
         onRelated = onRelated,
         onToggleSeasonFavorite = actions::toggleSeasonFavorite,
+        onSwitchSeason = actions::switchSeason,
+        onOpenSeason = { seasonId -> com.aritxonly.bdfun.presentation.pgc.openBangumi(context, seasonId) },
     )
     androidx.compose.runtime.CompositionLocalProvider(LocalCollectionPlaying provides pageUi.playing) {
         VideoDetailContentPager(request, presentation, pager, inlineLayout, pageUi, description,

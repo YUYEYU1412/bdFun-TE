@@ -49,6 +49,41 @@ class LibraryResponseMapperTest {
         assertEquals(0L, mapHistoryPage(JSONObject().put("list", JSONArray().put(history()))).items.single().cid)
     }
 
+    @Test fun historyKeepsNonVideoBusinessesAndArticleCoverFallback() {
+        val data = JSONObject("""{"list":[
+            {"title":"专栏标题","cover":"","covers":["https://i0.hdslb.com/bfs/article/a.jpg"],
+             "author_name":"作者","view_at":20,"progress":0,"duration":0,"kid":6470274,"badge":"专栏",
+             "history":{"oid":6470274,"epid":0,"bvid":"","cid":0,"business":"article"}},
+            {"title":"直播标题","cover":"https://i0.hdslb.com/bfs/live/b.jpg",
+             "uri":"https://live.bilibili.com/14047","author_name":"主播","author_mid":19193,
+             "view_at":19,"kid":14047,"live_status":1,"tag_name":"户外",
+             "history":{"oid":14047,"epid":0,"bvid":"","cid":0,"business":"live"}},
+            {"title":"番剧标题","show_title":"第8话 庆忌(下)","cover":"https://i0.hdslb.com/bfs/archive/c.jpg",
+             "uri":"https://www.bilibili.com/bangumi/play/ss26193","author_name":"","view_at":18,
+             "progress":533,"duration":1402,"kid":26193,"badge":"国创","total":12,
+             "history":{"oid":370908663,"epid":326789,"bvid":"","cid":199204975,"business":"pgc"}},
+            {"title":"失效条目","history":{"oid":1,"bvid":"","business":"archive"}}
+        ]}""")
+        val items = mapHistoryPage(data).items
+        assertEquals(listOf("article", "live", "pgc"), items.map { it.business })
+        val article = items[0]
+        assertEquals("https://i0.hdslb.com/bfs/article/a.jpg@420w_236h_1c.webp", article.cover)
+        assertEquals(6470274L, article.aid)
+        assertEquals("6470274_0_0", article.id)
+        assertEquals("专栏", article.badge)
+        val live = items[1]
+        assertEquals(14047L, live.aid)
+        assertEquals(1, live.liveStatus)
+        assertEquals("https://live.bilibili.com/14047", live.uri)
+        assertEquals(19193L, live.authorMid)
+        val pgc = items[2]
+        assertEquals(326789L, pgc.epId)
+        assertEquals(26193L, pgc.historyKid)
+        assertEquals("第8话 庆忌(下)", pgc.showTitle)
+        assertEquals("国创", pgc.badge)
+        assertEquals("370908663_199204975_326789", pgc.id)
+    }
+
     @Test fun videoFoldersOnlySelectValidCheckedFolders() {
         val data = JSONObject("""{"list":[{"id":7,"fav_state":1},{"id":8,"fav_state":0},
             {"id":9},{"id":0,"fav_state":1},{"id":10,"fav_state":"1"}]}""")

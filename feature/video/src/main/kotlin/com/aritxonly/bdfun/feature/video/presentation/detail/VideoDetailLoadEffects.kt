@@ -155,6 +155,12 @@ fun BindVideoAuthor(
         detail?.bvid?.takeIf { it.isNotBlank() }?.let { metadataController.loadTags(it) }
     }
 
+    // 番剧/影视底部的「番剧推荐」：按 season_id 拉一次，换版本后跟着重拉。
+    LaunchedEffect(detail?.pgc?.seasonId) {
+        if (prepared) return@LaunchedEffect
+        metadataController.loadPgcRelated(detail?.pgc?.seasonId ?: 0L)
+    }
+
     // UP 粉丝数 / 投稿数 / 当前关注状态
     LaunchedEffect(detail?.ownerMid) {
         if (prepared) return@LaunchedEffect

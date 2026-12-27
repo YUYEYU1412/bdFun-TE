@@ -29,7 +29,7 @@ internal data class FavoriteUiState(
 internal data class HistoryUiState(
     val entries: List<HistoryItem> = emptyList(), val max: Long = 0, val viewAt: Long = 0,
     val business: String = "", val hasMore: Boolean = false, val loadingMore: Boolean = false,
-    val revision: Int = 0,
+    val revision: Int = 0, val category: HistoryCategory = HistoryCategory.All, val type: String = "all", val loaded: Boolean = false,
 )
 internal data class LibraryUiState(
     val favorites: FavoriteUiState = FavoriteUiState(), val history: HistoryUiState = HistoryUiState(),
@@ -224,20 +224,32 @@ internal class LibraryStateHolder(
         return result
     }
 
-    suspend fun loadHistory() {
-        if (!isActive || mutable.value.loading[1] == true || mutable.value.busy) return
-        val revision = mutable.value.history.revision + 1
-        mutable.update { it.copy(history = it.history.copy(revision = revision, loadingMore = false)) }
-        loading(1, true); error(1, null)
+    suspend fun loadHistory(category: HistoryCategory = HistoryCategory.All) {
+        if (!isActive || mutable.value.busy) return
+        val current = mutable.value.history
+        if (current.category == category && (current.loaded || mutable.value.loading[1] == true)) return
+        val revision = current.revision + 1
+        mutable.update { it.copy(
+            history = it.history.copy(revision = revision, loadingMore = false, entries = emptyList(),
+                max = 0, viewAt = 0, business = "", hasMore = false, category = category,
+                type = category.historyApiType(), loaded = false),
+            loading = it.loading + (1 to true), errors = it.errors + (1 to null),
+        ) }
         try {
-            when (val result = request { repository.history(0, 0, "") }) {
-                is Outcome.Success -> {
-                    val page = result.value
-                    val entries = enrich(page.items)
-                    updateHistory(revision) { it.copy(entries = entries, max = page.max, viewAt = page.viewAt,
-                        business = page.business, hasMore = entries.isNotEmpty() || page.hasMore) }
-                }
-                is Outcome.Failure -> error(1, result.error.messageOr("历史记录加载失败"))
+            val scan = scanHistory(
+                category,
+                loadPage = { type, max, viewAt, business ->
+                    request { repository.historyByType(type, max, viewAt, business) }
+                },
+                enrich = { items -> enrich(items) },
+                isCurrent = { mutable.value.history.revision == revision },
+            )
+            if (mutable.value.history.revision != revision) return
+            if (scan.entries.isEmpty() && scan.error != null) {
+                error(1, scan.error.messageOr("历史记录加载失败"))
+            } else {
+                updateHistory(revision) { it.copy(entries = scan.entries, max = scan.max, viewAt = scan.viewAt,
+                    business = scan.business, hasMore = scan.hasMore, loaded = true) }
             }
         } finally { if (mutable.value.history.revision == revision) loading(1, false) }
     }
@@ -248,14 +260,14 @@ internal class LibraryStateHolder(
         error(1, null)
         updateHistory(initial.revision) { it.copy(loadingMore = true) }
         try {
-            when (val result = request { repository.history(initial.max, initial.viewAt, initial.business) }) {
+            when (val result = request { repository.historyByType(initial.type, initial.max, initial.viewAt, initial.business) }) {
                 is Outcome.Success -> {
                     val page = result.value
                     // 全选只需要历史条目和删除标识，避免为每条记录额外请求一次详情。
                     val enriched = if (includeStats) enrich(page.items) else page.items
                     updateHistory(initial.revision) {
-                        val existing = it.entries.mapTo(HashSet()) { entry -> entry.bvid }
-                        val added = enriched.filter { entry -> existing.add(entry.bvid) }
+                        val existing = it.entries.mapTo(HashSet()) { entry -> entry.id }
+                        val added = enriched.filter { entry -> existing.add(entry.id) }
                         it.copy(entries = it.entries + added, max = page.max, viewAt = page.viewAt,
                             business = page.business, hasMore = added.isNotEmpty() ||
                                 (page.hasMore && (page.max != initial.max || page.viewAt != initial.viewAt ||
@@ -302,7 +314,7 @@ internal class LibraryStateHolder(
             val snapshot = mutable.value
             val targets = when (mode) {
                 0 -> snapshot.favorites.videos.filter { it.bvid in ids }.map { it.bvid to it.aid }
-                1 -> snapshot.history.entries.filter { it.bvid in ids }.map { it.bvid to it.aid }
+                1 -> snapshot.history.entries.filter { it.id in ids }.map { it.id to it.aid }
                 else -> snapshot.watchLater.filter { it.bvid in ids }.map { it.bvid to it.aid }
             }
             val folder = snapshot.favorites.folders.getOrNull(snapshot.favorites.index)
@@ -318,18 +330,18 @@ internal class LibraryStateHolder(
                     }
                 }
             } else {
-                val historyByBvid = snapshot.history.entries.associateBy { it.bvid }
-                val valid = targets.filter { (bvid, aid) ->
-                    if (mode == 1) (historyByBvid[bvid]?.historyKid ?: 0) > 0 || aid > 0 else aid > 0
+                val historyById = snapshot.history.entries.associateBy { it.id }
+                val valid = targets.filter { (id, aid) ->
+                    if (mode == 1) (historyById[id]?.historyKid ?: 0) > 0 || aid > 0 else aid > 0
                 }
                 val batchSize = if (mode == 1) repository.historyBatchSize else repository.watchLaterBatchSize
                 var failures = 0
                 for ((index, chunk) in valid.chunked(batchSize.coerceIn(1, 20)).withIndex()) {
                     if (index > 0) deleteWait(800)
                     val removed = if (mode == 1) {
-                        val keyed = chunk.map { (bvid, aid) ->
-                            val history = historyByBvid.getValue(bvid)
-                            bvid to HistoryDeleteTarget(history.historyKid.takeIf { it > 0 } ?: aid, history.business)
+                        val keyed = chunk.map { (id, aid) ->
+                            val history = historyById.getValue(id)
+                            id to HistoryDeleteTarget(history.historyKid.takeIf { it > 0 } ?: aid, history.business)
                         }
                         val result = request { repository.deleteHistoryBatch(keyed.map { it.second }) }
                         if (result is Outcome.Success) keyed.filter { it.second in result.value }.mapTo(mutableSetOf()) { it.first } else emptySet()
@@ -380,8 +392,9 @@ internal class LibraryStateHolder(
                     videos = state.favorites.videos.filterNot { video -> video.bvid in ids },
                 ),
             )
-            1 -> state.copy(history = state.history.copy(entries = state.history.entries.filterNot { entry -> entry.bvid in ids }))
+            1 -> state.copy(history = state.history.copy(entries = state.history.entries.filterNot { entry -> entry.id in ids }))
             else -> state.copy(watchLater = state.watchLater.filterNot { entry -> entry.bvid in ids })
         }
     }
 }
+

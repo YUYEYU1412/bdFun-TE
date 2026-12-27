@@ -58,6 +58,22 @@ class VideoInteractionStateHolderTest {
         assertEquals(true, holder.state.value.seasonFav)
     }
 
+    @Test fun seasonFollowUsesPgcSeasonIdAndRevertsOnFailure() = runBlocking {
+        val repo = Fake()
+        val holder = VideoInteractionStateHolder(repo)
+        holder.bind(detail.copy(pgc = com.aritxonly.bdfun.core.model.video.PgcDetailInfo(
+            seasonId = 88L, seasonType = 1,
+        )))
+        assertFalse(holder.state.value.seasonFollowed)
+        assertEquals("已追番", holder.toggleSeasonFollow())
+        assertTrue(holder.state.value.seasonFollowed)
+        assertEquals(listOf(88L to true), repo.seasonFollowCalls)
+        repo.seasonFollowFail = true
+        assertNotNull(holder.toggleSeasonFollow())
+        // 失败回滚：仍是已追番。
+        assertTrue(holder.state.value.seasonFollowed)
+    }
+
     private class Fake : VideoActionsRepository {
         var relationAction: suspend () -> Outcome<com.aritxonly.bdfun.core.domain.VideoActionRelation> = { Outcome.Failure(AppError.Network("offline")) }
         override suspend fun videoRelation(aid: Long, bvid: String) = relationAction()
@@ -66,6 +82,12 @@ class VideoInteractionStateHolderTest {
         override suspend fun triple(aid: Long): Outcome<com.aritxonly.bdfun.core.domain.TripleResult> { tripleCalls++; return tripleResult }
         var seasonValue = false
         var seasonFail = false
+        var seasonFollowFail = false
+        val seasonFollowCalls = mutableListOf<Pair<Long, Boolean>>()
+        override suspend fun seasonFollow(seasonId: Long, enabled: Boolean): Outcome<Unit> {
+            seasonFollowCalls += seasonId to enabled
+            return if (seasonFollowFail) Outcome.Failure(AppError.Network("offline")) else Outcome.Success(Unit)
+        }
         override suspend fun seasonFavorite(bvid: String): Outcome<Boolean> = Outcome.Success(seasonValue)
         override suspend fun setSeasonFavorite(seasonId: Long, enabled: Boolean): Outcome<Unit> {
             if (seasonFail) return Outcome.Failure(AppError.Network("offline"))

@@ -23,6 +23,7 @@ private data class CreditProject(
 )
 
 private val CreditProjects = listOf(
+    CreditProject("bdFun（原版）", "https://github.com/QxTeak/bdFun"),
     CreditProject("Hyper-PiliPlus", "https://github.com/AritxOnly/Hyper-PiliPlus"),
     CreditProject("Hyper-PiliPlus（fork）", "https://github.com/Mutx163/Hyper-PiliPlus"),
     CreditProject("HyperIsland", "https://github.com/1812z/HyperIsland"),

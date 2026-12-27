@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.aritxonly.bdfun.data.SearchUser
+import com.aritxonly.bdfun.core.model.article.SearchArticleItem
 import com.aritxonly.bdfun.feature.search.application.SearchHistoryEditStateHolder
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.bdfun.data.VideoItem
@@ -19,11 +20,17 @@ import com.aritxonly.teakui.chrome.rememberTeakPageScrollState
 
 internal data class SearchLandingEntry(val resetKey: Int = 0, val retainedSubmitted: String? = null)
 
+internal class SearchOpenActions(
+    val onOpenVideo: (VideoItem) -> Unit,
+    val onOpenUser: (SearchUser) -> Unit,
+    val onOpenArticle: (SearchArticleItem) -> Unit = {},
+)
+
 @Composable
 internal fun SearchOverlayContent(
     settings: SettingsBindings, submitted: String?, query: String, ui: SearchPresentationStateHolder,
     content: com.aritxonly.bdfun.feature.search.application.SearchUiState,
-    onPickKeyword: (String) -> Unit, onOpenVideo: (VideoItem) -> Unit, onOpenUser: (SearchUser) -> Unit,
+    onPickKeyword: (String) -> Unit, open: SearchOpenActions,
     onLoadMore: () -> Unit = {},
     onLoadMoreCategory: (Int) -> Unit = {},
     landingEntry: SearchLandingEntry = SearchLandingEntry(),
@@ -44,7 +51,8 @@ internal fun SearchOverlayContent(
     val showSuggestions = submitted == null || (transition?.running == true && !transition.editing)
     if (retainedResult != null) {
         resultStateHolder.SaveableStateProvider(retainedResult) {
-            SearchResults(content, ui, onOpenVideo, onOpenUser, onLoadMore, { onLoadMoreCategory(4) }, { onLoadMoreCategory(1) }, wideResultsBar)
+            SearchResults(content, ui, open.onOpenVideo, open.onOpenUser, open.onOpenArticle,
+                onLoadMore, { onLoadMoreCategory(5) }, { onLoadMoreCategory(2) }, { onLoadMoreCategory(1) }, wideResultsBar)
         }
     }
     if (showSuggestions) {

@@ -25,6 +25,9 @@ internal class LibraryRuntime(
 ) {
     val currentMode get() = request.fixedMode ?: pager.currentPage
     suspend fun loadWatchLater() { data.loadWatchLater(); interaction.resetWatchLaterCount() }
+    fun loadHistoryCategory(category: HistoryCategory) {
+        scope.launch { data.loadHistory(category) }
+    }
     fun loadMore(mode: Int) {
         when(mode) {
             0 -> scope.launch { data.loadMoreFolders() }

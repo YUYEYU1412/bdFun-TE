@@ -38,7 +38,7 @@ fun VideoDetailLayout(
                 Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = 120.dp)
-                    .size(28.dp),
+                    .size(20.dp),
                 colors.primary,
             )
         }

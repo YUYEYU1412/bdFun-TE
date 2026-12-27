@@ -30,18 +30,23 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 internal fun VideoMetadataAuthor(content: VideoMetadataContent, interaction: com.aritxonly.bdfun.feature.video.application.VideoInteractionState, actions: VideoMetadataActions, appearance: VideoMetadataAppearance, slots: VideoMetadataSlots) {
     val colors = MiuixTheme.colorScheme
+    // 番剧/影视没有「关注 UP 主」这一说：作者行的按钮直接是追番（追剧），追的是这部番本身。
+    val pgc = content.detail?.pgc
     VideoAuthorRow(
         identity = VideoAuthorIdentity(
             content.detail?.ownerName ?: content.video.ownerName,
             content.detail?.ownerFace ?: content.video.ownerFace,
             videoAuthorSummary(content.upFollowers, content.upVideos, content.detail),
-            interaction.followed, content.upFollowers, content.upVideos,
+            if (pgc != null) interaction.seasonFollowed else interaction.followed,
+            content.upFollowers, content.upVideos,
+            followVerb = pgc?.followVerb ?: "关注",
+            followBusy = interaction.busy,
         ),
         palette = VideoAuthorPalette(colors.onBackground, colors.onBackgroundVariant,
             colors.surfaceContainerHigh, appearance.accentColor),
         avatar = slots.avatar,
         onOpenSpace = actions.onOpenSpace,
-        onFollow = actions.toggleFollow,
+        onFollow = if (pgc != null) actions.toggleSeasonFollow else actions.toggleFollow,
     )
 }
 
@@ -53,6 +58,10 @@ internal fun videoAuthorSummary(followers: Long, videos: Long, detail: VideoDeta
 internal data class VideoAuthorIdentity(
     val name: String, val face: String, val summary: String, val followed: Boolean,
     val followers: Long = 0, val videos: Long = 0,
+    /** 按钮文案：普通稿件「关注」，番剧/国创「追番」，其余影视「追剧」。 */
+    val followVerb: String = "关注",
+    /** 任一互动请求进行中时禁用按钮，避免重复提交。 */
+    val followBusy: Boolean = false,
 )
 internal data class VideoAuthorPalette(val text: Color, val secondary: Color, val surface: Color, val accent: Color)
 
@@ -122,6 +131,9 @@ internal fun VideoAuthorRow(
         com.aritxonly.bdfun.design.FollowChip(
             followed = identity.followed, surface = palette.surface, accent = palette.accent,
             secondary = palette.secondary, onClick = { tapFeedback(); onFollow() },
+            enabled = !identity.followBusy,
+            label = if (identity.followed) "已${identity.followVerb}" else identity.followVerb,
+            showIcon = !identity.followed,
         )
     }
 }

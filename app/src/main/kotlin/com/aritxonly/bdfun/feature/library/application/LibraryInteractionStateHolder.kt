@@ -71,12 +71,13 @@ internal class LibraryInteractionStateHolder(
     fun visibleEntries(items: List<HistoryItem>): List<HistoryItem> {
         val query = mutable.value.query
         return if (query.isBlank()) items else items.filter {
-            it.title.contains(query, ignoreCase = true) || it.author.contains(query, ignoreCase = true)
+            it.title.contains(query, ignoreCase = true) || it.author.contains(query, ignoreCase = true) ||
+                it.showTitle.contains(query, ignoreCase = true)
         }
     }
     fun idsOf(mode: Int, data: LibraryUiState): List<String> = when (mode) {
         0 -> visibleVideos(data.favorites.videos).map { it.bvid }
-        1 -> visibleEntries(data.history.entries).filter { mutable.value.historyCategory == HistoryCategory.All || it.historyCategory() == mutable.value.historyCategory }.map { it.bvid }
+        1 -> visibleEntries(data.history.entries).filter { mutable.value.historyCategory == HistoryCategory.All || it.historyCategory() == mutable.value.historyCategory }.map { it.id }
         else -> visibleEntries(data.watchLater).map { it.bvid }
     }
     fun batchAction(key: String, mode: Int, data: LibraryUiState): LibraryDeleteSelection? {

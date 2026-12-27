@@ -38,6 +38,7 @@ object AppGraph {
     internal fun privateChatStateHolder(session: com.aritxonly.bdfun.data.MessageSession) =
         checkNotNull(container) { "AppGraph 尚未初始化" }.privateChatStateHolder(session)
     internal fun searchStateHolder() = checkNotNull(container) { "AppGraph 尚未初始化" }.searchStateHolder()
+    val articleRepository get() = checkNotNull(container) { "AppGraph 尚未初始化" }.articleRepository
     internal fun messageSessionsStateHolder(pageType: Int = 1) = checkNotNull(container) { "AppGraph 尚未初始化" }.messageSessionsStateHolder(pageType)
     internal fun messageBadgeStateHolder(owner: Long?) =
         checkNotNull(container) { "AppGraph 尚未初始化" }.messageBadgeStateHolder(owner)

@@ -11,12 +11,15 @@ internal fun mapHistoryPage(data: JSONObject): HistoryPage {
     val items = data.optJSONArray("list").objects().mapNotNull { item ->
         val history = item.optJSONObject("history") ?: return@mapNotNull null
         val bvid = history.s("bvid")
-        if (bvid.isBlank()) return@mapNotNull null
+        val business = history.s("business").ifBlank { "archive" }
+        // 番剧/影视/直播/专栏没有 bvid；仅跳过既没有 bvid 又不是已知非稿件业务的失效条目。
+        if (bvid.isBlank() && business.lowercase() !in nonVideoHistoryBusinesses) return@mapNotNull null
         val stat = item.optJSONObject("stat") ?: item.optJSONObject("videos")
+        val cover = item.s("cover").ifBlank { item.optJSONArray("covers")?.optString(0).orEmpty() }
         HistoryItem(
             bvid = bvid,
             title = item.s("title"),
-            cover = image(item.s("cover"), 420),
+            cover = image(cover, 420),
             author = item.s("author_name"),
             viewedAt = item.l("view_at"),
             progress = item.optInt("progress", 0),
@@ -29,9 +32,15 @@ internal fun mapHistoryPage(data: JSONObject): HistoryPage {
             source = HistoryItemSource(
                 aid = history.l("oid"),
                 cid = history.l("cid").coerceAtLeast(0L),
-                business = history.s("business"),
+                business = business,
                 epId = history.l("epid"),
                 historyKid = item.l("kid"),
+                uri = item.s("uri"),
+                showTitle = item.s("show_title"),
+                liveStatus = item.optInt("live_status", 0),
+                authorMid = item.l("author_mid"),
+                badge = item.s("badge"),
+                tagName = item.s("tag_name"),
             ),
         )
     }
@@ -53,6 +62,10 @@ internal fun describeHistoryCursor(data: JSONObject): String {
     return "cursorMax=${cursor?.l("max")} cursorViewAt=${cursor?.l("view_at")} " +
         "cursorHasMore=${cursor?.opt("has_more")}"
 }
+
+private val nonVideoHistoryBusinesses = setOf(
+    "article", "article-list", "opus", "live", "pgc", "cheese", "bangumi", "cinema", "movie", "film", "tv",
+)
 
 internal fun mapLibraryVideoStats(root: JSONObject): Triple<Long, Long, Boolean>? {
     val data = root.optJSONObject("data") ?: return null

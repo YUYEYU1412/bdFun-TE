@@ -24,6 +24,8 @@ internal class MineNavigation(
     val onOpenHistory: () -> Unit, val onOpenWatchLater: () -> Unit, val onOpenCache: () -> Unit,
     val onOpenSentHistory: () -> Unit, val onOpenSpace: (Long) -> Unit,
     val onOpenRelation: (Long, Boolean) -> Unit, val onOpenVideo: (com.aritxonly.bdfun.core.model.video.VideoItem) -> Unit,
+    /** 历史预览里的番剧/影视/直播/专栏：按业务类型跳转。 */
+    val onOpenHistoryEntry: (com.aritxonly.bdfun.core.model.library.HistoryItem) -> Unit = {},
 ) {
     fun openRecord(record: SentRecord) {
         if (record.bvid.isNotBlank()) onOpenVideo(com.aritxonly.bdfun.core.model.video.VideoItem(

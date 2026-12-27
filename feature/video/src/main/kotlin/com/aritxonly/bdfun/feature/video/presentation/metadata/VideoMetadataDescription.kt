@@ -58,7 +58,8 @@ internal fun VideoMetadataIdentifier(
     ) {
         Text(text = bvid, color = colors.onBackgroundVariant, fontSize = 12.sp)
         Spacer(Modifier.weight(1f))
-        if (actions?.aiSummaryEnabled == true) {
+        // 番剧/影视不支持 AI 总结，不显示入口。
+        if (actions?.aiSummaryEnabled == true && content.detail?.isPgc != true) {
             AiSummaryEntryButton(onClick = { tapFeedback(); actions.openAiSummary() })
             Spacer(Modifier.width(8.dp))
         }

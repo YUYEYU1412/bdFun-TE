@@ -16,7 +16,7 @@ import com.aritxonly.bdfun.infra.bili.mapper.*
 
 internal suspend fun BiliApiContext.enrichHistoryStats(items: List<HistoryItem>): List<HistoryItem> {
     if (items.isEmpty()) return items
-    val missing = items.map { it.bvid }.distinct().filter { cachedVideoStat(it) == null }
+    val missing = items.map { it.bvid }.filter { it.isNotBlank() }.distinct().filter { cachedVideoStat(it) == null }
     if (missing.isNotEmpty()) {
         val limiter = Semaphore(6)
         kotlinx.coroutines.coroutineScope {
@@ -39,6 +39,7 @@ internal suspend fun BiliApiContext.enrichHistoryStats(items: List<HistoryItem>)
         }
     }
     return items.map { item ->
+        if (item.bvid.isBlank()) return@map item
         val cached = cachedVideoStat(item.bvid)
         if (cached == null) {
             item

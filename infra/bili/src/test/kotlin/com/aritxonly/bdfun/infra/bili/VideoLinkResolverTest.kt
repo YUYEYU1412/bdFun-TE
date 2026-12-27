@@ -59,4 +59,37 @@ class VideoLinkResolverTest {
         assertNull(resolveVideoLink("https://b23.tv/start") { Connection(it, "/next${++calls}") }); assertEquals(4, calls)
         assertNull(resolveVideoLink("https://b23.tv/start") { throw IOException("offline") })
     }
+
+    @Test fun resolveBiliLinkRoutesNonVideoLinksWithoutNetwork() {
+        assertEquals(com.aritxonly.bdfun.core.domain.VideoLinkResolution.Article(6470274L),
+            resolveBiliLink("https://www.bilibili.com/read/cv6470274") { error("network must not run") })
+        assertEquals(com.aritxonly.bdfun.core.domain.VideoLinkResolution.Live(14047L),
+            resolveBiliLink("https://live.bilibili.com/14047") { error("network must not run") })
+        assertEquals(com.aritxonly.bdfun.core.domain.VideoLinkResolution.Pgc(0L, 323085L),
+            resolveBiliLink("https://www.bilibili.com/bangumi/play/ep323085") { error("network must not run") })
+        assertEquals(com.aritxonly.bdfun.core.domain.VideoLinkResolution.Resolved(biliAidToBvid(123)),
+            resolveBiliLink("bilibili://video/av123") { error("network must not run") })
+        assertEquals(com.aritxonly.bdfun.core.domain.VideoLinkResolution.Resolved(biliAidToBvid(123)),
+            resolveBiliLink("bilibili://video/123?cid=456&page=1") { error("network must not run") })
+        assertEquals(com.aritxonly.bdfun.core.domain.VideoLinkResolution.Resolved(biliAidToBvid(456)),
+            resolveBiliLink("bilibili://video/av456/789") { error("network must not run") })
+        // h5awaken 的 base64 里碰巧出现 BV90eXBlPWg1，不能被当成视频号。
+        assertEquals(com.aritxonly.bdfun.core.domain.VideoLinkResolution.Resolved(biliAidToBvid(117710189037958L)),
+            resolveBiliLink("bilibili://video/117710189037958?page=0&h5awaken=b3Blbl9hcHBfZnJvbV90eXBlPWg1Jm9wZW5fYXBw&from_spmid=main.h5") {
+                error("network must not run")
+            })
+        assertEquals(com.aritxonly.bdfun.core.domain.VideoLinkResolution.Resolved(bv),
+            resolveBiliLink("bilibili://video/$bv?h5awaken=b3Blbl9hcHBfZnJvbV90eXBlPWg1") { error("network must not run") })
+    }
+
+    @Test fun resolveBiliLinkFollowsShortRedirectToArticleOrSpace() {
+        val article = resolveBiliLink("https://b23.tv/art") { url ->
+            Connection(url, "https://www.bilibili.com/read/cv6470274")
+        }
+        assertEquals(com.aritxonly.bdfun.core.domain.VideoLinkResolution.Article(6470274L), article)
+        val space = resolveBiliLink("https://b23.tv/up") { url ->
+            Connection(url, "https://space.bilibili.com/546195?share=1")
+        }
+        assertEquals(com.aritxonly.bdfun.core.domain.VideoLinkResolution.Space(546195L), space)
+    }
 }

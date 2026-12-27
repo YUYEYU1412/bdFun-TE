@@ -10,6 +10,10 @@ class VideoMetadataVisuals(val appearance: VideoMetadataAppearance, val slots: V
 class VideoDetailRenderActions(
     val metadata: VideoMetadataActions, val onPage: (VideoPage) -> Unit, val onRelated: (VideoItem) -> Unit,
     val onToggleSeasonFavorite: () -> Unit = {},
+    /** 番剧选集切换版本（TV 版 / 中配版 …）。 */
+    val onSwitchSeason: (Long) -> Unit = {},
+    /** 番剧推荐点击：打开对应番剧页。 */
+    val onOpenSeason: (Long) -> Unit = {},
 )
 class VideoDetailPagerSlots(
     val metadata: @Composable () -> VideoMetadataVisuals,

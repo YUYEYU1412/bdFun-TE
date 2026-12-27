@@ -73,6 +73,8 @@ internal fun AboutBackupSection(auroraBackdrop: Backdrop, horizontalPadding: Dp)
     val scope = rememberCoroutineScope()
     val backup = remember(context) { AndroidDataBackup(context.applicationContext) }
     var sheet by remember { mutableStateOf<BackupTarget?>(null) }
+    // 关闭动画期间面板还要继续显示最后一次打开的菜单，避免内容先空掉再收起。
+    var lastSheet by remember { mutableStateOf(BackupTarget.Account) }
     var confirm by remember { mutableStateOf<BackupConfirm?>(null) }
     val launchers = rememberBackupLaunchers(context, backup, scope) { confirm = it }
     AboutSection("导入与导出", auroraBackdrop, horizontalPadding) {
@@ -80,11 +82,16 @@ internal fun AboutBackupSection(auroraBackdrop: Backdrop, horizontalPadding: Dp)
         BackupRow("导入/导出设置") { sheet = BackupTarget.Settings }
         BackupRow("导入/导出所有数据") { sheet = BackupTarget.All }
     }
-    sheet?.let { target ->
-        BackupActionSheet(target, onDismiss = { sheet = null }) { action ->
-            sheet = null
-            dispatchBackupAction(action, target, context, backup, launchers)?.let { confirm = it }
-        }
+    androidx.compose.runtime.LaunchedEffect(sheet) { sheet?.let { lastSheet = it } }
+    // 始终保留组合、用 visible 开关：和其它页面一样能播完收起动画。
+    BackupActionSheet(
+        target = lastSheet,
+        visible = sheet != null,
+        onDismiss = { sheet = null },
+    ) { action ->
+        val target = sheet ?: return@BackupActionSheet
+        sheet = null
+        dispatchBackupAction(action, target, context, backup, launchers)?.let { confirm = it }
     }
     confirm?.let { pending ->
         BackupConfirmDialog(pending, onDismiss = { confirm = null }) {
@@ -213,22 +220,23 @@ private fun BackupRow(title: String, onClick: () -> Unit) {
 
 @Composable
 private fun BackupActionSheet(
-    target: BackupTarget, onDismiss: () -> Unit, onAction: (BackupAction) -> Unit,
+    target: BackupTarget, visible: Boolean, onDismiss: () -> Unit, onAction: (BackupAction) -> Unit,
 ) {
     val title = when (target) {
         BackupTarget.Account -> "导入/导出登录信息"
         BackupTarget.Settings -> "导入/导出设置"
         BackupTarget.All -> "导入/导出所有数据"
     }
-    TeakActionSheet(visible = true, onDismiss = onDismiss, title = title) {
+    TeakActionSheet(visible = visible, onDismiss = onDismiss, title = title) {
+        val enabled = visible
         if (target == BackupTarget.All) {
-            ActionSheetRow("导出到压缩包") { onAction(BackupAction.ExportFile) }
-            ActionSheetRow("从压缩包导入") { onAction(BackupAction.ImportFile) }
+            ActionSheetRow("导出到压缩包", enabled) { onAction(BackupAction.ExportFile) }
+            ActionSheetRow("从压缩包导入", enabled) { onAction(BackupAction.ImportFile) }
         } else {
-            ActionSheetRow("导出到剪贴板") { onAction(BackupAction.ExportClipboard) }
-            ActionSheetRow("导出到文件") { onAction(BackupAction.ExportFile) }
-            ActionSheetRow("从剪贴板导入") { onAction(BackupAction.ImportClipboard) }
-            ActionSheetRow("从文件导入") { onAction(BackupAction.ImportFile) }
+            ActionSheetRow("导出到剪贴板", enabled) { onAction(BackupAction.ExportClipboard) }
+            ActionSheetRow("导出到文件", enabled) { onAction(BackupAction.ExportFile) }
+            ActionSheetRow("从剪贴板导入", enabled) { onAction(BackupAction.ImportClipboard) }
+            ActionSheetRow("从文件导入", enabled) { onAction(BackupAction.ImportFile) }
         }
     }
 }

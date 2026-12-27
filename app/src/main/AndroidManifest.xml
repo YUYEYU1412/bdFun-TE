@@ -55,14 +55,28 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="www.bilibili.com" android:pathPrefix="/video" />
-                <data android:scheme="https" android:host="bilibili.com" android:pathPrefix="/video" />
-                <data android:scheme="https" android:host="m.bilibili.com" android:pathPrefix="/video" />
-                <data android:scheme="http" android:host="www.bilibili.com" android:pathPrefix="/video" />
-                <data android:scheme="http" android:host="bilibili.com" android:pathPrefix="/video" />
-                <data android:scheme="http" android:host="m.bilibili.com" android:pathPrefix="/video" />
+                <data android:scheme="https" android:host="www.bilibili.com" />
+                <data android:scheme="https" android:host="bilibili.com" />
+                <data android:scheme="https" android:host="m.bilibili.com" />
+                <data android:scheme="https" android:host="live.bilibili.com" />
+                <data android:scheme="https" android:host="space.bilibili.com" />
+                <data android:scheme="https" android:host="t.bilibili.com" />
+                <data android:scheme="http" android:host="www.bilibili.com" />
+                <data android:scheme="http" android:host="bilibili.com" />
+                <data android:scheme="http" android:host="m.bilibili.com" />
+                <data android:scheme="http" android:host="live.bilibili.com" />
+                <data android:scheme="http" android:host="space.bilibili.com" />
+                <data android:scheme="http" android:host="t.bilibili.com" />
                 <data android:scheme="https" android:host="b23.tv" />
                 <data android:scheme="http" android:host="b23.tv" />
+                <data android:scheme="https" android:host="bili2233.cn" />
+                <data android:scheme="http" android:host="bili2233.cn" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="bilibili" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -144,6 +158,10 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize|density" />
         <activity
             android:name=".HistoryActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density"
+            android:exported="false" />
+        <activity
+            android:name=".ArticleActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density"
             android:exported="false" />
         <activity

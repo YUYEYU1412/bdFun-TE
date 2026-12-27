@@ -19,6 +19,9 @@ interface VideoActionsRepository {
     /** 投币；[alsoLike] 对应 B 站 `select_like`，投币时同时点赞。 */
     suspend fun coin(aid: Long, count: Int, alsoLike: Boolean = false): Outcome<Unit>
     suspend fun follow(mid: Long, enabled: Boolean): Outcome<Unit>
+    /** 番剧/影视追番（追剧）：`/pgc/web/follow/add|del`。 */
+    suspend fun seasonFollow(seasonId: Long, enabled: Boolean): Outcome<Unit> =
+        Outcome.Failure(com.aritxonly.bdfun.core.common.AppError.Unknown("不支持追番"))
     suspend fun watchLater(aid: Long): Outcome<Boolean>
     suspend fun videoFolders(aid: Long): Outcome<VideoFolders>
     suspend fun setFavorite(aid: Long, folderId: Long, enabled: Boolean): Outcome<Boolean>

@@ -143,11 +143,6 @@ internal fun LazyGridScope.livePageStateItems(
     scope: kotlinx.coroutines.CoroutineScope,
     loggedIn: Boolean,
 ) {
-    if (state.cards.isEmpty() && state.loading) {
-        item(key = "live-loading", span = { GridItemSpan(maxLineSpan) }) {
-            com.aritxonly.teakui.chrome.TeakLoadingArea()
-        }
-    }
     state.error?.let { message ->
         if (state.cards.isNotEmpty()) return@let
         item(key = "live-error", span = { GridItemSpan(maxLineSpan) }) {

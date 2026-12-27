@@ -22,7 +22,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aritxonly.bdfun.ui.TeakLoading
 import com.aritxonly.bdfun.ui.formatCount
 import com.aritxonly.teakui.icons.AppGlyph
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -98,7 +97,7 @@ internal fun SpaceLoadingRow() {
             .padding(vertical = 20.dp),
         contentAlignment = Alignment.Center,
     ) {
-        TeakLoading(size = 34.dp)
+        com.aritxonly.teakui.chrome.TeakLoadingIndicator()
     }
 }
 

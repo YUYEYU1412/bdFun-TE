@@ -2,7 +2,10 @@ package com.aritxonly.bdfun.infra.bili
 
 import com.aritxonly.bdfun.core.common.biliImageThumbUrl
 import com.aritxonly.bdfun.core.model.pgc.BangumiCard
+import com.aritxonly.bdfun.core.model.pgc.BangumiTimelineDay
+import com.aritxonly.bdfun.core.model.pgc.PgcFollowPage
 import com.aritxonly.bdfun.infra.bili.mapper.mapPgcTimeline
+import com.aritxonly.bdfun.infra.bili.mapper.mapPgcTimelineDays
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -13,10 +16,10 @@ private const val pgcReferer = "https://www.bilibili.com/anime/"
  * 最近追番（PiliPlus 的「我的追番」接口 /x/space/bangumi/follow/list）。
  * type=1 番剧、type=2 影视；未登录返回空列表，页面只显示推荐。
  */
-internal suspend fun BiliApiContext.pgcFollowing(page: Int = 1, type: Int = 1): List<BangumiCard> =
+internal suspend fun BiliApiContext.pgcFollowing(page: Int = 1, type: Int = 1): PgcFollowPage =
     withContext(Dispatchers.IO) {
         // 这个接口必须带自己的 mid；未登录时直接返回空，别把 -101 当成页面错误。
-        if (!isLoggedIn || mid <= 0L) return@withContext emptyList()
+        if (!isLoggedIn || mid <= 0L) return@withContext PgcFollowPage()
         cancellableCatching {
             val data = dataRequest(
                 "/x/space/bangumi/follow/list",
@@ -29,11 +32,14 @@ internal suspend fun BiliApiContext.pgcFollowing(page: Int = 1, type: Int = 1): 
                 ),
                 referer = pgcReferer,
             )
-            val list = data.optJSONArray("list") ?: return@cancellableCatching emptyList()
-            (0 until list.length()).mapNotNull { i ->
-                list.optJSONObject(i)?.toBangumiCard()
-            }
-        }.getOrDefault(emptyList())
+            val list = data.optJSONArray("list") ?: return@cancellableCatching PgcFollowPage()
+            PgcFollowPage(
+                cards = (0 until list.length()).mapNotNull { i ->
+                    list.optJSONObject(i)?.toBangumiCard()
+                },
+                total = data.optInt("total", 0),
+            )
+        }.getOrDefault(PgcFollowPage())
     }
 
 /**
@@ -92,6 +98,21 @@ internal suspend fun BiliApiContext.pgcTimeline(types: Int): List<BangumiCard> =
             val code = root.optInt("code", 0)
             if (code != 0) throw BiliException(code, apiMessage(code, root.optString("message")))
             mapPgcTimeline(root, System.currentTimeMillis() / 1000L)
+        }.getOrDefault(emptyList())
+    }
+
+/** 追番时间表按天分组（PiliPlus 的「追番时间表」同款接口），types=1 番剧、4 国创。 */
+internal suspend fun BiliApiContext.pgcTimelineDays(types: Int): List<BangumiTimelineDay> =
+    withContext(Dispatchers.IO) {
+        cancellableCatching {
+            val root = rawRequest(
+                "/pgc/web/timeline",
+                mapOf("types" to types.toString(), "before" to "6", "after" to "6"),
+                referer = pgcReferer,
+            )
+            val code = root.optInt("code", 0)
+            if (code != 0) throw BiliException(code, apiMessage(code, root.optString("message")))
+            mapPgcTimelineDays(root)
         }.getOrDefault(emptyList())
     }
 

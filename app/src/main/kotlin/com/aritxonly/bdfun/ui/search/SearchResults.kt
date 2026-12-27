@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.data.SearchUser
 import com.aritxonly.bdfun.data.VideoItem
+import com.aritxonly.bdfun.core.model.article.SearchArticleItem
 import com.aritxonly.teakui.search.teakSearchUnderlay
 import com.aritxonly.teakui.material.LocalTeakBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
@@ -30,9 +31,11 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 internal fun SearchResults(
     content: com.aritxonly.bdfun.feature.search.application.SearchUiState, ui: SearchPresentationStateHolder,
     onOpenVideo: (VideoItem) -> Unit, onOpenUser: (SearchUser) -> Unit,
+    onOpenArticle: (SearchArticleItem) -> Unit = {},
     onLoadMore: () -> Unit = {},
     onLoadMoreUsers: () -> Unit = {},
     onLoadMoreLive: () -> Unit = {},
+    onLoadMoreArticles: () -> Unit = {},
     wideResultsBar: (@Composable (@Composable () -> Unit) -> Unit)? = null,
 ) {
     val editTransition = LocalSearchEditTransition.current
@@ -67,7 +70,8 @@ internal fun SearchResults(
                 ) else Modifier)
                 .teakPageCapture().layerBackdrop(presentation.backdrop),
         ) {
-            SearchResultPager(presentation, content, onOpenVideo, onOpenUser, onLoadMore, onLoadMoreUsers, onLoadMoreLive)
+            SearchResultPager(presentation, content, onOpenVideo, onOpenUser, onOpenArticle,
+                onLoadMore, onLoadMoreUsers, onLoadMoreLive, onLoadMoreArticles)
         }
 
         val liveBackdrop = rememberSearchHeaderBackdrop(presentation, wideResultsBar != null, tabsAway)

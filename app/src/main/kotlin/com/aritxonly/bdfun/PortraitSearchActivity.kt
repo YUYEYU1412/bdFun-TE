@@ -96,6 +96,7 @@ private fun PortraitSearch(settings: SettingsBindings, initialQuery: String?, di
                     onPickKeyword = { word -> query = word; submitted = word },
                     onOpenVideo = { navigateToVideo(context, it) },
                     onOpenUser = { navigateToSpace(context, it.mid) },
+                    onOpenArticle = { navigateToArticle(context, it.id) },
                     controllerFactory = AppGraph::searchStateHolder,
                     modifier = Modifier.fillMaxSize(),
                 )

@@ -13,6 +13,8 @@ data class VideoDetail(
     val descriptionMentions: List<VideoDescriptionMention> = emptyList(),
     /** 详情接口下发的画面宽高（已按 rotate 归一化）；用于播放源返回前判断竖屏。 */
     val videoDimension: VideoDimension = VideoDimension(),
+    /** 番剧/影视详情页专用信息（追番、选集版本、OP 等模块）；普通稿件为 null。 */
+    val pgc: PgcDetailInfo? = null,
 ) {
     val ownerName get() = owner.ownerName
     val ownerFace get() = owner.ownerFace
@@ -92,4 +94,45 @@ data class VideoDetailInteraction(
     val liked: Boolean = false,
     val coined: Boolean = false,
     val favorited: Boolean = false,
+)
+
+/** 番剧/影视详情页专用信息：追番状态、选集版本与 OP 等模块。 */
+data class PgcDetailInfo(
+    val seasonId: Long,
+    val seasonType: Int,
+    /** 是否已追番（user_status.follow）。 */
+    val followed: Boolean = false,
+    /** new_ep：更新到第几话 / 更新说明，用于选集副标题。 */
+    val newEpTitle: String = "",
+    val newEpDesc: String = "",
+    val isFinished: Boolean = false,
+    /** 开播时间文案。 */
+    val pubTimeShow: String = "",
+    /** 系列追番文案，如「944.3万系列追番」。 */
+    val followText: String = "",
+    /** 正片集数：VideoDetail.episodes 里前 N 条是正片，后面来自 section。 */
+    val mainEpisodeCount: Int = 0,
+    /** 同一部番的其他版本（TV 版 / 中配版 …）；只有 1 个时不显示版本切换。 */
+    val seasons: List<PgcSeasonRef> = emptyList(),
+    /** OP / ED / SP / 花絮等模块（正片为空时不重复展示，避免和选集重复）。 */
+    val sections: List<PgcSection> = emptyList(),
+    /** 上次观看的 ep_id（未看过为 0）。 */
+    val lastEpId: Long = 0L,
+) {
+    /** 追番 / 追剧文案：番剧、国创叫追番，其余叫追剧。 */
+    val followVerb: String get() = if (seasonType == 1 || seasonType == 4) "追番" else "追剧"
+}
+
+/** 同一部番的其他版本（选集顶部的版本标签）。 */
+data class PgcSeasonRef(
+    val seasonId: Long,
+    val title: String,
+    val badge: String = "",
+    val indexShow: String = "",
+)
+
+/** 番剧模块（OP / ED / SP / 花絮 …）。 */
+data class PgcSection(
+    val title: String,
+    val episodes: List<VideoEpisode> = emptyList(),
 )

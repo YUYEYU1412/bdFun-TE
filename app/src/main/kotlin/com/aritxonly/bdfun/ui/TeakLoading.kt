@@ -22,7 +22,7 @@ fun TeakLoading(
     strokeWidth: Dp = 0.dp,
     trackColor: Color = Color.Unspecified,
     strokeCap: StrokeCap = StrokeCap.Round,
-    size: Dp = 44.dp,
+    size: Dp = 20.dp,
     animated: Boolean = true,
     tint: Color? = null,
 ) {

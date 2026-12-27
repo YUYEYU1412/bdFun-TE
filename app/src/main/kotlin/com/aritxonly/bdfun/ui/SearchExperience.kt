@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.aritxonly.bdfun.data.SearchUser
+import com.aritxonly.bdfun.core.model.article.SearchArticleItem
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.bdfun.data.VideoItem
 import kotlinx.coroutines.launch
@@ -22,6 +23,7 @@ internal fun SearchOverlay(
     onPickKeyword: (String) -> Unit,
     onOpenVideo: (VideoItem) -> Unit,
     onOpenUser: (SearchUser) -> Unit,
+    onOpenArticle: (SearchArticleItem) -> Unit = {},
     controllerFactory: () -> com.aritxonly.bdfun.feature.search.application.SearchStateHolder,
     modifier: Modifier = Modifier,
     /** 每次打开搜索页由入口递增；搜索首页据此把列表顶回顶部。 */
@@ -46,14 +48,21 @@ internal fun SearchOverlay(
     }
 
     LaunchedEffect(effectiveSubmitted, ui.appliedFilters, ui.tab) {
-        if (effectiveSubmitted != null && ui.tab == 1) controller.ensureLiveRooms()
+        if (effectiveSubmitted == null) return@LaunchedEffect
+        if (ui.tab == 1) controller.ensureArticles()
+        if (ui.tab == 2) controller.ensureLiveRooms()
     }
 
     SearchRevealFrame(submitted, reveal, modifier) {
-        SearchOverlayContent(settings, submitted, query, ui, content, onPickKeyword, onOpenVideo, onOpenUser,
+        SearchOverlayContent(settings, submitted, query, ui, content, onPickKeyword,
+            SearchOpenActions(onOpenVideo, onOpenUser, onOpenArticle),
             onLoadMore = { scope.launch { controller.loadMore() } },
             onLoadMoreCategory = { page -> scope.launch {
-                if (page == 4) controller.loadMoreUsers() else if (page == 1) controller.loadMoreLiveRooms()
+                when (page) {
+                    5 -> controller.loadMoreUsers()
+                    2 -> controller.loadMoreLiveRooms()
+                    1 -> controller.loadMoreArticles()
+                }
             } },
             landingEntry = landingEntry,
             wideResultsBar = wideResultsBar)

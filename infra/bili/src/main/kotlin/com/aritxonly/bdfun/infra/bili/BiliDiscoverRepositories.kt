@@ -6,6 +6,9 @@ import com.aritxonly.bdfun.core.domain.PgcDiscoverRepository
 import com.aritxonly.bdfun.core.model.live.LiveCard
 import com.aritxonly.bdfun.core.model.live.LiveHome
 import com.aritxonly.bdfun.core.model.pgc.BangumiCard
+import com.aritxonly.bdfun.core.model.pgc.BangumiTimelineDay
+import com.aritxonly.bdfun.core.model.pgc.PgcFollowPage
+import com.aritxonly.bdfun.infra.bili.mapper.mergePgcTimelineDays
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -26,7 +29,7 @@ class BiliLiveDiscoverRepository(private val api: BiliBackend) : LiveDiscoverRep
 class BiliPgcDiscoverRepository(private val api: BiliBackend) : PgcDiscoverRepository {
     override suspend fun banners() = biliOutcome { api.pgcHomeBanners(com.aritxonly.bdfun.core.model.home.HomeChannel.Bangumi) }
 
-    override suspend fun following(page: Int): com.aritxonly.bdfun.core.common.Outcome<List<BangumiCard>> =
+    override suspend fun following(page: Int): com.aritxonly.bdfun.core.common.Outcome<PgcFollowPage> =
         biliOutcome { api.pgcFollowing(page) }
 
     override suspend fun recommend(page: Int): com.aritxonly.bdfun.core.common.Outcome<List<BangumiCard>> =
@@ -44,6 +47,16 @@ class BiliPgcDiscoverRepository(private val api: BiliBackend) : PgcDiscoverRepos
 
     override suspend fun seasonIntro(seasonId: Long): com.aritxonly.bdfun.core.common.Outcome<String> =
         biliOutcome { api.pgcSeasonIntroText(seasonId) }
+
+    /** 追番时间表：番剧 + 国创两份按天合并（与 PiliPlus 一致）。 */
+    override suspend fun timelineDays(): com.aritxonly.bdfun.core.common.Outcome<List<BangumiTimelineDay>> =
+        biliOutcome {
+            coroutineScope {
+                val bangumi = async { api.pgcTimelineDays(1) }
+                val guochuang = async { api.pgcTimelineDays(4) }
+                mergePgcTimelineDays(bangumi.await(), guochuang.await())
+            }
+        }
 }
 
 /** 影视追剧列表的 type（番剧是 1）。 */
@@ -60,7 +73,7 @@ private val CINEMA_SEASON_TYPES = listOf(2, 5, 3, 7)
 class BiliCinemaDiscoverRepository(private val api: BiliBackend) : CinemaDiscoverRepository {
     override suspend fun banners() = biliOutcome { api.pgcHomeBanners(com.aritxonly.bdfun.core.model.home.HomeChannel.Cinema) }
 
-    override suspend fun following(page: Int): com.aritxonly.bdfun.core.common.Outcome<List<BangumiCard>> =
+    override suspend fun following(page: Int): com.aritxonly.bdfun.core.common.Outcome<PgcFollowPage> =
         biliOutcome { api.pgcFollowing(page, type = CINEMA_FOLLOW_TYPE) }
 
     override suspend fun recommend(page: Int): com.aritxonly.bdfun.core.common.Outcome<List<BangumiCard>> =

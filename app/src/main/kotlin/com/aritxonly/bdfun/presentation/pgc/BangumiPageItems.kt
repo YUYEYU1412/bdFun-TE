@@ -52,7 +52,7 @@ internal fun LazyGridScope.bangumiFollowSection(
 ) {
     item(key = "pgc-follow", span = { GridItemSpan(maxLineSpan) }) {
         Column {
-            BangumiSectionTitle(title)
+            BangumiSectionTitle(if (state.followingTotal > 0) "$title ${state.followingTotal}" else title)
             if (state.following.isNotEmpty()) {
                 FullBleedRow(
                     sidePadding = sidePadding,
@@ -76,11 +76,6 @@ internal fun LazyGridScope.bangumiPageStateItems(
     state: BangumiPageStateHolder,
     scope: kotlinx.coroutines.CoroutineScope,
 ) {
-    if (state.cards.isEmpty() && state.loading) {
-        item(key = "pgc-loading", span = { GridItemSpan(maxLineSpan) }) {
-            com.aritxonly.teakui.chrome.TeakLoadingArea()
-        }
-    }
     state.error?.let { message ->
         if (state.cards.isNotEmpty()) return@let
         item(key = "pgc-error", span = { GridItemSpan(maxLineSpan) }) {

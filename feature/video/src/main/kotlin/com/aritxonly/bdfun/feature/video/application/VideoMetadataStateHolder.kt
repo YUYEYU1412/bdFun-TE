@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
+/** 章节：记录章节属于哪一集（cid），换集时旧章节立即作废。 */
+data class VideoChapterState(val cid: Long = 0, val chapters: List<VideoChapter> = emptyList())
+
 data class VideoMetadataState(
     val followers: Long = 0, val videos: Long = 0,
     val onlineCount: Long = 0, val onlineText: String = "",
@@ -17,8 +20,13 @@ data class VideoMetadataState(
     val subtitleCues: List<SubtitleCue> = emptyList(),
     val subtitleLoading: Boolean = false, val subtitleError: String? = null,
     val tags: List<VideoTag> = emptyList(),
-    val chapterCid: Long = 0, val chapters: List<VideoChapter> = emptyList(),
-)
+    /** 番剧详情页底部的「番剧推荐」；普通稿件为空。 */
+    val pgcRelated: List<com.aritxonly.bdfun.core.model.pgc.BangumiRecommendSeason> = emptyList(),
+    val chapter: VideoChapterState = VideoChapterState(),
+) {
+    val chapterCid: Long get() = chapter.cid
+    val chapters: List<VideoChapter> get() = chapter.chapters
+}
 
 class VideoMetadataStateHolder(private val repository: VideoMetadataRepository) {
     private val mutableState = MutableStateFlow(VideoMetadataState())
@@ -30,6 +38,7 @@ class VideoMetadataStateHolder(private val repository: VideoMetadataRepository) 
     private val subtitleCache = mutableMapOf<String, List<SubtitleCue>>()
     private var onlineRevision = 0L
     private var tagsRevision = 0L
+    private var pgcRelatedRevision = 0L
 
     suspend fun loadAuthor(mid: Long, loggedIn: Boolean, fallbackFollowed: Boolean, onRelation: (Boolean) -> Unit) {
         val version = ++authorRevision
@@ -55,6 +64,17 @@ class VideoMetadataStateHolder(private val repository: VideoMetadataRepository) 
         if (version == tagsRevision) mutableState.update { it.copy(tags = tags) }
     }
 
+    /** 番剧推荐：按 season_id 拉一次；换番/换版本后重新拉，失败保留空列表。 */
+    suspend fun loadPgcRelated(seasonId: Long) {
+        val version = ++pgcRelatedRevision
+        if (seasonId <= 0L) {
+            mutableState.update { it.copy(pgcRelated = emptyList()) }
+            return
+        }
+        val related = repository.pgcRelated(seasonId).valueOr(emptyList())
+        if (version == pgcRelatedRevision) mutableState.update { it.copy(pgcRelated = related) }
+    }
+
     suspend fun loadSubtitles(detail: VideoDetail, cid: Long) =
         loadSubtitles(SubtitlePage(detail.aid, cid, detail.bvid, detail.seasonId, detail.epId))
 
@@ -65,7 +85,7 @@ class VideoMetadataStateHolder(private val repository: VideoMetadataRepository) 
         // 换分 P 时立即清除旧轨道和内容，避免等待网络时显示上一集字幕。
         subtitleRevision++
         subtitleCache.clear()
-        mutableState.update { it.copy(chapterCid = cid, chapters = emptyList(), subtitles = emptyList(), selectedSubtitle = null, subtitleCues = emptyList(), subtitleLoading = true, subtitleError = null) }
+        mutableState.update { it.copy(chapter = VideoChapterState(cid), subtitles = emptyList(), selectedSubtitle = null, subtitleCues = emptyList(), subtitleLoading = true, subtitleError = null) }
         try {
             val chapters = async { repository.chapters(aid, cid).valueOr(emptyList()) }
             val result = repository.subtitles(page)
@@ -76,7 +96,7 @@ class VideoMetadataStateHolder(private val repository: VideoMetadataRepository) 
                     subtitleError = if (result is Outcome.Failure) "字幕列表加载失败" else null) }
             }
             val loadedChapters = chapters.await()
-            if (version == pageRevision) mutableState.update { it.copy(chapterCid = cid, chapters = loadedChapters) }
+            if (version == pageRevision) mutableState.update { it.copy(chapter = VideoChapterState(cid, loadedChapters)) }
         } finally {
             if (version == pageRevision) mutableState.update { it.copy(subtitleLoading = false) }
         }

@@ -16,3 +16,9 @@ data class BangumiCard(
     /** 一句话简介（番剧详情 subtitle/evaluate），头图副标题用；列表卡片不显示。 */
     val subtitle: String = "",
 )
+
+/** 追番 / 追剧列表的一页：卡片 + 总数（页面标题「最近追番 N」用）。 */
+data class PgcFollowPage(
+    val cards: List<BangumiCard> = emptyList(),
+    val total: Int = 0,
+)

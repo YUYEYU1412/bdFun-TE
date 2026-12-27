@@ -32,8 +32,14 @@ internal fun rememberSearchLinkSubmitter(
             } else {
                 scope.launch {
                     val route = holder.resolve(pending)
-                    if (route != null) navigateToVideoByBvid(context, route.bvid)
-                    else latestSearch.value(word)
+                    when {
+                        route is com.aritxonly.bdfun.core.navigation.Route.Video &&
+                            route.epId == 0L && route.seasonId == 0L && route.bvid.isNotBlank() ->
+                            navigateToVideoByBvid(context, route.bvid)
+                        route != null ->
+                            context.startActivity(com.aritxonly.bdfun.navigation.createRouteIntent(context, route))
+                        else -> latestSearch.value(word)
+                    }
                 }
             }
         }

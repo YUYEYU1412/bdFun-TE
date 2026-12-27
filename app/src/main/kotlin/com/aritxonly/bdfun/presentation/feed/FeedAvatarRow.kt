@@ -214,7 +214,7 @@ private fun LazyListScope.dynamicAvatarItems(
             onSelectUp(author.mid)
         }
     }
-    if (state.authorsLoading) item(key = "up-loading") { TeakLoading(size = 28.dp) }
+    if (state.authorsLoading) item(key = "up-loading") { com.aritxonly.teakui.chrome.TeakLoadingIndicator() }
     state.authorsError?.let { message ->
         item(key = "up-error") {
             Text(message, color = MiuixTheme.colorScheme.primary, fontSize = 12.sp,

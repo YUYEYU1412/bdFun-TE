@@ -224,6 +224,33 @@ class VideoDetailStateHolder(
         return true
     }
 
+    /**
+     * 切换同一部番的其他版本（TV 版 / 中配版 …）：按 season_id 取整季，
+     * 落到续看集或第一集，再按新集的 ep_id 重拉播放源与弹幕。
+     */
+    suspend fun switchPgcSeason(
+        seasonId: Long,
+        request: VideoStreamRequest,
+        onDetail: (VideoDetail) -> Unit,
+    ): Boolean {
+        if (seasonId <= 0L) return false
+        val selection = ++revision
+        streamRevision++
+        danmakuRevision++
+        val result = repository.pgcEpisode(0L, seasonId)
+        if (selection != revision || result !is Outcome.Success) return false
+        val detail = result.value
+        restoreDetail(detail)
+        onDetail(detail)
+        val next = request.copy(detail = detail, cid = detail.cid, durationSec = detail.duration)
+        if (!switchStream(next, reloadDanmaku = true)) return false
+        val stream = streamRevision
+        val related = if (detail.bvid.isBlank()) emptyList() else fetchRelated(detail.bvid)
+        if (selection != revision || stream != streamRevision) return false
+        restoreRelated(related)
+        return true
+    }
+
     private fun <T> Outcome<T>.valueOr(fallback: T): T = when (this) {
         is Outcome.Success -> value
         is Outcome.Failure -> fallback

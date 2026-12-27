@@ -8,7 +8,10 @@ import com.aritxonly.bdfun.feature.library.application.*
 
 internal val MODES = listOf("收藏", "历史", "稍后再看")
 internal data class LibraryScreenRequest(val loggedIn: Boolean, val owner: Long?, val fixedMode: Int? = null, val title: String = "收藏", val sessionRevision: Long = 0, val initialFolderId: Long = 0L)
-internal class LibraryNavigation(val onNeedLogin: () -> Unit, val onBack: () -> Unit, val onOpenVideo: (VideoItem) -> Unit)
+internal class LibraryNavigation(
+    val onNeedLogin: () -> Unit, val onBack: () -> Unit, val onOpenVideo: (VideoItem) -> Unit,
+    val onOpenHistory: (HistoryItem) -> Unit = {},
+)
 internal class LibraryDependencies(
     val createData: () -> LibraryStateHolder,
     val createInteraction: (kotlinx.coroutines.CoroutineScope, String) -> LibraryInteractionStateHolder,
@@ -47,4 +50,6 @@ internal class LibraryModeActions(
     /** 省略号与长按共用同一菜单；坐标用于锚定。 */
     val onVideoMenu: (VideoItem, androidx.compose.ui.geometry.Rect) -> Unit = { _, _ -> },
     val onHistoryCategory: (HistoryCategory) -> Unit = {},
+    /** 历史里的番剧/影视/直播/专栏：按类型跳转，不走普通视频播放页。 */
+    val onOpenHistory: (HistoryItem) -> Unit = {},
 )

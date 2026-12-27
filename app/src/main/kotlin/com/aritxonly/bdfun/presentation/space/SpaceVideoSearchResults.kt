@@ -8,7 +8,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.ui.SearchResultRow
-import com.aritxonly.bdfun.ui.TeakLoading
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Text
 import androidx.compose.material3.TextButton
@@ -37,7 +36,7 @@ internal fun ColumnScope.SpaceVideoSearchResults(runtime: SpaceScreenRuntime) {
         }
         if (state.loading) item(span = { GridItemSpan(maxLineSpan) }) {
             Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                TeakLoading(size = 32.dp)
+                com.aritxonly.teakui.chrome.TeakLoadingIndicator()
             }
         }
         if (!state.loading && state.videos.isEmpty() && state.message == null) item(span = { GridItemSpan(maxLineSpan) }) {

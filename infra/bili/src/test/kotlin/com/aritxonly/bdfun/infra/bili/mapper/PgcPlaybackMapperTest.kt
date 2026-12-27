@@ -79,4 +79,62 @@ class PgcPlaybackMapperTest {
         raw.remove("section")
         assertEquals(2, mapBangumiSeason(raw).episodes.size)
     }
+
+    @Test fun pgcInfoMapsSectionsMainCountAndEpisodeLabels() {
+        val season = season()
+        val detail = mapPgcVideoDetail(season, season.episodes.first()) { it }
+        val pgc = detail.pgc!!
+        assertEquals(43161L, pgc.seasonId)
+        assertEquals(3, pgc.seasonType)
+        // 纪录片不是番剧/国创，追番文案用「追剧」。
+        assertEquals("追剧", pgc.followVerb)
+        assertEquals(2, pgc.mainEpisodeCount)
+        assertEquals(listOf("特别企划"), pgc.sections.map { it.title })
+        assertEquals(1, pgc.sections.first().episodes.size)
+        assertFalse(pgc.followed)
+        // 选集卡片三段文案：短标题「第 1 话」/ 分集标题 / 限免角标。
+        val first = detail.episodes.first()
+        assertEquals("第 1 话", first.shortTitle)
+        assertEquals("微痕之下", first.subtitle)
+        assertEquals("限免", first.badge)
+    }
+
+    @Test fun followStateComesFromUserStatusNotUpInfoIsFollow() {
+        val raw = JSONObject(sample().toString())
+        raw.getJSONObject("up_info").put("is_follow", 1)
+        assertFalse(mapBangumiSeason(raw).userStatus.followed)
+        raw.put("user_status", JSONObject("""{"follow":1,"follow_status":2}"""))
+        assertTrue(mapBangumiSeason(raw).userStatus.followed)
+    }
+
+    @Test fun recommendSeasonsMapFromRelatedRecommend() {
+        val payload = JSONObject(
+            """
+            {
+              "season": [
+                {
+                  "season_id": 33415,
+                  "season_type": 1,
+                  "title": "名侦探柯南（中配）",
+                  "cover": "https://i0.hdslb.com/bfs/bangumi/a.png",
+                  "badge": "大会员",
+                  "new_ep": {"index_show": "更新至第1285话"},
+                  "rating": {"score": 8.8}
+                },
+                {"season_id": 0, "title": "无 id 跳过", "cover": "https://x/y.png"}
+              ]
+            }
+            """.trimIndent(),
+        )
+        val list = mapPgcRecommendSeasons(payload)
+        assertEquals(1, list.size)
+        val item = list.single()
+        assertEquals(33415L, item.seasonId)
+        assertEquals("名侦探柯南（中配）", item.title)
+        assertEquals("大会员", item.badge)
+        assertEquals("更新至第1285话", item.indexShow)
+        assertEquals("8.8", item.rating)
+        assertEquals(1, item.seasonType)
+        assertTrue(mapPgcRecommendSeasons(null).isEmpty())
+    }
 }

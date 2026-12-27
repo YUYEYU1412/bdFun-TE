@@ -57,7 +57,6 @@ import com.aritxonly.bdfun.feature.pgc.application.BangumiRankSection
 import com.aritxonly.bdfun.feature.pgc.application.BangumiRankStateHolder
 import com.aritxonly.bdfun.presentation.common.FullBleedRow
 import com.aritxonly.bdfun.ui.FeedCardShape
-import com.aritxonly.bdfun.ui.TeakLoading
 import com.aritxonly.bdfun.ui.rememberImageRequest
 import com.aritxonly.bdfun.ui.reuseMediaCardLayer
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -112,7 +111,7 @@ private fun RankSectionBlock(
             section.entries.isEmpty() && section.loading -> Box(
                 Modifier.fillMaxWidth().height(120.dp),
                 contentAlignment = Alignment.Center,
-            ) { TeakLoading(size = 28.dp) }
+            ) { com.aritxonly.teakui.chrome.TeakLoadingIndicator() }
 
             section.entries.isEmpty() -> RankErrorText(section.error ?: "暂无内容") {
                 holder.retrySection(index)

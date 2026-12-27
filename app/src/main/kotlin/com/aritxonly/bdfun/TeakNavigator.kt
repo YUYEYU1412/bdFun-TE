@@ -3,6 +3,11 @@ package com.aritxonly.bdfun
 import com.aritxonly.bdfun.navigation.createRouteIntent
 import com.aritxonly.bdfun.core.model.video.VideoDimension
 import com.aritxonly.bdfun.core.model.video.VideoItemExtras
+import com.aritxonly.bdfun.core.model.library.HistoryItem
+import com.aritxonly.bdfun.feature.library.application.HistoryCategory
+import com.aritxonly.bdfun.feature.library.application.historyCategory
+import com.aritxonly.bdfun.feature.library.application.toVideoItem
+import com.aritxonly.bdfun.presentation.pgc.openBangumi
 import android.content.Context
 import android.content.Intent
 import com.aritxonly.bdfun.core.navigation.Route
@@ -165,3 +170,54 @@ fun navigateToLiveRoom(context: Context, roomId: Long = 0L) {
     context.startActivity(Intent(context, LiveRoomActivity::class.java)
         .putExtra(LiveRoomActivity.EXTRA_ROOM_ID, roomId))
 }
+
+/** 打开专栏正文（cv 号）。 */
+fun navigateToArticle(context: Context, cvId: Long) {
+    if (cvId <= 0L) return
+    context.teakTapHaptic()
+    ArticleActivity.open(context, cvId)
+}
+
+/** 打开 opus 图文；接口若回退到 cv 文章，文章页内部会自动转成 cv 加载。 */
+fun navigateToOpusArticle(context: Context, opusId: String) {
+    if (opusId.isBlank()) return
+    context.teakTapHaptic()
+    ArticleActivity.openOpus(context, opusId)
+}
+
+/** 历史记录按业务类型跳转：番剧/影视进 PGC 详情，直播进直播间，专栏进文章页。 */
+fun openHistoryEntry(context: Context, entry: HistoryItem) {
+    when (entry.historyCategory()) {
+        HistoryCategory.Article -> {
+            val cvId = if (entry.business.equals("article-list", ignoreCase = true)) entry.cid else entry.aid
+            if (cvId > 0L) navigateToArticle(context, cvId)
+            else context.showToast("这条专栏记录缺少文章标识")
+        }
+        HistoryCategory.Live -> if (entry.liveStatus == 1) navigateToLiveRoom(context, entry.aid)
+            else context.showToast("直播未开播")
+        HistoryCategory.Bangumi, HistoryCategory.Cinema -> {
+            val seasonId = entry.historyKid.takeIf { it > 0L } ?: historySeasonId(entry.uri)
+            when {
+                seasonId > 0L -> openBangumi(context, seasonId, entry.epId)
+                entry.epId > 0L -> navigateToVideo(context, entry.toVideoItem())
+                entry.uri.isNotBlank() -> openInAppWebPage(context, entry.uri)
+                else -> context.showToast("无法打开这条记录")
+            }
+        }
+        else -> {
+            val bvid = entry.bvid.ifBlank {
+                if (entry.aid in 1L..Int.MAX_VALUE.toLong()) com.aritxonly.bdfun.data.BiliApi.aidToBvid(entry.aid) else ""
+            }
+            when {
+                bvid.isNotBlank() -> navigateToVideo(context, entry.toVideoItem().copy(bvid = bvid))
+                entry.uri.isNotBlank() -> openInAppWebPage(context, entry.uri)
+                else -> context.showToast("这条记录已失效")
+            }
+        }
+    }
+}
+
+private val historySeasonUri = Regex("/bangumi/play/ss(\\d+)")
+
+private fun historySeasonId(uri: String): Long =
+    historySeasonUri.find(uri)?.groupValues?.get(1)?.toLongOrNull() ?: 0L

@@ -26,6 +26,8 @@ class RouteJsonCodec {
                 put("navigation", messageNavigation(route.navigation))
             }
             is Route.Space -> { put("type", "space"); put("mid", route.mid); put("submissions", route.submissions) }
+            is Route.Live -> { put("type", "live"); put("roomId", route.roomId) }
+            is Route.Article -> { put("type", "article"); put("cvId", route.cvId); put("opusId", route.opusId) }
             is Route.PrivateChat -> {
                 put("type", "private-chat"); put("talkerId", route.talkerId); put("sessionType", route.sessionType)
                 put("name", route.name); put("avatar", route.avatar); put("unread", route.unread); put("maxSeqno", route.maxSeqno)
@@ -51,6 +53,8 @@ class RouteJsonCodec {
             "message-tools" -> Route.MessageTools(value.getString("kind"), value.optString("id"), value.optInt("settingType"),
                 value.optInt("count"), readMessageNavigation(value.getJSONObject("navigation")))
             "space" -> Route.Space(value.getLong("mid"), value.optBoolean("submissions", false))
+            "live" -> Route.Live(value.getLong("roomId"))
+            "article" -> Route.Article(value.optLong("cvId"), value.optString("opusId"))
             "private-chat" -> Route.PrivateChat(value.getLong("talkerId"), value.optInt("sessionType", 1),
                 value.optString("name"), value.optString("avatar"), value.optInt("unread"), value.optLong("maxSeqno"))
             "video" -> Route.Video(value.optString("bvid"), value.optLong("aid"),

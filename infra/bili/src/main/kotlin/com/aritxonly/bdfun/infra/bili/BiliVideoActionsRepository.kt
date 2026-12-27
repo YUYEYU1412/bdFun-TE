@@ -12,6 +12,8 @@ class BiliVideoActionsRepository(private val backend: BiliBackend) : VideoAction
     override suspend fun coin(aid: Long, count: Int, alsoLike: Boolean) =
         biliOutcome { backend.coinVideo(aid, count, alsoLike); Unit }
     override suspend fun follow(mid: Long, enabled: Boolean) = biliOutcome { backend.followUser(mid, enabled); Unit }
+    override suspend fun seasonFollow(seasonId: Long, enabled: Boolean) =
+        biliOutcome { backend.pgcFollowSeason(seasonId, enabled) }
     override suspend fun watchLater(aid: Long) = biliOutcome { backend.addWatchLater(aid) }
     override suspend fun videoFolders(aid: Long) = biliOutcome { backend.api.videoFolders(aid) }
     override suspend fun setFavorite(aid: Long, folderId: Long, enabled: Boolean) =

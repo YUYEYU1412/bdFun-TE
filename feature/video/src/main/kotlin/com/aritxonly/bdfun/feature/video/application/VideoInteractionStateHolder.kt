@@ -9,14 +9,20 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
+/** 关注状态：关注 UP 主（[up]）与追番/追剧（[season]）是两件事。 */
+data class VideoFollowState(val up: Boolean = false, val season: Boolean = false)
+
 data class VideoInteractionState(
     val detail: VideoDetail? = null,
     val liked: Boolean = false, val disliked: Boolean = false, val likeCount: Long = 0,
     val coined: Boolean = false, val coinCount: Long = 0,
     val favorited: Boolean = false, val favoriteCount: Long = 0, val shareCount: Long = 0,
-    val followed: Boolean = false,
+    val follow: VideoFollowState = VideoFollowState(),
     val favorites: VideoFavoriteState = VideoFavoriteState(), val busy: Boolean = false,
 ) {
+    val followed: Boolean get() = follow.up
+    /** 番剧/影视是否已追番（追番/追剧与关注 UP 主是两件事）。 */
+    val seasonFollowed: Boolean get() = follow.season
     val season get() = favorites.season
     val seasonFav get() = season.selected
     val seasonFavBusy get() = season.busy
@@ -55,7 +61,8 @@ class VideoInteractionStateHolder(private val repository: VideoActionsRepository
         seasonFavoriteRevision++
         mutableState.value = VideoInteractionState(
             detail, detail.liked, false, detail.like, detail.coined, detail.coin,
-            detail.favorited, detail.favorite, detail.share, detail.isFollowed,
+            detail.favorited, detail.favorite, detail.share,
+            follow = VideoFollowState(detail.isFollowed, detail.pgc?.followed == true),
         )
     }
 
@@ -116,7 +123,7 @@ class VideoInteractionStateHolder(private val repository: VideoActionsRepository
 
     fun relationToken(): Long = relationRevision
     fun restoreFollowed(value: Boolean, token: Long) {
-        if (token == relationRevision) mutableState.update { it.copy(followed = value) }
+        if (token == relationRevision) mutableState.update { it.copy(follow = it.follow.copy(up = value)) }
     }
 
     suspend fun loadFavorites() {
@@ -165,9 +172,22 @@ class VideoInteractionStateHolder(private val repository: VideoActionsRepository
 
     suspend fun toggleFollow(mid: Long): String? {
         relationRevision++
-        return optimistic({ it.copy(followed = !it.followed) },
+        return optimistic({ it.copy(follow = it.follow.copy(up = !it.followed)) },
             { repository.follow(mid, it.followed) },
             { if (it.followed) "关注成功" else "已取消关注" }, "操作失败")
+    }
+
+    /** 番剧/影视追番（追剧）：与关注 UP 主分开，调用 `/pgc/web/follow/add|del`。 */
+    suspend fun toggleSeasonFollow(): String? {
+        val current = mutableState.value
+        val pgc = current.detail?.pgc ?: return "番剧信息缺失"
+        if (pgc.seasonId <= 0L) return "番剧信息缺失"
+        val verb = pgc.followVerb
+        return optimistic(
+            { it.copy(follow = it.follow.copy(season = !it.seasonFollowed)) },
+            { repository.seasonFollow(pgc.seasonId, it.seasonFollowed) },
+            { if (it.seasonFollowed) "已$verb" else "已取消$verb" }, "操作失败",
+        )
     }
 
     private suspend fun optimistic(

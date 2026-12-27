@@ -3,6 +3,7 @@ package com.aritxonly.bdfun.presentation.popular
 import com.aritxonly.bdfun.ui.showToast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -21,6 +22,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
@@ -34,7 +36,6 @@ import com.aritxonly.bdfun.ui.LocalVideoCardMorphMenu
 import com.aritxonly.bdfun.ui.rememberVideoCardMorphMenuHandler
 import com.aritxonly.bdfun.ui.videoResultFooter
 import com.aritxonly.bdfun.ui.videoResultRows
-import com.aritxonly.bdfun.ui.videoResultSkeleton
 import com.aritxonly.teakui.chrome.TeakScrollContainer
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -67,6 +68,7 @@ internal fun PopularPage(
     PopularPageEffects(state)
 
     androidx.compose.runtime.CompositionLocalProvider(LocalVideoCardMorphMenu provides morphMenu) {
+        Box(Modifier.fillMaxSize()) {
         com.aritxonly.bdfun.feature.home.presentation.AppPullToRefresh(
             isRefreshing = state.refreshing,
             onRefresh = { scope.launch { state.refresh() } },
@@ -87,9 +89,6 @@ internal fun PopularPage(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    if (loading && videos.isEmpty()) {
-                        videoResultSkeleton(keyPrefix = "popular-skeleton")
-                    }
                     error?.let { message ->
                         if (videos.isEmpty()) {
                             item(key = "popular-error", span = { GridItemSpan(maxLineSpan) }) {
@@ -111,6 +110,12 @@ internal fun PopularPage(
                     videoResultFooter(loadingMore = loadingMore, end = end, colors = colors)
                 }
             }
+        }
+        if (loading && videos.isEmpty() && error == null) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                com.aritxonly.teakui.chrome.TeakLoadingIndicator(label = "正在加载…")
+            }
+        }
         }
     }
 }

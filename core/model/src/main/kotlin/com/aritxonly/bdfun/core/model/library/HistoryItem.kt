@@ -20,6 +20,14 @@ data class HistoryItem(
     val business get() = source.business
     val epId get() = source.epId
     val historyKid get() = source.historyKid
+    val uri get() = source.uri
+    val showTitle get() = source.showTitle
+    val liveStatus get() = source.liveStatus
+    val authorMid get() = source.authorMid
+    val badge get() = source.badge
+    val tagName get() = source.tagName
+    /** 列表 key / 批量选择 id：番剧、直播、专栏没有 bvid，用业务目标 id 组合。 */
+    val id: String get() = bvid.ifBlank { "${aid}_${cid}_${epId}" }
 }
 
 data class HistoryItemSource(
@@ -32,6 +40,16 @@ data class HistoryItemSource(
     val epId: Long = 0,
     /** 历史记录顶层 kid；剧集可能与 history.oid 不同。 */
     val historyKid: Long = 0,
+    /** 番剧 / 直播等条目的重定向链接，用于补全 season id 或兜底打开。 */
+    val uri: String = "",
+    /** 番剧 / 影视的单集标题（如「第8话 庆忌(下)」）。 */
+    val showTitle: String = "",
+    /** 直播状态：1 开播，0 未开播。 */
+    val liveStatus: Int = 0,
+    val authorMid: Long = 0,
+    /** 角标文案：专栏 / 直播中 / 国创 / 电影 等。 */
+    val badge: String = "",
+    val tagName: String = "",
 )
 
 data class HistoryVideoMetrics(val play: Int = 0, val danmaku: Int = 0, val isCharge: Boolean = false)

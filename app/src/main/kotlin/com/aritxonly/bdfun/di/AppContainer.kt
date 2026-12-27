@@ -259,6 +259,7 @@ internal class AppContainer(
             onDraftSaved = { draft -> if (draft.isEmpty()) privateChatDrafts.remove(key) else privateChatDrafts[key] = draft })
     }
     private val searchRepository = com.aritxonly.bdfun.infra.bili.BiliSearchRepository(api)
+    val articleRepository: ArticleRepository = com.aritxonly.bdfun.infra.bili.BiliArticleRepository(api)
     fun searchStateHolder() = com.aritxonly.bdfun.feature.search.application.SearchStateHolder(searchRepository)
     fun messageSessionsStateHolder(pageType: Int = 1): com.aritxonly.bdfun.feature.message.application.MessageSessionsStateHolder {
         val identity = sessionController.identity

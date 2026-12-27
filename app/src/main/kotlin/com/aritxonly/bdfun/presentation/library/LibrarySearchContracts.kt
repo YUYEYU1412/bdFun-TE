@@ -7,7 +7,7 @@ import com.aritxonly.bdfun.feature.library.application.*
 internal data class LibrarySearchContent(
     val title: String, val history: List<String>, val results: List<VideoItem>,
     val loading: Boolean, val error: String?,
-    val historyEntries: Map<Pair<String, Long>, HistoryItem>,
+    val historyEntries: Map<String, HistoryItem>,
 )
 internal class LibrarySearchActions(val onClearHistory: () -> Unit, val onSubmit: (String) -> Unit, val onBack: () -> Unit, val onOpenVideo: (VideoItem) -> Unit)
 internal class LibrarySearchEvents(private val state: LibrarySearchStateHolder, private val actions: LibrarySearchActions) {

@@ -10,8 +10,11 @@ internal fun mapSpaceArticles(data: JSONObject): List<SpaceArticle> =
     data.optJSONArray("articles").objects().mapNotNull { article ->
         val id = article.l("id")
         if (id <= 0L) return@mapNotNull null
+        // 空间图文接口封面在 origin_image_urls；旧版接口才给 covers / cover。
+        val origin = article.optJSONArray("origin_image_urls")?.optString(0).orEmpty()
         val covers = article.optJSONArray("covers")
         val cover = when {
+            origin.isNotBlank() -> origin
             covers != null && covers.length() > 0 -> covers.optString(0)
             else -> article.s("cover")
         }

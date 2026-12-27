@@ -17,7 +17,7 @@ internal fun LibraryScreenRoute(
     LibraryScreen(
         LibraryScreenRequest(owner != null, owner, fixedMode, title, AppGraph.session.identity.revision, initialFolderId),
         LibraryNavigation({ navigateToLogin(context) }, { (context as? android.app.Activity)?.finish() },
-            { navigateToVideo(context, it) }),
+            { navigateToVideo(context, it) }, { openHistoryEntry(context, it) }),
         AppGraph.libraryDependencies,
         searchOverlayHost = searchOverlayHost,
     )

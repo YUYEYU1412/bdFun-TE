@@ -16,8 +16,17 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 internal fun ActionSheetRow(label: String, enabled: Boolean = true, icon: ImageVector? = null, onClick: () -> Unit) {
     val colors = MiuixTheme.colorScheme
-    Row(Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick)
-        .padding(horizontal = 18.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+    // 与全 App 其余点击项一致：不要 Material 水波纹，只保留轻触感。
+    val tapFeedback = com.aritxonly.teakui.theme.rememberTeakTapFeedback()
+    Row(
+        Modifier.fillMaxWidth()
+            .clickable(interactionSource = null, indication = null, enabled = enabled) {
+                tapFeedback()
+                onClick()
+            }
+            .padding(horizontal = 18.dp, vertical = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         if (icon != null) {
             Icon(icon, null, Modifier.size(24.dp), tint = colors.onSurfaceContainer)
             Spacer(Modifier.width(14.dp))

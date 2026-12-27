@@ -1,6 +1,7 @@
 package com.aritxonly.bdfun.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +14,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -39,6 +41,7 @@ internal fun LibrarySearchResults(
     TrackTeakPageScroll(gridState)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= 600.dp
+        Box(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
             state = gridState,
             columns = if (wide) BoundedVideoGridCells(280.dp, 420.dp) else GridCells.Fixed(1),
@@ -52,9 +55,6 @@ internal fun LibrarySearchResults(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            if (loading && results.isEmpty()) {
-                videoResultSkeleton(keyPrefix = "library-search-skeleton")
-            }
             videoResultRows(
                 videos = results,
                 historyEntries = content.historyEntries,
@@ -85,6 +85,12 @@ internal fun LibrarySearchResults(
                     )
                 }
             }
+        }
+        if (loading && results.isEmpty()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                com.aritxonly.teakui.chrome.TeakLoadingIndicator(label = "正在加载…")
+            }
+        }
         }
     }
 }

@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.aritxonly.bdfun.feature.mine.application.*
+import com.aritxonly.bdfun.feature.library.application.HistoryCategory
+import com.aritxonly.bdfun.feature.library.application.historyCategory
 import com.aritxonly.bdfun.feature.library.application.historyProgress
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -139,8 +141,12 @@ private fun MineVideoPreviews(section: MinePreviewSection, history: Boolean, nav
         itemsIndexed(section.entries, key = { index, entry -> "${entry.bvid}-$index" }) { index, entry ->
             val video = videos.getOrNull(index) ?: entry.mineVideo(history)
             Column(Modifier.width(width).reuseMediaCardLayer().clickable(interactionSource = null, indication = null) {
-                prepareQueue(videos, video.bvid)
-                navigation.onOpenVideo(video)
+                if (history && entry.historyCategory() != HistoryCategory.Video) {
+                    navigation.onOpenHistoryEntry(entry)
+                } else {
+                    prepareQueue(videos, video.bvid)
+                    navigation.onOpenVideo(video)
+                }
             },
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp))
@@ -148,7 +154,7 @@ private fun MineVideoPreviews(section: MinePreviewSection, history: Boolean, nav
                     AsyncImage(rememberImageRequest(entry.cover), null, contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize())
                     VideoChargeBadge(video.isCharge)
-                    val progress = if (history) entry.historyProgress() else null
+                    val progress = if (history && (entry.duration > 0 || entry.progress != 0)) entry.historyProgress() else null
                     if (progress != null || entry.duration > 0) {
                         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(30.dp)
                             .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.65f)))))

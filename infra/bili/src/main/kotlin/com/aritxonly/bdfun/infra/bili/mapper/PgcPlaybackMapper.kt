@@ -2,16 +2,24 @@ package com.aritxonly.bdfun.infra.bili.mapper
 
 import com.aritxonly.bdfun.core.common.biliImageThumbUrl
 import com.aritxonly.bdfun.core.model.pgc.BangumiEpisode
+import com.aritxonly.bdfun.core.model.pgc.BangumiEpisodeMeta
 import com.aritxonly.bdfun.core.model.pgc.BangumiSeason
+import com.aritxonly.bdfun.core.model.pgc.BangumiSeasonMeta
+import com.aritxonly.bdfun.core.model.pgc.BangumiSeasonRef
+import com.aritxonly.bdfun.core.model.pgc.BangumiSection
 import com.aritxonly.bdfun.core.model.pgc.BangumiStat
 import com.aritxonly.bdfun.core.model.pgc.BangumiUpInfo
 import com.aritxonly.bdfun.core.model.pgc.BangumiUserStatus
+import com.aritxonly.bdfun.core.model.video.PgcDetailInfo
+import com.aritxonly.bdfun.core.model.video.PgcSeasonRef
+import com.aritxonly.bdfun.core.model.video.PgcSection
 import com.aritxonly.bdfun.core.model.video.VideoDetail
 import com.aritxonly.bdfun.core.model.video.VideoDetailCounts
 import com.aritxonly.bdfun.core.model.video.VideoDetailInfo
 import com.aritxonly.bdfun.core.model.video.VideoDetailInteraction
 import com.aritxonly.bdfun.core.model.video.VideoDetailOwner
 import com.aritxonly.bdfun.core.model.video.VideoEpisode
+import com.aritxonly.bdfun.core.model.video.VideoEpisodeLabel
 import com.aritxonly.bdfun.infra.bili.biliAvatar as avatar
 import com.aritxonly.bdfun.infra.bili.biliImage as image
 import org.json.JSONObject
@@ -19,25 +27,28 @@ import org.json.JSONObject
 /**
  * `/pgc/view/web/season` 的 result → BangumiSeason。
  *
- * 字段来自 2026-11-19 的真实响应（匿名请求 season_id=33378、38867）：
- * episodes[].ep_id/aid/cid/bvid/title/long_title/show_title/cover/duration/pub_time/stat，
- * 预告花絮在 `section[]`（不是 `sections`），每项有 title + episodes；
- * 统计在 stat.{views,danmakus,likes,coins,favorite,share,reply}；
- * 出品方在 up_info.{mid,uname,avatar,is_follow}。
+ * 字段来自真实响应（season_id=33378 / 33415 名侦探柯南、318350 跨年晚会、43161 纪录片）：
+ * episodes[] 是正片，`section[]` 是 OP/ED/SP/花絮等模块（每项 title + episodes）；
+ * `seasons[]` 是同一部番的其他版本（TV 版 / 中配版 …）；
+ * 统计在 stat.{views,danmakus,likes,coins,favorite,share,reply,follow_text}；
+ * 出品方在 up_info.{mid,uname,avatar,follower}（综艺等类型可能没有 up_info）；
+ * 追番状态在 user_status.{follow,follow_status}，进度在 user_status.progress.last_ep_id。
  */
 internal fun mapBangumiSeason(result: JSONObject): BangumiSeason {
     val main = result.optJSONArray("episodes").objects().mapNotNull { it.toEpisode("正片") }
-    val extra = ArrayList<BangumiEpisode>()
+    val sections = ArrayList<BangumiSection>()
     // 真实响应里 key 是 section；保留 sections 兜底，兼容旧缓存/结构探针。
-    val sections = result.optJSONArray("section") ?: result.optJSONArray("sections")
-    sections.objects().forEach { section ->
+    val rawSections = result.optJSONArray("section") ?: result.optJSONArray("sections")
+    rawSections.objects().forEach { section ->
         val title = section.s("title").ifBlank { "其他" }
-        section.optJSONArray("episodes").objects().forEach { item ->
-            item.toEpisode(title)?.let(extra::add)
-        }
+        val episodes = section.optJSONArray("episodes").objects().mapNotNull { it.toEpisode(title) }
+        if (episodes.isNotEmpty()) sections += BangumiSection(title, episodes)
     }
     val stat = result.optJSONObject("stat")
     val up = result.optJSONObject("up_info")
+    val newEp = result.optJSONObject("new_ep")
+    val publish = result.optJSONObject("publish")
+    val userStatus = result.optJSONObject("user_status")
     return BangumiSeason(
         seasonId = result.l("season_id"),
         title = result.s("title").ifBlank { result.s("season_title") },
@@ -45,7 +56,7 @@ internal fun mapBangumiSeason(result: JSONObject): BangumiSeason {
         rating = result.optJSONObject("rating")?.s("score").orEmpty(),
         evaluate = result.s("evaluate"),
         subtitle = result.s("subtitle"),
-        episodes = dedupeById(main + extra),
+        episodes = dedupeById(main + sections.flatMap { it.episodes }),
         type = result.optInt("type", 0),
         stat = BangumiStat(
             play = stat?.l("views") ?: 0L,
@@ -60,14 +71,40 @@ internal fun mapBangumiSeason(result: JSONObject): BangumiSeason {
             mid = up?.l("mid") ?: 0L,
             name = up?.s("uname").orEmpty(),
             avatar = up?.s("avatar").orEmpty(),
+            follower = up?.l("follower") ?: 0L,
+            isFollowed = (up?.optInt("is_follow", 0) ?: 0) == 1,
         ),
         userStatus = BangumiUserStatus(
-            // up_info.is_follow 是「是否关注出品方」；番剧追番状态在 user_status，这里不混用。
-            followed = (up?.optInt("is_follow", 0) ?: 0) == 1,
+            // 追番状态在 user_status.follow（1 已追番）/ follow_status（2 已追番）；
+            // up_info.is_follow 是「是否关注出品方」，不是追番。
+            followed = (userStatus?.optInt("follow", 0) ?: 0) == 1 ||
+                (userStatus?.optInt("follow_status", 0) ?: 0) == 2,
             // 登录时 season 会带观看进度；未看过/未登录为 0。
-            lastEpId = result.optJSONObject("user_status")
-                ?.optJSONObject("progress")?.l("last_ep_id") ?: 0L,
+            lastEpId = userStatus?.optJSONObject("progress")?.l("last_ep_id") ?: 0L,
         ),
+        meta = BangumiSeasonMeta(
+            mainEpisodeCount = main.size,
+            sections = sections,
+            seasons = result.optJSONArray("seasons").objects().mapNotNull { it.toSeasonRef() },
+            newEpTitle = newEp?.s("title").orEmpty(),
+            newEpDesc = newEp?.s("desc").orEmpty(),
+            isFinished = (publish?.optInt("is_finish", 0) ?: 0) == 1,
+            pubTimeShow = publish?.s("pub_time_show").orEmpty(),
+            followText = stat?.s("follow_text").orEmpty(),
+        ),
+    )
+}
+
+/** 同一部番的其他版本（TV 版 / 中配版 / 剧场版 …）。 */
+private fun JSONObject.toSeasonRef(): BangumiSeasonRef? {
+    val seasonId = l("season_id").takeIf { it > 0L } ?: return null
+    val title = s("season_title").ifBlank { s("title") }.ifBlank { return null }
+    return BangumiSeasonRef(
+        seasonId = seasonId,
+        title = title,
+        cover = biliImageThumbUrl(s("cover"), 320),
+        badge = s("badge"),
+        indexShow = optJSONObject("new_ep")?.s("index_show").orEmpty(),
     )
 }
 
@@ -91,8 +128,6 @@ private fun JSONObject.toEpisode(sectionTitle: String): BangumiEpisode? {
         longTitle = s("long_title"),
         cover = biliImageThumbUrl(s("cover"), 320),
         durationMs = l("duration"),
-        sectionTitle = sectionTitle,
-        showTitle = s("show_title"),
         stat = BangumiStat(
             play = stat?.l("play") ?: 0L,
             danmaku = stat?.l("danmakus") ?: 0L,
@@ -101,6 +136,7 @@ private fun JSONObject.toEpisode(sectionTitle: String): BangumiEpisode? {
             reply = stat?.l("reply") ?: 0L,
         ),
         pubTime = l("pub_time"),
+        meta = BangumiEpisodeMeta(sectionTitle, s("show_title"), s("badge")),
     )
 }
 
@@ -125,6 +161,7 @@ internal fun mapPgcVideoDetail(
     val stat = season.stat
     // 存储的是列表缩略图（@320w）；播放器封面要从原图重新按 1200w 取，不能继承缩略尺寸。
     val detailCover = episode.cover.ifBlank { season.cover }.substringBefore('@')
+    val episodeItems = season.episodes.map { it.toVideoEpisode() }
     return VideoDetail(
         bvid = episode.bvid,
         aid = episode.aid,
@@ -151,28 +188,81 @@ internal fun mapPgcVideoDetail(
             duration = (episode.durationMs / 1000L).toInt(),
             cid = episode.cid,
             tname = pgcTypeLabel(season.type),
-            // PGC 没有「分 P」；剧集统一走合集列表，避免同一个视频出现两种选集入口。
+            // PGC 没有「分 P」；剧集统一走选集，避免同一个视频出现两种选集入口。
             pages = emptyList(),
-            episodes = season.episodes.map { item ->
-                VideoEpisode(
-                    bvid = item.bvid,
-                    aid = item.aid,
-                    cid = item.cid,
-                    title = item.displayName,
-                    cover = item.cover,
-                    duration = (item.durationMs / 1000L).toInt(),
-                    play = item.stat.play,
-                    danmaku = item.stat.danmaku,
-                    pubdate = item.pubTime,
-                    epId = item.epId,
-                )
-            },
+            episodes = episodeItems,
             seasonTitle = season.title,
             epId = episode.epId,
             seasonId = season.seasonId,
         ),
-        interaction = VideoDetailInteraction(isFollowed = season.userStatus.followed),
+        interaction = VideoDetailInteraction(isFollowed = season.up.isFollowed),
+        pgc = PgcDetailInfo(
+            seasonId = season.seasonId,
+            seasonType = season.type,
+            followed = season.userStatus.followed,
+            newEpTitle = season.newEpTitle,
+            newEpDesc = season.newEpDesc,
+            isFinished = season.isFinished,
+            pubTimeShow = season.pubTimeShow,
+            followText = season.followText,
+            mainEpisodeCount = season.mainEpisodeCount,
+            seasons = season.seasons.map { PgcSeasonRef(it.seasonId, it.title, it.badge, it.indexShow) },
+            // 正片为空时（如未开播的综艺）section 就是全部内容，已经进选集列表，不再重复当模块展示。
+            sections = if (season.mainEpisodeCount > 0) {
+                season.sections.map { section ->
+                    PgcSection(section.title, section.episodes.map { it.toVideoEpisode() })
+                }
+            } else emptyList(),
+            lastEpId = season.userStatus.lastEpId,
+        ),
     )
+}
+
+private fun BangumiEpisode.toVideoEpisode(): VideoEpisode = VideoEpisode(
+    bvid = bvid,
+    aid = aid,
+    cid = cid,
+    title = displayName,
+    cover = cover,
+    duration = (durationMs / 1000L).toInt(),
+    play = stat.play,
+    danmaku = stat.danmaku,
+    pubdate = pubTime,
+    epId = epId,
+    label = VideoEpisodeLabel(
+        shortTitle = episodeShortTitle(title, displayName),
+        subtitle = longTitle,
+        badge = badge,
+    ),
+)
+
+/** 选集卡片第一行：正片是「第 1285 话」，其他类型/花絮用接口短标题。 */
+internal fun episodeShortTitle(title: String, fallback: String): String = when {
+    title.isBlank() -> fallback
+    title.all { it.isDigit() } -> "第 $title 话"
+    else -> title
+}
+
+/** 「番剧推荐」：`/pgc/web/recommend/related/recommend` 的 result.season。 */
+internal fun mapPgcRecommendSeasons(result: JSONObject?): List<com.aritxonly.bdfun.core.model.pgc.BangumiRecommendSeason> {
+    val list = result?.optJSONArray("season") ?: return emptyList()
+    val out = ArrayList<com.aritxonly.bdfun.core.model.pgc.BangumiRecommendSeason>(list.length())
+    for (index in 0 until list.length()) {
+        val item = list.optJSONObject(index) ?: continue
+        val seasonId = item.l("season_id").takeIf { it > 0L } ?: continue
+        val title = item.s("title").ifBlank { continue }
+        val cover = item.s("cover").ifBlank { continue }
+        out += com.aritxonly.bdfun.core.model.pgc.BangumiRecommendSeason(
+            seasonId = seasonId,
+            title = title,
+            cover = biliImageThumbUrl(cover, 480),
+            badge = item.s("badge"),
+            indexShow = item.optJSONObject("new_ep")?.s("index_show").orEmpty(),
+            rating = item.optJSONObject("rating")?.s("score").orEmpty(),
+            seasonType = item.optInt("season_type", 0),
+        )
+    }
+    return out
 }
 
 private fun pgcTypeLabel(type: Int): String = when (type) {

@@ -96,7 +96,11 @@ internal fun LibraryPagerPage(
                 runtime.dependencies.localCollection.clear()
                 runtime.dependencies.playbackQueue.set(items, bvid, title, libraryAutoContinue(context, mode))
             },
-            onHistoryCategory = runtime.interaction::setHistoryCategory,
+            onHistoryCategory = { category ->
+                runtime.interaction.setHistoryCategory(category)
+                runtime.loadHistoryCategory(category)
+            },
+            onOpenHistory = runtime.navigation.onOpenHistory,
             onPrepareCollection = { items, bvid, title ->
                 runtime.dependencies.playbackQueue.set(items, bvid, title, libraryAutoContinue(context, mode))
                 runtime.dependencies.localCollection.set(bvid, items, title)
@@ -141,7 +145,7 @@ internal fun LibrarySearchOverlay(
         }
     }
     val historyEntries = remember(mode, data.history.entries) {
-        if (mode == 1) data.history.entries.associateBy { it.bvid to it.cid } else emptyMap()
+        if (mode == 1) data.history.entries.associateBy { it.id } else emptyMap()
     }
     LibrarySearchPage(
         LibrarySearchContent(
@@ -150,17 +154,22 @@ internal fun LibrarySearchOverlay(
         ),
         // 搜索结果里点开的视频同样先准备队列，否则播完没有下一集可连。
         LibrarySearchActions(interaction::clearSearchHistory, interaction::submitQuery, interaction::closeSearch) { video ->
-            val title = when (mode) { 0 -> data.favorites.folders.getOrNull(data.favorites.index)?.title ?: "收藏"; 2 -> "稍后再看"; else -> "" }
-            val queue = when (mode) {
-                0 -> data.favorites.videos
-                2 -> data.watchLater.map { it.toVideoItem() }
-                else -> results
+            val entry = if (mode == 1) data.history.entries.firstOrNull { it.id == video.rowKey } else null
+            if (entry != null && entry.historyCategory() != HistoryCategory.Video) {
+                runtime.navigation.onOpenHistory(entry)
+            } else {
+                val title = when (mode) { 0 -> data.favorites.folders.getOrNull(data.favorites.index)?.title ?: "收藏"; 2 -> "稍后再看"; else -> "" }
+                val queue = when (mode) {
+                    0 -> data.favorites.videos
+                    2 -> data.watchLater.map { it.toVideoItem() }
+                    else -> results
+                }
+                runtime.dependencies.playbackQueue.set(queue, video.bvid, title, libraryAutoContinue(context, mode))
+                if (title.isNotEmpty()) runtime.dependencies.localCollection.set(video.bvid, queue, title)
+                else runtime.dependencies.localCollection.clear()
+                if (mode == 0) runtime.completeFavoritePlaylist(video.bvid, title)
+                runtime.navigation.onOpenVideo(video)
             }
-            runtime.dependencies.playbackQueue.set(queue, video.bvid, title, libraryAutoContinue(context, mode))
-            if (title.isNotEmpty()) runtime.dependencies.localCollection.set(video.bvid, queue, title)
-            else runtime.dependencies.localCollection.clear()
-            if (mode == 0) runtime.completeFavoritePlaylist(video.bvid, title)
-            runtime.navigation.onOpenVideo(video)
         },
         windowAlpha = windowAlpha,
         maskAlpha = maskAlpha,

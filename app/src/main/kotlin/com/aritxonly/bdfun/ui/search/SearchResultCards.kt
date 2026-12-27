@@ -104,6 +104,8 @@ internal data class SearchCoverOptions(
     val history: com.aritxonly.bdfun.feature.library.application.HistoryProgress? = null,
     val viewedAt: Long = 0L,
     val isSubmission: Boolean = false,
+    /** 历史里的番剧/直播/专栏没有进度可显示，改在封面右下角展示类型角标。 */
+    val badge: String? = null,
 )
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -155,7 +157,7 @@ internal fun SearchResultRow(
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        SearchVideoCover(video, coverWidth, coverHeight, coverOptions.onColor, coverOptions.history, coverOptions.isSubmission)
+        SearchVideoCover(video, coverWidth, coverHeight, coverOptions.onColor, coverOptions.history, coverOptions.isSubmission, coverOptions.badge)
         Spacer(Modifier.width(10.dp))
         Box(Modifier.weight(1f).heightIn(min = coverHeight)) {
             SearchResultInfo(
@@ -241,6 +243,7 @@ internal fun SearchVideoCover(
     onCoverColor: ((Color) -> Unit)? = null,
     historyProgress: com.aritxonly.bdfun.feature.library.application.HistoryProgress? = null,
     isSubmission: Boolean = false,
+    badge: String? = null,
 ) {
     val colors = MiuixTheme.colorScheme
     Box(
@@ -267,8 +270,9 @@ internal fun SearchVideoCover(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(30.dp)
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.65f))))
         )
-        if (historyProgress == null && !isSubmission) GridCoverMetrics(video, reserveMeta = false, scale = 0.85f)
-        val time = historyProgress?.label ?: if (isSubmission && video.duration > 0) formatDuration(video.duration) else null
+        if (historyProgress == null && !isSubmission && badge == null) GridCoverMetrics(video, reserveMeta = false, scale = 0.85f)
+        val time = historyProgress?.label ?: badge
+            ?: if (isSubmission && video.duration > 0) formatDuration(video.duration) else null
         if (time != null) {
             Text(
                 text = time,

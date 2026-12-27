@@ -4,6 +4,7 @@ import com.aritxonly.bdfun.core.common.Outcome
 import com.aritxonly.bdfun.core.model.pgc.SearchPgcItem
 import com.aritxonly.bdfun.core.model.user.SearchUser
 import com.aritxonly.bdfun.core.model.video.VideoItem
+import com.aritxonly.bdfun.core.model.article.SearchArticleItem
 
 data class SearchRequest(
     val keyword: String, val order: String, val duration: Int,
@@ -35,4 +36,7 @@ interface SearchRepository {
     suspend fun videos(request: SearchRequest): Outcome<List<VideoItem>>
     /** 番剧/影视搜索；[bangumi] 为 true 用 media_bangumi，否则 media_ft。 */
     suspend fun pgc(keyword: String, bangumi: Boolean, page: Int = 1): Outcome<List<SearchPgcItem>>
+    /** 专栏搜索（search_type=article）。 */
+    suspend fun articles(keyword: String, page: Int = 1): Outcome<List<SearchArticleItem>> =
+        Outcome.Success(emptyList())
 }

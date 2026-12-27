@@ -19,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.data.SearchUser
 import com.aritxonly.bdfun.data.VideoItem
+import com.aritxonly.bdfun.core.model.article.SearchArticleItem
+import com.aritxonly.bdfun.feature.search.application.SearchUiState
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -26,9 +28,11 @@ internal fun SearchResultList(
     page: Int, presentation: SearchResultsPresentation,
     content: com.aritxonly.bdfun.feature.search.application.SearchUiState,
     onOpenVideo: (VideoItem) -> Unit, onOpenUser: (SearchUser) -> Unit,
+    onOpenArticle: (SearchArticleItem) -> Unit = {},
     onLoadMore: () -> Unit = {},
     onLoadMoreUsers: () -> Unit = {},
     onLoadMoreLive: () -> Unit = {},
+    onLoadMoreArticles: () -> Unit = {},
 ) {
     val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
     val pageColors = MiuixTheme.colorScheme
@@ -37,25 +41,32 @@ internal fun SearchResultList(
     val loadMore by androidx.compose.runtime.rememberUpdatedState(onLoadMore)
     val loadMoreLive by androidx.compose.runtime.rememberUpdatedState(onLoadMoreLive)
     val loadMoreUsers by androidx.compose.runtime.rememberUpdatedState(onLoadMoreUsers)
-    if (page == 0 || page == 1 || page == 4) {
+    val loadMoreArticles by androidx.compose.runtime.rememberUpdatedState(onLoadMoreArticles)
+    if (page == 0 || page == 1 || page == 2 || page == 5) {
         LaunchedEffect(listState, page) {
             snapshotFlow {
                 val layout = listState.layoutInfo
                 Triple(layout.visibleItemsInfo.lastOrNull()?.index ?: -1, layout.totalItemsCount,
-                    (when (page) { 0 -> currentContent.results.size; 4 -> currentContent.users.size; else -> currentContent.live.rooms.size }) to (if (page == 1) currentContent.live.loading || currentContent.live.error != null else currentContent.loading))
+                    pageSize(page, currentContent) to pageLoading(page, currentContent))
             }.collect { (last, total, data) ->
                 val (size, loading) = data
                 if (!loading && size > 0 && total > 0 && last >= total - 4) {
-                    when (page) { 0 -> loadMore(); 4 -> loadMoreUsers(); else -> loadMoreLive() }
+                    when (page) {
+                        0 -> loadMore()
+                        1 -> loadMoreArticles()
+                        2 -> loadMoreLive()
+                        else -> loadMoreUsers()
+                    }
                 }
             }
         }
     }
     val firstLoading = when (page) {
         0 -> content.loading && !content.loadedOnce
-        1 -> !content.live.loaded && content.live.error == null && content.live.rooms.isEmpty()
-        2 -> content.pgc.loading && content.pgc.bangumi.isEmpty()
-        3 -> content.pgc.loading && content.pgc.films.isEmpty()
+        1 -> !content.articles.loaded && content.articles.error == null && content.articles.items.isEmpty()
+        2 -> !content.live.loaded && content.live.error == null && content.live.rooms.isEmpty()
+        3 -> content.pgc.loading && content.pgc.bangumi.isEmpty()
+        4 -> content.pgc.loading && content.pgc.films.isEmpty()
         else -> content.loading && content.users.isEmpty()
     }
     if (firstLoading) {
@@ -66,7 +77,7 @@ internal fun SearchResultList(
     }
     TeakScrollContainer(listState, Modifier.fillMaxSize()) {
     LazyVerticalGrid(
-        columns = if (wide) BoundedVideoGridCells(280.dp, 420.dp) else GridCells.Fixed(if (page == 1) 2 else 1),
+        columns = if (wide) BoundedVideoGridCells(280.dp, 420.dp) else GridCells.Fixed(if (page == 2) 2 else 1),
         state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -87,12 +98,26 @@ internal fun SearchResultList(
                 searchVideoResultItems(content, pageColors, onOpenVideo)
                 searchVideoPageFooter(content, pageColors)
             }
-            1 -> searchLiveResultItems(content, pageColors, onLoadMoreLive)
-            2 -> searchPgcResultItems(content.pgc.bangumi, content, pageColors, "番剧")
-            3 -> searchPgcResultItems(content.pgc.films, content, pageColors, "影视")
+            1 -> searchArticleResultItems(content.articles, pageColors, onOpenArticle)
+            2 -> searchLiveResultItems(content, pageColors, onLoadMoreLive)
+            3 -> searchPgcResultItems(content.pgc.bangumi, content, pageColors, "番剧")
+            4 -> searchPgcResultItems(content.pgc.films, content, pageColors, "影视")
             else -> searchUserResultItems(content, pageColors, onOpenUser)
         }
 
     }
     }
+}
+
+private fun pageSize(page: Int, content: SearchUiState): Int = when (page) {
+    0 -> content.results.size
+    1 -> content.articles.items.size
+    2 -> content.live.rooms.size
+    else -> content.users.size
+}
+
+private fun pageLoading(page: Int, content: SearchUiState): Boolean = when (page) {
+    1 -> content.articles.loading || content.articles.error != null
+    2 -> content.live.loading || content.live.error != null
+    else -> content.loading
 }

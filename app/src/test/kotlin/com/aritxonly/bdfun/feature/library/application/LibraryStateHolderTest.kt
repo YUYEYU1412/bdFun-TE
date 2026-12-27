@@ -62,6 +62,13 @@ class LibraryStateHolderTest {
         override suspend fun history(max: Long, viewAt: Long, business: String): Outcome<HistoryPage> {
             requestedCursor = Triple(max, viewAt, business); return Outcome.Success(history)
         }
+        val historyTypes = mutableListOf<String>()
+        var historyPages: ((String, Long, Long, String) -> Outcome<HistoryPage>)? = null
+        override suspend fun historyByType(type: String, max: Long, viewAt: Long, business: String): Outcome<HistoryPage> {
+            historyTypes += type
+            return historyPages?.invoke(type, max, viewAt, business)
+                ?: super.historyByType(type, max, viewAt, business)
+        }
         override suspend fun enrich(items: List<HistoryItem>) = Outcome.Failure(AppError.Network("offline"))
         override suspend fun watchLater() = Outcome.Success(later)
         override suspend fun removeFavorite(aid: Long, folderId: Long): Outcome<Boolean> {
@@ -230,6 +237,29 @@ class LibraryStateHolderTest {
         assertEquals(Triple(10L, 20L, "archive"), source.requestedCursor)
         assertFalse(holder.state.value.history.hasMore)
         assertEquals(1, holder.state.value.history.entries.size)
+    }
+
+    @Test fun historyCategoryUsesServerTypeAndScansPgcPagesWithinLimit() = runBlocking {
+        val source = Fake()
+        source.historyPages = { type, max, _, _ ->
+            when (type) {
+                "article" -> Outcome.Success(HistoryPage(listOf(history(1, "article")), 1, 1, "article", false))
+                else -> if (max == 0L) Outcome.Success(HistoryPage((1L..20L).map { history(it, "archive") }, 20, 20, "archive", true))
+                else Outcome.Success(HistoryPage(listOf(history(21, "pgc")), 21, 21, "pgc", false))
+            }
+        }
+        val holder = LibraryStateHolder(source)
+        holder.loadHistory(HistoryCategory.Article)
+        assertEquals(listOf("article"), source.historyTypes)
+        assertEquals(listOf("BV1"), holder.state.value.history.entries.map { it.bvid })
+        assertEquals(HistoryCategory.Article, holder.state.value.history.category)
+        holder.loadHistory(HistoryCategory.Article)
+        assertEquals(listOf("article"), source.historyTypes)
+        holder.loadHistory(HistoryCategory.Cinema)
+        assertEquals(listOf("article", "all", "all"), source.historyTypes)
+        assertEquals(21, holder.state.value.history.entries.size)
+        assertTrue(holder.state.value.history.entries.any { it.bvid == "BV21" })
+        assertFalse(holder.state.value.history.hasMore)
     }
 
     @Test fun staleFolderResponseCannotReplaceNewSelection() = runBlocking {

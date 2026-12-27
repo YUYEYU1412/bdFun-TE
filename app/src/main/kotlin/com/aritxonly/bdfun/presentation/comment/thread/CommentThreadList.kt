@@ -64,7 +64,7 @@ private fun CommentThreadItems(render: CommentThreadRender) {
         if (content.loading) {
             item(key = "thread-loading") {
                 Box(Modifier.fillMaxWidth().padding(vertical = 18.dp), contentAlignment = Alignment.Center) {
-                    TeakLoading(size = 34.dp)
+                    com.aritxonly.teakui.chrome.TeakLoadingIndicator()
                 }
             }
         }

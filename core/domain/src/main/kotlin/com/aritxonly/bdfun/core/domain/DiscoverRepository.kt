@@ -5,6 +5,8 @@ import com.aritxonly.bdfun.core.model.live.LiveCard
 import com.aritxonly.bdfun.core.model.live.LiveFollower
 import com.aritxonly.bdfun.core.model.live.LiveHome
 import com.aritxonly.bdfun.core.model.pgc.BangumiCard
+import com.aritxonly.bdfun.core.model.pgc.BangumiTimelineDay
+import com.aritxonly.bdfun.core.model.pgc.PgcFollowPage
 
 /**
  * 首页「直播」段的读取接口。实现放在 infra:bili，界面只依赖这层。
@@ -24,12 +26,15 @@ interface LiveDiscoverRepository {
 interface PgcDiscoverRepository {
     suspend fun banners(): Outcome<List<com.aritxonly.bdfun.core.model.home.HomeBanner>> = Outcome.Success(emptyList())
 
-    suspend fun following(page: Int = 1): Outcome<List<BangumiCard>>
+    suspend fun following(page: Int = 1): Outcome<PgcFollowPage>
 
     suspend fun recommend(page: Int = 1): Outcome<List<BangumiCard>>
 
     /** 正在更新的新番（番剧 + 国创时间表），给首页头图用；不带简介，保证头图先出。 */
     suspend fun timeline(): Outcome<List<BangumiCard>>
+
+    /** 追番时间表（按天分组，含当天更新的每一集）；影视没有时间表，默认空。 */
+    suspend fun timelineDays(): Outcome<List<BangumiTimelineDay>> = Outcome.Success(emptyList())
 
     /** 单部番剧的一句话简介；头图先出标题/封面，再由它补齐副标题。 */
     suspend fun seasonIntro(seasonId: Long): Outcome<String>

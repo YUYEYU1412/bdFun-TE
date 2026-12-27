@@ -19,6 +19,8 @@ internal fun createRouteIntent(context: Context, route: Route): Intent {
         is Route.MessageTools -> com.aritxonly.bdfun.MessageToolsActivity::class.java
         is Route.Video -> VideoActivity::class.java
         is Route.Space -> SpaceActivity::class.java
+        is Route.Live -> com.aritxonly.bdfun.LiveRoomActivity::class.java
+        is Route.Article -> com.aritxonly.bdfun.ArticleActivity::class.java
         is Route.Feed -> FeedDetailActivity::class.java
         is Route.PrivateChat -> com.aritxonly.bdfun.PrivateChatActivity::class.java
     }
@@ -32,6 +34,10 @@ internal fun createRouteIntent(context: Context, route: Route): Intent {
             putExtra("talker_id", route.talkerId); putExtra("session_type", route.sessionType)
             putExtra("name", route.name); putExtra("avatar", route.avatar)
             putExtra("unread", route.unread); putExtra("max_seqno", route.maxSeqno)
+        }
+        if (route is Route.Live) putExtra("room_id", route.roomId)
+        if (route is Route.Article) {
+            putExtra("cv_id", route.cvId); putExtra("opus_id", route.opusId)
         }
     }
 }

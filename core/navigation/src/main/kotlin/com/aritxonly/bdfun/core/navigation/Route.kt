@@ -15,6 +15,8 @@ sealed interface Route {
         val epId: Long = 0, val seasonId: Long = 0,
     ) : Route
     data class Space(val mid: Long, val submissions: Boolean = false) : Route
+    data class Live(val roomId: Long) : Route
+    data class Article(val cvId: Long = 0L, val opusId: String = "") : Route
     data class Feed(
         val id: String, val snapshot: FeedItem? = null,
         /** 动态评论定位：消息中心点「评论被点赞/回复」时要滚到对应楼并闪灰。 */

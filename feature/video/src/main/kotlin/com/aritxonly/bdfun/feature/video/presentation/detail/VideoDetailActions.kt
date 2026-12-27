@@ -67,6 +67,22 @@ class VideoDetailViewActions(
         if (mid > 0) performInteraction { interactionController.toggleFollow(mid) }
     }
     fun toggleSeasonFavorite() = performInteraction { interactionController.toggleSeasonFavorite() }
+    /** 番剧/影视追番（追剧）。 */
+    fun toggleSeasonFollow() = performInteraction { interactionController.toggleSeasonFollow() }
+    /** 番剧选集切换版本（TV 版 / 中配版 …）：按新 season 重取详情并落到续看/第一集。 */
+    fun switchSeason(seasonId: Long) {
+        val d = detail ?: return
+        if (seasonId <= 0L || seasonId == d.seasonId) return
+        scope.launch {
+            detailController.switchPgcSeason(
+                seasonId,
+                VideoStreamRequest(d, qualityId, 0L, 0, settings.codecPreference, settings.cdnService),
+            ) { loaded ->
+                selectionController.selectPage(loaded.cid, loaded.bvid)
+                host.progressMs = 0L
+            }
+        }
+    }
     fun toggleLike() = performInteraction { interactionController.toggleLike() }
     fun toggleDislike() = performInteraction { interactionController.toggleDislike() }
     fun giveCoin() {

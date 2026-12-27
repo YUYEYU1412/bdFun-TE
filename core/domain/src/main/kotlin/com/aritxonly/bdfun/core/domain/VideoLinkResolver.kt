@@ -2,6 +2,11 @@ package com.aritxonly.bdfun.core.domain
 
 sealed interface VideoLinkResolution {
     data class Resolved(val bvid: String) : VideoLinkResolution
+    data class Pgc(val seasonId: Long, val epId: Long) : VideoLinkResolution
+    data class Live(val roomId: Long) : VideoLinkResolution
+    data class Article(val cvId: Long) : VideoLinkResolution
+    data class Opus(val opusId: String) : VideoLinkResolution
+    data class Space(val mid: Long) : VideoLinkResolution
     data object Unresolved : VideoLinkResolution
 }
 

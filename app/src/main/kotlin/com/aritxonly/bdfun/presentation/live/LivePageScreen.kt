@@ -1,6 +1,7 @@
 package com.aritxonly.bdfun.presentation.live
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -47,6 +48,7 @@ internal fun LivePage(
     val contentSwitch = rememberContentSwitch(state.selectedKey, state.contentDirection)
 
     androidx.compose.runtime.CompositionLocalProvider(LocalContentSwitch provides contentSwitch) {
+        Box(Modifier.fillMaxSize()) {
         com.aritxonly.bdfun.feature.home.presentation.AppPullToRefresh(
             isRefreshing = state.refreshing,
             onRefresh = { scope.launch { state.refresh() } },
@@ -82,6 +84,12 @@ internal fun LivePage(
                 }
                 livePageStateItems(state, scope, loggedIn)
             }
+        }
+        if (state.cards.isEmpty() && state.loading && state.error == null) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                com.aritxonly.teakui.chrome.TeakLoadingIndicator(label = "正在加载…")
+            }
+        }
         }
     }
 }

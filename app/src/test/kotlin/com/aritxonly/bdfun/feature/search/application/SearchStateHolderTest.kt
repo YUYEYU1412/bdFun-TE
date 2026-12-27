@@ -4,6 +4,7 @@ import com.aritxonly.bdfun.core.common.AppError
 import com.aritxonly.bdfun.core.common.Outcome
 import com.aritxonly.bdfun.core.domain.*
 import com.aritxonly.bdfun.core.model.user.SearchUser
+import com.aritxonly.bdfun.core.model.article.SearchArticleItem
 import com.aritxonly.bdfun.core.model.video.VideoItem
 import kotlinx.coroutines.*
 import org.junit.Assert.*
@@ -39,6 +40,41 @@ class SearchStateHolderTest {
         }
         override suspend fun pgc(keyword: String, bangumi: Boolean, page: Int) =
             Outcome.Success(emptyList<com.aritxonly.bdfun.core.model.pgc.SearchPgcItem>())
+        var articlePages = mutableListOf<Int>()
+        var articleResult: suspend (String, Int) -> Outcome<List<SearchArticleItem>> = { _, _ -> Outcome.Success(emptyList()) }
+        override suspend fun articles(keyword: String, page: Int): Outcome<List<SearchArticleItem>> {
+            articlePages += page; return articleResult(keyword, page)
+        }
+    }
+
+    @Test fun articleSearchLoadsLazilyPaginatesAndResetsWithNewKeyword() = runBlocking {
+        val source = Fake()
+        source.articleResult = { word, page ->
+            Outcome.Success(when {
+                word == "old" && page == 1 -> listOf(SearchArticleItem(1, "旧文"))
+                word == "word" && page == 1 -> listOf(SearchArticleItem(10, "一"), SearchArticleItem(11, "二"))
+                word == "word" && page == 2 -> listOf(SearchArticleItem(12, "三"))
+                else -> emptyList()
+            })
+        }
+        val holder = SearchStateHolder(source, wait = {})
+        holder.search("word", SearchFilterState())
+        assertTrue(source.articlePages.isEmpty())
+        holder.ensureArticles()
+        assertEquals(listOf(1), source.articlePages)
+        assertEquals(listOf(10L, 11L), holder.state.value.articles.items.map { it.id })
+        assertTrue(holder.state.value.articles.loaded)
+        holder.loadMoreArticles()
+        assertEquals(listOf(1, 2), source.articlePages)
+        assertEquals(listOf(10L, 11L, 12L), holder.state.value.articles.items.map { it.id })
+        holder.loadMoreArticles()
+        assertTrue(holder.state.value.articles.paging.end)
+        holder.search("old", SearchFilterState())
+        assertTrue(holder.state.value.articles.items.isEmpty())
+        assertFalse(holder.state.value.articles.loaded)
+        holder.ensureArticles()
+        assertEquals(listOf(1, 2, 3, 1), source.articlePages)
+        assertEquals(listOf(1L), holder.state.value.articles.items.map { it.id })
     }
 
     @Test fun liveSearchRetriesAndPaginatesIndependently() = runBlocking {

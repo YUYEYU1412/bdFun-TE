@@ -1,8 +1,9 @@
 package com.aritxonly.bdfun.core.application
 
-import com.aritxonly.bdfun.core.domain.recognizesVideoLink
+import com.aritxonly.bdfun.core.domain.recognizesBiliLink
 import com.aritxonly.bdfun.core.domain.VideoLinkResolution
 import com.aritxonly.bdfun.core.domain.VideoLinkResolver
+import com.aritxonly.bdfun.core.model.video.VideoItem
 import com.aritxonly.bdfun.core.navigation.Route
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -26,7 +27,7 @@ class IncomingVideoLinkStateHolder(private val resolver: VideoLinkResolver) {
     fun begin(text: String): PendingVideoLink? {
         val current = state.value
         if (closed || text.isBlank() || text == current.lastHandledLink) return null
-        if (!recognizesVideoLink(text)) return null
+        if (!recognizesBiliLink(text)) return null
         mutable.value = current.copy(lastHandledLink = text)
         return PendingVideoLink(text, owner)
     }
@@ -34,9 +35,9 @@ class IncomingVideoLinkStateHolder(private val resolver: VideoLinkResolver) {
         val current = state.value
         if (closed || text.isBlank() || text == current.lastClipboard) return null
         mutable.value = current.copy(lastClipboard = text)
-        return if (recognizesVideoLink(text)) begin(text) else null
+        return if (recognizesBiliLink(text)) begin(text) else null
     }
-    suspend fun resolve(request: PendingVideoLink): Route.Video? {
+    suspend fun resolve(request: PendingVideoLink): Route? {
         if (closed || request.owner !== owner || request.started) return null
         request.started = true
         val result = resolver.resolve(request.text)
@@ -44,8 +45,21 @@ class IncomingVideoLinkStateHolder(private val resolver: VideoLinkResolver) {
         if (closed) return null
         return when (result) {
             is VideoLinkResolution.Resolved -> Route.Video(bvid = result.bvid)
+            is VideoLinkResolution.Pgc -> Route.Video(
+                bvid = "", aid = 0L, snapshot = pgcPlaceholder(),
+                epId = result.epId, seasonId = result.seasonId,
+            )
+            is VideoLinkResolution.Live -> Route.Live(result.roomId)
+            is VideoLinkResolution.Article -> Route.Article(cvId = result.cvId)
+            is VideoLinkResolution.Opus -> Route.Article(opusId = result.opusId)
+            is VideoLinkResolution.Space -> Route.Space(result.mid)
             VideoLinkResolution.Unresolved -> null
         }
     }
     fun close() { closed = true }
+
+    private fun pgcPlaceholder() = VideoItem(
+        bvid = "", aid = 0L, title = "", cover = "", ownerName = "", ownerFace = "",
+        ownerMid = 0L, play = 0L, danmaku = 0L, duration = 0, pubdate = 0L,
+    )
 }

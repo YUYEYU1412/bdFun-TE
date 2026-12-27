@@ -24,6 +24,7 @@ data class VideoMetadataContent(
     val detail: VideoDetail?, val video: VideoItem, val metaReady: Boolean,
     val upFollowers: Long, val upVideos: Long, val onlineCount: Long, val onlineText: String,
     val tags: List<com.aritxonly.bdfun.core.model.video.VideoTag> = emptyList(),
+    val pgcRelated: List<com.aritxonly.bdfun.core.model.pgc.BangumiRecommendSeason> = emptyList(),
 )
 class VideoMetadataActions(
     val toggleFollow: () -> Unit, val toggleLike: () -> Unit, val toggleDislike: () -> Unit,
@@ -32,6 +33,8 @@ class VideoMetadataActions(
     /** AI 总结入口：是否显示由设置「AI 总结」控制，点击后由页面请求并弹出总结面板。 */
     val openAiSummary: () -> Unit = {},
     val aiSummaryEnabled: Boolean = false,
+    /** 番剧/影视追番（追剧）按钮。 */
+    val toggleSeasonFollow: () -> Unit = {},
 )
 class VideoDescriptionStateHolder {
     var expanded by mutableStateOf(false)

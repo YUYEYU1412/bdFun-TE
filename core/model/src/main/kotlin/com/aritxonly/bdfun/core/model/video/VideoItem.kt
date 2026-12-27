@@ -26,6 +26,8 @@ data class VideoItem(
     val isCharge get() = extras.isCharge
     val videoWidth get() = extras.videoDimension.width
     val videoHeight get() = extras.videoDimension.height
+    /** 列表稳定 key：历史记录里的番剧/直播/专栏没有 bvid，用 aid + cid + epId 区分。 */
+    val rowKey: String get() = bvid.ifBlank { "${aid}_${cid}_${recommendationEpisodeId}" }
 }
 
 /** 列表来源/跳转与推荐扩展；不改变各字段的存储键与默认值。 */

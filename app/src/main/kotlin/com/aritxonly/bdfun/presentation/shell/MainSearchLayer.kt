@@ -71,6 +71,7 @@ internal fun MainSearchLayer(settings: SettingsBindings, shell: MainShellState, 
                     onPickKeyword = pickKeyword,
                     onOpenVideo = { navigateToVideo(context, it) },
                     onOpenUser = { navigateToSpace(context, it.mid) },
+                    onOpenArticle = { navigateToArticle(context, it.id) },
                     landingEntry = SearchLandingEntry(
                         resetKey = openTick,
                         retainedSubmitted = input.returnTarget?.second,

@@ -108,4 +108,9 @@ class RouteJsonCodecTest {
     @Test fun privateChatDefaultsMatchTheOriginalIntentDefaults() {
         assertEquals(Route.PrivateChat(42), codec.decode("""{"version":1,"type":"private-chat","talkerId":42}"""))
     }
+    @Test fun liveAndArticleRoutesSurviveRoundTrip() {
+        listOf(Route.Live(14047L), Route.Article(cvId = 6470274L), Route.Article(opusId = "669255981799047237")).forEach {
+            assertEquals(it, codec.decode(codec.encode(it)))
+        }
+    }
 }
