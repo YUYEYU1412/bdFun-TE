@@ -98,7 +98,7 @@ object TeakOneTake {
         }
     }
 
-    private fun openWith(
+    internal fun openWith(
         context: Context,
         anchor: Rect?,
         radiusPx: Float,

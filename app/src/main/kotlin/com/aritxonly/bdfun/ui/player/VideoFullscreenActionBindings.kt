@@ -118,6 +118,11 @@ internal class VideoFullscreenActionBindings(
         actions.interaction.onOpenSpaceClick()
     }
 
+    private val onToggleSeasonFollow: () -> Unit = {
+        touch()
+        actions.interaction.onToggleSeasonFollow()
+    }
+
     private val onToggleFolder: (Long) -> Unit = actions.interaction.onToggleFolder
 
     private val onRequestFavorites: () -> Unit = actions.interaction.onRequestFavorites
@@ -228,6 +233,7 @@ internal class VideoFullscreenActionBindings(
             onPageSelected = onPageSelected,
             onPictureInPicture = onPictureInPicture,
             onCast = onCast,
+            onToggleSeasonFollow = onToggleSeasonFollow,
         ),
         playback = FullscreenTransportActions(
             onPlayPause = onPlayPause,

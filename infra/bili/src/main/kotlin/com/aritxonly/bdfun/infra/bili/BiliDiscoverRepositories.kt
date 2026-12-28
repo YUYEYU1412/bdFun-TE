@@ -3,6 +3,8 @@ package com.aritxonly.bdfun.infra.bili
 import com.aritxonly.bdfun.core.domain.CinemaDiscoverRepository
 import com.aritxonly.bdfun.core.domain.LiveDiscoverRepository
 import com.aritxonly.bdfun.core.domain.PgcDiscoverRepository
+import com.aritxonly.bdfun.core.domain.SeasonFavoriteRepository
+import com.aritxonly.bdfun.core.model.pgc.CollectedSeasonPage
 import com.aritxonly.bdfun.core.model.live.LiveCard
 import com.aritxonly.bdfun.core.model.live.LiveHome
 import com.aritxonly.bdfun.core.model.pgc.BangumiCard
@@ -116,4 +118,10 @@ internal fun interleaveCinemaCards(pages: List<List<BangumiCard>>): List<Bangumi
 private suspend fun BiliBackend.pgcSeasonIntroText(seasonId: Long): String {
     val season = pgcSeason(seasonId)
     return season.evaluate.replace('\n', ' ').trim().take(52).ifBlank { season.subtitle }
+}
+
+/** 追更「合集」分类：收藏的合集列表。 */
+class BiliSeasonFavoriteRepository(private val api: BiliBackend) : SeasonFavoriteRepository {
+    override suspend fun collectedSeasons(page: Int): com.aritxonly.bdfun.core.common.Outcome<CollectedSeasonPage> =
+        biliOutcome { api.collectedSeasons(page) }
 }

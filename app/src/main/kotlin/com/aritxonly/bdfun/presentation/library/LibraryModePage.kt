@@ -120,30 +120,21 @@ private fun LibraryGridBody(
     Box(Modifier.fillMaxSize()) {
         // 换收藏夹或历史分类时整棵列表子树换新：直接呈现完整的新列表，
         // 不保留上一页的行、不做横向/淡入过渡，避免旧行残影和新行半透明叠在一起。
-        androidx.compose.runtime.key(content.extras.folderSwitching, if (layout.mode == 1) historyCategory else 0) {
+        androidx.compose.runtime.key(
+            if (layout.mode == 0) content.folderIndex else if (layout.mode == 1) historyCategory else 0,
+        ) {
             LazyVerticalGrid(
                 state = gridState,
                 modifier = libraryTabSwipe(content, layout, historyCategory, selectCategory, selectFolder),
-                columns = if (wide) BoundedVideoGridCells(280.dp, 420.dp) else GridCells.Fixed(1),
+                columns = com.aritxonly.bdfun.ui.videoListGridCells(wide),
                 contentPadding = PaddingValues(start = 12.dp, end = 12.dp,
-                    top = statusBarTop + TeakChromeDefaults.ContentTopPadding,
+                    top = statusBarTop + if (layout.showTitle) TeakChromeDefaults.ContentTopPadding
+                        else TeakChromeDefaults.TopOverlayHeight + 8.dp,
                     bottom = if (content.batchMode) 92.dp else TeakChromeDefaults.ContentBottomPadding),
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 libraryGridHeader(content, layout, actions, historyCategory, selectCategory, selectFolder, chipRowScrollState)
-                if (content.extras.folderSwitching && layout.mode == 0) {
-                    // 切换收藏夹：标题与胶囊留在原地，内容区只显示统一的环形加载动画。
-                    item(key = "folder-switching", span = { GridItemSpan(maxLineSpan) }) {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().height(260.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            MiuixLoadingRow(verticalPadding = 0.dp)
-                        }
-                    }
-                } else {
-                    libraryModeGridItems(content, layout, actions, historyCategory, rows, queueRows, Modifier, particle)
-                }
+                libraryModeGridItems(content, layout, actions, historyCategory, rows, queueRows, Modifier, particle)
             }
         }
         // 首屏加载放在列表外、页面正中：放在网格项里会随头部下移，也会被网格项高度裁切。
@@ -216,34 +207,17 @@ internal fun androidx.compose.foundation.lazy.grid.LazyGridScope.libraryGridHead
     onFolderSelect: ((Int) -> Unit)? = null,
     chipRowScrollState: androidx.compose.foundation.ScrollState? = null,
 ) {
-    val title = layout.title; val mode = layout.mode; val showModeTabs = layout.showModeTabs
-    val modeProgress = layout.modeProgress; val folders = content.folders
-    val folderIndex = content.folderIndex; val onSelectMode = actions.onSelectMode
+    val title = layout.title; val mode = layout.mode; val showTitle = layout.showTitle
+    val folders = content.folders
+    val folderIndex = content.folderIndex
     val selectFolder = onFolderSelect ?: actions.onFolderSelect
-    item(key = "title", span = { GridItemSpan(maxLineSpan) }) {
-        TeakLargeTitle(
-            title = title,
-            modifier = Modifier.padding(bottom = 10.dp),
-        )
-    }
-    if (showModeTabs) {
-        item(key = "modes", span = { GridItemSpan(maxLineSpan) }) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 6.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                TeakPagerTabs(
-                    options = MODES,
-                    selected = mode,
-                    onSelect = onSelectMode,
-                    itemWidth = 96.dp,
-                    backdrop = null,
-                    plain = true,
-                    position = modeProgress,
-                )
-            }
+    // 收藏页的模式切换在顶栏分段栏里，内容区不再画大标题；历史/稍后再看独立页保留大标题。
+    if (showTitle) {
+        item(key = "title", span = { GridItemSpan(maxLineSpan) }) {
+            TeakLargeTitle(
+                title = title,
+                modifier = Modifier.padding(bottom = 10.dp),
+            )
         }
     }
 

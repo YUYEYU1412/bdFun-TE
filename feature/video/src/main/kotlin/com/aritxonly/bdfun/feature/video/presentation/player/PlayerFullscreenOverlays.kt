@@ -82,8 +82,8 @@ internal fun PlayerFullscreenOverlay(
     val controlsAlpha = if (chromeVisible && !pictureInPicture) 1f else 0f
     if (fullscreen && !pictureInPicture) {
         val chrome = ports.fullscreenVisuals()
-        val qualities = remember(media.info, chrome.viewerVip) {
-            playbackQualityMenu(media.info, chrome.viewerVip)
+        val qualities = remember(media.info, chrome.viewerVip, chrome.superResolutionMode) {
+            playbackQualityMenu(media.info, chrome.viewerVip, superResolution = chrome.superResolutionMode != 0)
         }
         val portrait = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
             android.content.res.Configuration.ORIENTATION_PORTRAIT

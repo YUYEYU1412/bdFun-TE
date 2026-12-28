@@ -129,28 +129,21 @@ internal fun RowScope.LiveChromeSecondaryControls(render: LiveChromeRender) {
                                     indication = null,
                                 ) {
                                     touch()
-                                    onOpenSettings()
+                                    actions.onOpenQuality()
                                 }
                                 .padding(
                                     horizontal = if (landscape) 6.dp else 5.dp,
                                     vertical = if (landscape) 8.dp else 6.dp,
                                 ),
                         )
-                        Spacer(Modifier.width(if (landscape) 12.dp else 6.dp))
+                        if (!landscape || content.splitScreen) Spacer(Modifier.width(if (landscape) 12.dp else 6.dp))
                     }
-
-                    LiveControlButton(
+                    if (!landscape || content.splitScreen) LiveControlButton(
                         size = if (landscape) 32.dp else 29.dp,
-                        onClick = {
-                            touch()
-                            onToggleFullscreen()
-                        },
+                        onClick = { touch(); onToggleFullscreen() },
                     ) {
-                        ResourceGlyph(
-                            res = TeakIcon.Fullscreen,
-                            tint = Color.White,
-                            size = if (landscape) 20.dp else 17.dp,
-                        )
+                        ResourceGlyph(res = TeakIcon.Fullscreen, tint = Color.White,
+                            size = if (landscape) 20.dp else 17.dp)
                     }
     }
 }

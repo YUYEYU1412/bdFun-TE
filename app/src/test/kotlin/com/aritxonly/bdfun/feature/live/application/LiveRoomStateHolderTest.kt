@@ -33,6 +33,8 @@ class LiveRoomStateHolderTest {
         override suspend fun danmuInfo(roomId: Long) = Outcome.Success("token" to listOf("wss://fixture"))
         override suspend fun playUrl(roomId: Long, qn: Int): Outcome<String?> { calls += "play:$qn"; return url }
         override suspend fun superChats(roomId: Long) = Outcome.Success(emptyList<LiveChatMessage>())
+        var history: List<LiveChatMessage> = emptyList()
+        override suspend fun history(roomId: Long): Outcome<List<LiveChatMessage>> = Outcome.Success(history)
         override suspend fun like(roomId: Long, anchorId: Long, count: Int): Outcome<Unit> { calls += "like:$roomId:$anchorId"; return Outcome.Success(Unit) }
         override suspend fun sendDanmaku(roomId: Long, text: String): Outcome<Unit> {
             calls += "send:$roomId:$text"
@@ -121,6 +123,18 @@ class LiveRoomStateHolderTest {
             f.holder.receiveDanmaku()
             assertEquals(300, f.holder.state.value.messages.size)
             assertEquals("6", f.holder.state.value.messages.first().text)
+        }
+    }
+    @Test fun connectKeepsHistoryMessagesAndOnlyDropsLocalEcho() = runBlocking {
+        Fixture(9).use { f ->
+            f.source.history = listOf(LiveChatMessage(11, LiveChatKind.DANMAKU, "老观众", "历史消息"))
+            f.holder.loadRoom()
+            f.holder.loadInteraction()
+            f.holder.appendLocal("本地")
+            f.connection.packets = listOf(LiveDanmakuPacket(1, 5, 2, "new".toByteArray()))
+            f.holder.receiveDanmaku()
+            assertTrue(f.holder.state.value.danmakuConnected)
+            assertEquals(listOf("历史消息", "new"), f.holder.state.value.messages.map { it.text })
         }
     }
     @Test fun closeRejectsLateResponseAndReleasesExactlyOnce() = runBlocking {

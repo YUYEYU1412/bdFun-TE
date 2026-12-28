@@ -32,7 +32,10 @@ internal fun androidx.compose.foundation.layout.BoxScope.VideoScreenPager(
     val aiUpMid = content.read.detail?.ownerMid ?: content.video.ownerMid
     val renderActions = VideoDetailRenderActions(
         VideoMetadataActions(actions::toggleFollow, actions::toggleLike, actions::toggleDislike,
-            actions::giveCoin, actions::toggleFavorite, actions::shareVideo, actions::tripleAction,
+            actions::giveCoin, actions::toggleFavorite,
+            VideoShareButton(watchLater = page.settings.shareButtonMode == 1) {
+                if (page.settings.shareButtonMode == 1) actions.addWatchLater() else actions.shareVideo()
+            }, actions::tripleAction,
             onOpenSpace = {
                 page.pauseAll()
                 navigateToSpace(context, content.read.detail?.ownerMid ?: content.video.ownerMid)

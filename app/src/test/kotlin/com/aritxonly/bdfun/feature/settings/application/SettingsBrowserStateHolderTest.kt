@@ -67,14 +67,14 @@ class SettingsBrowserStateHolderTest {
     @Test fun detailBackPreservesSelectedCategoryAndSearchClosesFirst() {
         val page = SettingsBrowserStateHolder()
         page.open("settings/about")
-        page.openDetail("Help")
+        page.openDetail("HomeChannels")
         page.search("settings/about")
         assertTrue(page.back())
-        assertEquals("Help", page.state.value.detail)
+        assertEquals("HomeChannels", page.state.value.detail)
         assertTrue(page.back())
         assertNull(page.state.value.detail)
         assertEquals("settings/about", page.state.value.route)
-        page.openDetail("Credits")
+        page.openDetail("SponsorBlock")
         page.open("settings/player")
         assertNull(page.state.value.detail)
     }

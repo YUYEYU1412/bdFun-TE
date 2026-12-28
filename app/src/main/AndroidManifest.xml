@@ -114,12 +114,6 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".HelpActivity"
-            android:exported="false" />
-        <activity
-            android:name=".CreditsActivity"
-            android:exported="false" />
-        <activity
             android:name=".MySentActivity"
             android:exported="false" />
         <activity android:name=".PortraitSearchActivity" android:exported="false" />
@@ -171,7 +165,6 @@
         <activity
             android:name=".CacheActivity"
             android:exported="false" />
-        <activity android:name=".UpdateActivity" android:exported="false" />
         <service
             android:name=".data.CacheService"
             android:exported="false"

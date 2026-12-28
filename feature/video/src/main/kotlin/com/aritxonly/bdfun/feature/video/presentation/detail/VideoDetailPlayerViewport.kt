@@ -42,11 +42,14 @@ fun androidx.compose.foundation.layout.BoxScope.VideoDetailPlayerViewport(
     val sheetHeight = LocalPortraitSheetHeight.current
     val animateVerticalFullscreen = portraitVideo && !pictureInPicture && sheetHeight <= 0f &&
         !presentation.paneLayout.isSplit
+    // 竖屏模式（番剧/影视上下滑切集）里播放器始终铺满全屏，不再让高度跟随 portraitVideo 来回补间：
+    // 切集瞬间播放源还没回来，竖屏判定会短暂翻转，240ms 的高度补间会把底部整块信息区上下拽一次。
+    val story = LocalPortraitMode.current?.active == true
     // 始终走同一个布局节点：branch 切换时 content()（含 AndroidView/VideoPlayer）不能被拆掉重挂，
     // 否则竖屏视频加载中比值就绪、或打开竖屏抽屉等恰逢条件变化时会整体重建播放器并闪一下黑屏。
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val progress = com.aritxonly.teakui.chrome.rememberManualProgress(
-            if (fullscreen && portraitVideo) 1f else 0f, 240f,
+            if (fullscreen && (portraitVideo || story)) 1f else 0f, 240f,
         )
         val modifier = if (animateVerticalFullscreen) {
             // 竖屏视频在竖屏里进全屏不旋转屏幕，原本窗口会硬切到满屏；

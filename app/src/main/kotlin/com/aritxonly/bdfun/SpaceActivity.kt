@@ -79,8 +79,11 @@ private fun SpacePageContent(
     val settings = AppGraph.settings
     val chrome = remember { SpaceChromeState() }
     val dynamicMenu = remember { SpaceDynamicMenuState() }
+    val initialSeason = remember(route.seasonId) {
+        route.seasonId.takeIf { it > 0 }?.let { com.aritxonly.bdfun.core.model.user.SpaceSeason(id = it, title = route.seasonTitle, cover = "") }
+    }
     val runtime = rememberSpaceScreenRuntime(
-        mid, AppGraph.session.value, page.currentState(), AppGraph.libraryDependencies, route.submissions,
+        mid, AppGraph.session.value, page.currentState(), AppGraph.libraryDependencies, route.submissions, initialSeason,
     )
     val contentActions = remember(runtime) { SpaceContentActions(runtime, activity) }
     // 和设置页搜索同一套：底层内容上移 + 模糊 + 渐隐，搜索面板弹簧淡入。

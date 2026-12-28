@@ -66,7 +66,8 @@ class PhotoViewerRotationTest {
     @Test fun detailRequestUsesLessBandwidthForNarrowImages() {
         val viewport = androidx.compose.ui.unit.IntSize(1080, 2400)
         assertEquals(960, photoDetailWidth(0.3, viewport))
-        assertEquals(960, photoDetailWidth(0.1, viewport))
+        assertEquals(1080, photoDetailWidth(0.1, viewport))
+        assertEquals(1080, photoDetailWidth(0.012, viewport))
         assertEquals(1920, photoDetailWidth(1.0, viewport))
         assertEquals(1920, photoDetailWidth(null, viewport))
     }

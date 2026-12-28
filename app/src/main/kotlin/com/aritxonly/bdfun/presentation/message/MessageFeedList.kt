@@ -24,7 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onGloballyPositioned
-import com.aritxonly.teakui.navigation.TeakPagerTabs
+import com.aritxonly.teakui.navigation.TeakChip
+import com.aritxonly.teakui.navigation.TeakSlidingChipRow
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -74,13 +75,7 @@ internal fun MessageFeedList(
         ) {
             if (tabs.isNotEmpty()) item(key = "tabs") {
                 // 内容与 tab 之间拉开 5dp，避免紧贴。
-                Box(Modifier.padding(bottom = 9.dp)) {
-                    TeakPagerTabs(
-                        options = tabs, selected = if (ui.tab == 2) 1 else 0,
-                        onSelect = { ui.tab = if (it == 1) 2 else 0 },
-                        itemWidth = 96.dp, backdrop = null, plain = false,
-                    )
-                }
+                MessageFeedTabs(tabs, ui)
             }
             itemsIndexed(pageItems, key = { _, item -> "message_${item.id}" }) { index, item ->
                 val sectionStart = index == 0 || kind == MessageFeedKind.Like &&
@@ -116,6 +111,18 @@ internal fun MessageFeedList(
     }
 }
 
+
+@Composable
+private fun MessageFeedTabs(tabs: List<String>, ui: MessageFeedPresentationStateHolder) {
+    Box(Modifier.padding(bottom = 9.dp)) {
+        val chips = remember(tabs) { tabs.mapIndexed { index, label -> TeakChip(index, label) } }
+        TeakSlidingChipRow(
+            chips = chips, selectedKey = if (ui.tab == 2) 1 else 0,
+            onSelect = { ui.tab = if (it.key == 1) 2 else 0 },
+            contentStartPadding = 0.dp, verticalPadding = 6.dp,
+        )
+    }
+}
 
 @Composable
 private fun MessageFeedCard(

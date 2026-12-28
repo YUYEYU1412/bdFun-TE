@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.core.model.video.VideoDetail
+import com.aritxonly.bdfun.core.model.video.VideoEpisode
 import com.aritxonly.bdfun.core.model.video.VideoItem
 import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 import com.aritxonly.teakui.icons.AppGlyph
@@ -69,6 +70,66 @@ fun PortraitPreview(
             Box(Modifier.fillMaxWidth().height(28.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
                 Box(Modifier.fillMaxWidth().height(2.dp).background(Color.DarkGray))
             }
+            PortraitToolbar(danmakuEnabled, null, {}, appearance)
+        }
+    }
+}
+
+/** 番剧/影视竖屏相邻集预览：有预取详情时画完整界面（标题/作者/互动栏），没有则用剧集自带信息占位。 */
+@Composable
+fun PortraitPgcPreview(
+    episode: VideoEpisode, detail: VideoDetail?, seasonDetail: VideoDetail?,
+    followers: Long, videos: Long, onlineText: String, danmakuEnabled: Boolean, trendSpace: Boolean,
+    appearance: FullscreenAppearance, slots: FullscreenChromeSlots,
+) {
+    val info = detail ?: seasonDetail
+    val followed = detail?.pgc?.followed ?: seasonDetail?.pgc?.followed ?: false
+    val seasonTitle = detail?.seasonTitle?.takeIf { it.isNotBlank() } ?: seasonDetail?.seasonTitle.orEmpty()
+    val title = detail?.title?.takeIf { it.isNotBlank() } ?: listOf(episode.shortTitle, episode.subtitle.ifBlank { episode.title })
+        .filter { it.isNotBlank() }.joinToString(" ").ifBlank { episode.title }
+    val interaction = FullscreenInteractionInfo(
+        liked = detail?.liked == true, likeCount = detail?.like ?: -1L, replyCount = detail?.reply ?: -1L,
+        favorited = detail?.favorited == true, favoriteCount = detail?.favorite ?: -1L,
+        shareCount = detail?.share ?: -1L, coins = detail?.coin ?: -1L, coined = detail?.coined == true,
+        folders = emptyList(), folderIds = emptySet(), loggedIn = false, followed = followed,
+    )
+    Box(Modifier.fillMaxSize().background(Color.Black).fullscreenPlayerShade(true, FullscreenPanel.None, { 1f }, { 0f })) {
+        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            PlayerIconButton({}, 44.dp) { AppGlyph(teakBackIcon(), Color.White, size = 22.dp) }
+            if (onlineText.isNotBlank()) {
+                ViewerGlyph()
+                Spacer(Modifier.width(4.dp))
+                Text("${onlineText}人正在看", color = Color.White.copy(alpha = .86f), fontSize = 11.sp)
+            }
+            Spacer(Modifier.weight(1f))
+            PlayerIconButton({}, 44.dp) { AppGlyph(teakIcons.Search, Color.White, size = 21.dp) }
+            PlayerIconButton({}, 44.dp) { AppGlyph(teakIcons.More, Color.White, size = 21.dp) }
+        }
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp), verticalAlignment = Alignment.Bottom) {
+                Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                    VideoAuthorRow(
+                        VideoAuthorIdentity(info?.ownerName.orEmpty(), info?.ownerFace.orEmpty(),
+                            videoAuthorSummary(followers, videos, info), followed, followers, videos,
+                            followVerb = info?.pgc?.followVerb ?: "追番"),
+                        VideoAuthorPalette(Color.White, Color.White.copy(alpha = .66f),
+                            FullscreenOptionPanelFill, appearance.accentColor),
+                        slots.avatar, {}, {}, compact = true)
+                    if (seasonTitle.isNotBlank()) PortraitSeason(seasonTitle) {}
+                    PortraitTitle(title, detail?.play ?: episode.play, detail?.danmaku ?: episode.danmaku,
+                        detail?.pubdate ?: episode.pubdate)
+                }
+                PortraitRail(interaction, null, {}, appearance, {})
+            }
+            // 与真实竖屏页同一套高度：高能进度条开启时固定预留曲线间隙，切到真实页不会上下跳。
+            if (trendSpace) Spacer(Modifier.height(DanmakuTrendChartSpace))
+            // 和真实竖屏页用同一个进度条与底部工具栏，预览切到真实页时高度/位置完全一致，不会闪。
+            FullscreenSeekBar(
+                positionMs = 0L, durationMs = (detail?.duration ?: episode.duration).toLong() * 1000L,
+                bufferedMs = 0L, onSeek = {},
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                accentColor = appearance.accentColor,
+            )
             PortraitToolbar(danmakuEnabled, null, {}, appearance)
         }
     }

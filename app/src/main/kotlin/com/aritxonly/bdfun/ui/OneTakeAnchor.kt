@@ -13,7 +13,9 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalView
 import com.aritxonly.bdfun.TeakOneTake
+import com.aritxonly.bdfun.core.navigation.Route
 import com.aritxonly.bdfun.data.VideoItem
+import com.aritxonly.bdfun.navigation.createRouteIntent
 import kotlin.math.roundToInt
 import java.lang.ref.WeakReference
 import java.util.WeakHashMap
@@ -83,6 +85,44 @@ class OneTakeAnchor internal constructor() {
             (bounds.right + location[0]).roundToInt(),
             (bounds.bottom + location[1]).roundToInt(),
         )
+    }
+}
+
+/** 个人空间入口的一镜到底。 */
+internal fun OneTakeAnchor.openSpace(context: Context, mid: Long, fallback: () -> Unit) {
+    if (mid <= 0) return fallback()
+    TeakOneTake.openWith(context, screenRect(), 12f * context.resources.displayMetrics.density,
+        backgroundColor, fallback) { activity -> createRouteIntent(activity, Route.Space(mid)) }
+}
+
+/** 番剧 / 影视入口的一镜到底。 */
+internal fun OneTakeAnchor.openSeason(context: Context, seasonId: Long, fallback: () -> Unit) {
+    if (seasonId <= 0) return fallback()
+    TeakOneTake.openWith(context, screenRect(), 12f * context.resources.displayMetrics.density,
+        backgroundColor, fallback) { activity ->
+        val snapshot = VideoItem(
+            bvid = "", aid = 0L, title = "", cover = "", ownerName = "", ownerFace = "",
+            ownerMid = 0L, play = 0L, danmaku = 0L, duration = 0, pubdate = 0L,
+        )
+        createRouteIntent(activity, Route.Video(bvid = "", aid = 0L, snapshot = snapshot, seasonId = seasonId))
+    }
+}
+
+/** 专栏 / 图文入口的一镜到底。 */
+internal fun OneTakeAnchor.openArticle(context: Context, cvId: Long, fallback: () -> Unit) {
+    if (cvId <= 0L) return fallback()
+    TeakOneTake.openWith(context, screenRect(), 12f * context.resources.displayMetrics.density,
+        backgroundColor, fallback) { activity ->
+        createRouteIntent(activity, Route.Article(cvId = cvId))
+    }
+}
+
+/** 直播入口的一镜到底。 */
+internal fun OneTakeAnchor.openRoom(context: Context, roomId: Long, fallback: () -> Unit) {
+    if (roomId <= 0L) return fallback()
+    TeakOneTake.openWith(context, screenRect(), 12f * context.resources.displayMetrics.density,
+        backgroundColor, fallback) { activity ->
+        createRouteIntent(activity, Route.Live(roomId))
     }
 }
 

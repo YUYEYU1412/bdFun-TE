@@ -50,27 +50,6 @@ internal fun IndexedActionComponent(entry: Setting, runtime: SettingsPageRuntime
                 onClick = { runtime.navigation.onAbout(SettingsDestination.SponsorBlock) },
             )
         }
-        else -> SettingsDestinationAction(entry, runtime)
+        else -> Unit
     }
-}
-
-@Composable
-private fun SettingsDestinationAction(entry: Setting, runtime: SettingsPageRuntime) {
-    val destination = when (entry.prefName) {
-        "discussion" -> SettingsDestination.Discussion
-        "qq_group" -> SettingsDestination.QqGroup
-        "help" -> SettingsDestination.Help
-        "onboarding" -> SettingsDestination.Onboarding
-        "credits" -> SettingsDestination.Credits
-        "project" -> SettingsDestination.Project
-        "live_preview" -> SettingsDestination.LivePreview
-        "logs" -> SettingsDestination.Logs
-        else -> return
-    }
-    TeakSettingsActionRow(entry.title, trailing = when (entry.prefName) {
-        "discussion" -> "Telegram 群"
-        "qq_group" -> "QQ 群"
-        "live_preview", "logs" -> "调试"
-        else -> ""
-    }) { runtime.navigation.onAbout(destination) }
 }

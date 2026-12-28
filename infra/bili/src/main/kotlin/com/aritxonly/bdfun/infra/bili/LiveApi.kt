@@ -18,7 +18,7 @@ internal suspend fun BiliApiContext.liveRoomInfo(roomId: Long): LiveRoomInfo? = 
     val referer = "https://live.bilibili.com/$roomId"
     val json = runCatching {
         rawRequest(
-            "/xlive/web-room/v1/index/getInfoByRoom",
+            "/xlive/web-room/v1/index/getH5InfoByRoom",
             mapOf("room_id" to roomId.toString()),
             base = liveBase,
             referer = referer,
@@ -61,7 +61,7 @@ internal suspend fun BiliApiContext.livePortraitBackground(roomId: Long): String
     val referer = "https://live.bilibili.com/$roomId"
     val json = runCatching {
         rawRequest(
-            "/xlive/web-room/v1/index/getH5InfoByRoom",
+            "/xlive/web-room/v1/index/getInfoByRoom",
             mapOf("room_id" to roomId.toString()),
             base = liveBase,
             referer = referer,

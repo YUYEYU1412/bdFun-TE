@@ -22,6 +22,7 @@ internal class LibraryRuntime(
     val chrome: PageChromePresentationState, val presentation: LibraryPresentationStateHolder,
     val scope: kotlinx.coroutines.CoroutineScope, val context: android.content.Context,
     val dependencies: LibraryDependencies, val navigation: LibraryNavigation, val request: LibraryScreenRequest,
+    val follow: LibraryFollowStateHolder,
 ) {
     val currentMode get() = request.fixedMode ?: pager.currentPage
     suspend fun loadWatchLater() { data.loadWatchLater(); interaction.resetWatchLaterCount() }
@@ -33,9 +34,11 @@ internal class LibraryRuntime(
             0 -> scope.launch { data.loadMoreFolders() }
             1 -> scope.launch { data.loadMoreHistory() }
             2 -> interaction.showMoreWatchLater(data.state.value.watchLater.size)
+            3 -> scope.launch { follow.loadMore() }
         }
     }
-    fun selectMode(target: Int) {
+    /** 顶栏分段切换：target 是 pager 页索引（0 收藏 / 1 追更）。 */
+    fun selectTab(target: Int) {
         interaction.pageChanged()
         scope.launch {
             pager.animateScrollToPage(
@@ -122,7 +125,9 @@ internal fun rememberLibraryRuntime(
     }
     DisposableEffect(data, interaction) { onDispose { data.close(); interaction.close(); scope.cancel() } }
     val presentation = remember(chrome) { LibraryPresentationStateHolder(chrome) }
-    val count = if (request.fixedMode == null) MODES.size else 1
+    val count = if (request.fixedMode == null) LIBRARY_TAB_MODES.size else 1
     val pager = rememberPagerState(pageCount = { count })
-    return LibraryRuntime(data, interaction, pager, chrome, presentation, scope, LocalContext.current, dependencies, navigation, request)
+    val follow = remember(dependencies) { dependencies.createFollow() }
+    return LibraryRuntime(data, interaction, pager, chrome, presentation, scope, LocalContext.current,
+        dependencies, navigation, request, follow)
 }

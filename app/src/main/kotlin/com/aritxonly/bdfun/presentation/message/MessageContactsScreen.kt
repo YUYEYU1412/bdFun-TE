@@ -57,10 +57,14 @@ internal fun MessageContactsScreen(initialGroup: Int, onBack: () -> Unit) {
             end = TeakUiStyle.design.contentInset(16.dp),
             top = barHeight + rememberStatusBarTop(), bottom = 40.dp)) {
             if (initialGroup != 2) item {
-                com.aritxonly.teakui.navigation.TeakPagerTabs(
-                    options = listOf("我的关注", "我的粉丝"), selected = ui.group,
-                    onSelect = { ui.group = it; ui.query = ""; ui.draft = "" },
-                    itemWidth = 96.dp, backdrop = null, plain = true,
+                val chips = androidx.compose.runtime.remember {
+                    listOf(com.aritxonly.teakui.navigation.TeakChip(0, "我的关注"),
+                        com.aritxonly.teakui.navigation.TeakChip(1, "我的粉丝"))
+                }
+                com.aritxonly.teakui.navigation.TeakSlidingChipRow(
+                    chips = chips, selectedKey = ui.group,
+                    onSelect = { ui.group = it.key as Int; ui.query = ""; ui.draft = "" },
+                    contentStartPadding = 0.dp, verticalPadding = 6.dp,
                 )
                 if (ui.group == 0) Row {
                     BasicTextField(ui.draft, { ui.draft = it }, modifier = Modifier.weight(1f).padding(16.dp),

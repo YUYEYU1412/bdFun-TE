@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import com.aritxonly.bdfun.VideoActivity
 import com.aritxonly.bdfun.SpaceActivity
+import com.aritxonly.bdfun.PortraitFeedActivity
+import com.aritxonly.bdfun.AppGraph
 import com.aritxonly.bdfun.FeedDetailActivity
 import com.aritxonly.bdfun.core.navigation.Route
 import com.aritxonly.bdfun.infra.storage.RouteJsonCodec
@@ -17,7 +19,7 @@ internal fun createRouteIntent(context: Context, route: Route): Intent {
     val target = when (route) {
         is Route.MessageInbox -> com.aritxonly.bdfun.MessageInboxActivity::class.java
         is Route.MessageTools -> com.aritxonly.bdfun.MessageToolsActivity::class.java
-        is Route.Video -> VideoActivity::class.java
+        is Route.Video -> if (openInPortraitFeed(route)) PortraitFeedActivity::class.java else VideoActivity::class.java
         is Route.Space -> SpaceActivity::class.java
         is Route.Live -> com.aritxonly.bdfun.LiveRoomActivity::class.java
         is Route.Article -> com.aritxonly.bdfun.ArticleActivity::class.java
@@ -43,6 +45,19 @@ internal fun createRouteIntent(context: Context, route: Route): Intent {
 }
 
 internal fun readRouteIntent(intent: Intent): Route? = intent.getStringExtra(EXTRA_ROUTE)?.let(RouteJsonCodec()::decode)
+
+/**
+ * 「点击竖屏视频自动进入竖屏模式」：列表里点竖屏视频且已知尺寸时，直接进竖屏信息流（PortraitFeedActivity），
+ * 从被点的这个视频开始上下滑。视频页内的相关推荐（fromVideoPage）、番剧/影视（epId/seasonId）不参与；
+ * 竖屏模式被屏蔽时也不生效。
+ */
+private fun openInPortraitFeed(route: Route.Video): Boolean {
+    if (route.fromVideoPage || route.epId > 0L || route.seasonId > 0L) return false
+    val snapshot = route.snapshot ?: return false
+    if (snapshot.videoWidth <= 0 || snapshot.videoHeight <= snapshot.videoWidth) return false
+    val settings = AppGraph.settings
+    return settings.autoPortraitVideo && !settings.portraitModeDisabled
+}
 
 /** 非法入口保留原关闭行为，同时让用户知道原因，而不是看到页面一闪而过。 */
 internal fun android.app.Activity.finishForMissingRoute(argument: String) {

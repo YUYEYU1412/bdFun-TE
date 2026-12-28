@@ -71,13 +71,13 @@ internal fun SearchResultList(
     }
     if (firstLoading) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            MiuixLoadingRow(verticalPadding = 0.dp, label = null)
+            com.aritxonly.teakui.chrome.TeakLoadingIndicator(label = "正在加载…")
         }
         return
     }
-    TeakScrollContainer(listState, Modifier.fillMaxSize()) {
+    TeakScrollContainer(listState, Modifier.fillMaxSize(), maxWidth = videoListMaxWidth()) {
     LazyVerticalGrid(
-        columns = if (wide) BoundedVideoGridCells(280.dp, 420.dp) else GridCells.Fixed(if (page == 2) 2 else 1),
+        columns = videoListGridCells(wide, if (page == 2) 2 else 1),
         state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(

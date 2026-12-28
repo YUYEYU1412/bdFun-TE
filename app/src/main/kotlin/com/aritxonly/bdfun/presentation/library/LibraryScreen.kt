@@ -3,14 +3,12 @@ package com.aritxonly.bdfun.ui
 import com.aritxonly.bdfun.ui.ReconcileVideoPager as ReconcilePager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.filterNot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -36,7 +34,6 @@ private fun LibraryContent(runtime: LibraryRuntime, searchOverlayHost: LibrarySe
     }
     val interaction by androidx.compose.runtime.key(runtime.interaction) { runtime.interaction.state.collectAsState() }
     val pagerState = runtime.pager
-    val progress = remember { derivedStateOf { pagerState.currentPage + pagerState.currentPageOffsetFraction } }
     if (searchOverlayHost != null) {
         // 搜索页挂在 Activity 的 overlay 槽里：这里只交付运行时和展开状态，
         // 数据由搜索页自己 collect，避免闭包残留。
@@ -56,7 +53,7 @@ private fun LibraryContent(runtime: LibraryRuntime, searchOverlayHost: LibrarySe
         HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize(),
                 userScrollEnabled = runtime.request.fixedMode == null,
                 beyondViewportPageCount = 0, overscrollEffect = null, pageSpacing = 12.dp) { page ->
-            LibraryPagerPage(runtime, data, interaction, progress, runtime.request.fixedMode ?: page)
+            LibraryPagerPage(runtime, data, interaction, runtime.request.fixedMode ?: LIBRARY_TAB_MODES[page])
         }
 
         LibraryTransferSheet(runtime, data, interaction)
@@ -65,12 +62,20 @@ private fun LibraryContent(runtime: LibraryRuntime, searchOverlayHost: LibrarySe
 
 @Composable
 internal fun LibraryPagerPage(
-    runtime: LibraryRuntime, data: LibraryUiState, interaction: LibraryInteractionState, progress: State<Float>, mode: Int,
+    runtime: LibraryRuntime, data: LibraryUiState, interaction: LibraryInteractionState, mode: Int,
 ) {
+    if (mode == 3) {
+        LibraryFollowPage(runtime)
+        return
+    }
     val context = androidx.compose.ui.platform.LocalContext.current
     val allowTransfer = mode == 0
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val morphMenu = rememberVideoCardMorphMenuHandler { video ->
         buildList {
+            add(com.aritxonly.teakui.navigation.TeakMorphMenuItem("保存封面", enabled = video.cover.isNotBlank()) {
+                scope.launch { com.aritxonly.bdfun.ui.saveVideoCover(context, video.cover) }
+            })
             add(com.aritxonly.teakui.navigation.TeakMorphMenuItem("删除", danger = true) {
                 runtime.sheetAction("delete", video)
             })
@@ -87,10 +92,10 @@ internal fun LibraryPagerPage(
     androidx.compose.runtime.CompositionLocalProvider(LocalVideoCardMorphMenu provides morphMenu) {
     LibraryModePage(
         content = libraryModeContent(runtime.interaction, data, interaction, mode),
-        layout = LibraryModeLayout(mode, runtime.request.title, runtime.request.fixedMode == null,
-            mode == runtime.currentMode, progress, runtime.presentation.scrollTopTick,
+        layout = LibraryModeLayout(mode, runtime.request.title, runtime.request.fixedMode != null,
+            mode == runtime.currentMode, runtime.presentation.scrollTopTick,
             removal = data.removalSeq.takeIf { it > 0 }?.let { LibraryRemoval(it, data.removedKeys) }),
-        actions = LibraryModeActions(runtime.data, runtime::selectMode, runtime.interaction::toggleSelected,
+        actions = LibraryModeActions(runtime.data, runtime.interaction::toggleSelected,
             runtime::selectFolder, runtime.navigation.onOpenVideo, { runtime.loadMore(mode) },
             { items, bvid, title ->
                 runtime.dependencies.localCollection.clear()

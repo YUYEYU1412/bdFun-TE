@@ -48,3 +48,16 @@ fun isDolbyVisionQuality(quality: Quality?): Boolean {
     val codec = quality.codec.lowercase()
     return quality.id == 126 || codec.contains("dvh") || codec.contains("dolby")
 }
+
+/**
+ * 是否 HDR / 杜比视界档位（id 125/126，或 codec 标了 hdr/dovi/dvh/dolby）。
+ *
+ * 超分辨率（Media3 视频效果管线）开启时不能选这些档位：Media3 的 GL 效果管线在同一个播放器里
+ * 按首个输入格式决定输出色彩空间，HDR 与 SDR 输入互切会直接抛错（画面出不来），
+ * 所以开超分时只保留 SDR 档位。
+ */
+fun isHdrOrDolbyQuality(quality: Quality): Boolean {
+    if (isDolbyVisionQuality(quality)) return true
+    val codec = quality.codec.lowercase()
+    return quality.id == 125 || codec.contains("hdr") || codec.contains("dovi")
+}

@@ -19,7 +19,10 @@ import top.yukonga.miuix.kmp.theme.Colors
 internal fun LazyGridScope.searchLiveResultItems(content: SearchUiState, colors: Colors, onRetry: () -> Unit) {
     items(content.live.rooms, key = { "live-${it.roomId}" }) { room ->
         val context = LocalContext.current
-        LiveGridCard(room) { navigateToLiveRoom(context, room.roomId) }
+        val anchor = rememberOneTakeAnchor()
+        LiveGridCard(room, modifier = anchor.modifier) {
+            anchor.openRoom(context, room.roomId) { navigateToLiveRoom(context, room.roomId) }
+        }
     }
     if (content.live.loading || content.live.error != null || (content.live.loaded && content.live.rooms.isEmpty()) || content.live.paging.loadingMore) {
         item(key = "live-status", span = { GridItemSpan(maxLineSpan) }) {

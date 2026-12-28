@@ -313,6 +313,13 @@
             ]
           },
           {
+            "pref_name": "auto_portrait_video",
+            "type": "switch",
+            "title": "点击竖屏视频自动进入竖屏模式",
+            "subtitle": "在列表里点击竖屏视频时直接进入竖屏模式，而不是普通详情页",
+            "default": true
+          },
+          {
             "pref_name": "codec_preference",
             "type": "dropdown",
             "title": "首选解码格式",
@@ -638,6 +645,23 @@
             "type": "switch",
             "title": "沉浸状态栏",
             "default": false
+          },
+          {
+            "pref_name": "share_button_mode",
+            "type": "dropdown",
+            "title": "分享按钮",
+            "subtitle": "播放页操作栏的分享按钮可改为稍后再看",
+            "default": 0,
+            "options": [
+              {
+                "title": "分享",
+                "value": 0
+              },
+              {
+                "title": "稍后再看",
+                "value": 1
+              }
+            ]
           },
           {
             "pref_name": "show_ip_location",

@@ -1,5 +1,9 @@
 package com.aritxonly.bdfun.ui
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import com.aritxonly.bdfun.core.model.video.Quality
 import com.aritxonly.bdfun.core.model.video.VideoDetail
 import com.aritxonly.bdfun.core.model.video.VideoItem
@@ -23,3 +27,25 @@ fun isPortraitAspectRatio(aspectRatio: Float?): Boolean =
 
 internal fun aspectRatioOf(width: Int, height: Int): Float? =
     if (width > 0 && height > 0) width.toFloat() / height.toFloat() else null
+
+/**
+ * 切集/换源瞬间播放源还没回来，宽高比会短暂读不到；记住本视频/本季最近一次有效比例，
+ * 避免竖屏视频判定在全屏展开与收起之间来回翻转、导致播放器高度（底部信息区）上下抽动。
+ *
+ * 番剧的详情接口 dimension 有时和真实流相反（横屏番剧标成竖屏、竖屏番剧标成横屏），
+ * 所以优先用播放源（清晰度）给出的真实比例，切集空档沿用上一次真实流比例，详情元数据只作首帧兜底。
+ */
+@Composable
+fun rememberStableVideoAspectRatio(
+    quality: Quality?, detail: VideoDetail?, video: VideoItem?, key: Any?,
+): Float? {
+    val streamRatio = quality?.let { aspectRatioOf(it.width, it.height) }
+    val resolved = resolveVideoAspectRatio(quality, detail, video)
+    val lastStream = remember(key) { mutableStateOf(streamRatio) }
+    val last = remember(key) { mutableStateOf(resolved) }
+    SideEffect {
+        if (streamRatio != null && lastStream.value != streamRatio) lastStream.value = streamRatio
+        if (resolved != null && last.value != resolved) last.value = resolved
+    }
+    return streamRatio ?: lastStream.value ?: resolved ?: last.value
+}

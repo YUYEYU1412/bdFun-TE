@@ -15,4 +15,6 @@ data class LiveRoomInfo(
     val following: Boolean = false,
     /** 是否正在直播。 */
     val live: Boolean = true,
+    val likes: Long? = null,
+    val portrait: Boolean = false,
 )

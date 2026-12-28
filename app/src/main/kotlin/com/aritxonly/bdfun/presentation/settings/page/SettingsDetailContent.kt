@@ -22,16 +22,12 @@ import com.aritxonly.teakui.settings.TeakSettingsGroupCard
 import com.aritxonly.teakui.settings.TeakSettingsSwitchRow
 
 internal val settingsEmbeddedDestinations = setOf(
-    SettingsDestination.Update, SettingsDestination.Help,
-    SettingsDestination.Credits, SettingsDestination.ScrollTopPages,
+    SettingsDestination.ScrollTopPages,
     SettingsDestination.HomeChannels, SettingsDestination.DynamicTabs, SettingsDestination.MineLayout,
     SettingsDestination.SponsorBlock,
 )
 
 internal fun settingsDetailTitle(destination: SettingsDestination): String = when (destination) {
-    SettingsDestination.Update -> "检查更新"
-    SettingsDestination.Help -> "帮助中心"
-    SettingsDestination.Credits -> "引用"
     SettingsDestination.ScrollTopPages -> "回到顶部控件显示页面"
     SettingsDestination.HomeChannels -> "首页频道"
     SettingsDestination.DynamicTabs -> "动态类型"
@@ -43,9 +39,6 @@ internal fun settingsDetailTitle(destination: SettingsDestination): String = whe
 @Composable
 internal fun SettingsDetailContent(destination: SettingsDestination, onBack: () -> Unit, runtime: SettingsPageRuntime) {
     when (destination) {
-        SettingsDestination.Update -> com.aritxonly.bdfun.UpdateScreenRoute()
-        SettingsDestination.Help -> HelpScreen()
-        SettingsDestination.Credits -> CreditsScreen()
         SettingsDestination.ScrollTopPages -> ScrollTopPagesContent(runtime)
         SettingsDestination.HomeChannels -> HomeChannelsManager(runtime)
         SettingsDestination.DynamicTabs -> DynamicTabsManager(runtime)

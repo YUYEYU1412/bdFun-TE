@@ -33,6 +33,8 @@ internal class GeneralSettingsStateHolder(
 
     private val launchPortraitFeedState = stateCell("launchPortraitFeedState", prefs.getBoolean("launch_portrait_feed", false))
 
+    private val autoPortraitVideoState = stateCell("autoPortraitVideoState", prefs.getBoolean("auto_portrait_video", true))
+
     private val portraitModeDisabledState = stateCell("portraitModeDisabledState", prefs.getBoolean("portrait_mode_disabled", false))
 
     private val termsAckedVersionState = stateCell("termsAckedVersionState",
@@ -138,6 +140,13 @@ internal class GeneralSettingsStateHolder(
         set(value) {
             launchPortraitFeedState.value = value
             prefs.edit().putBoolean("launch_portrait_feed", value).apply()
+        }
+
+    override var autoPortraitVideo: Boolean
+        get() = autoPortraitVideoState.value
+        set(value) {
+            autoPortraitVideoState.value = value
+            prefs.edit().putBoolean("auto_portrait_video", value).apply()
         }
 
     override var portraitModeDisabled: Boolean

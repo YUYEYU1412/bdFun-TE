@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import com.aritxonly.teakui.icons.AdaptiveTeakUIIcons.Companion.current as teakIcons
 
 @Composable
 internal fun VideoMetadataInteractions(interaction: com.aritxonly.bdfun.feature.video.application.VideoInteractionState, actions: VideoMetadataActions, appearance: VideoMetadataAppearance, slots: VideoMetadataSlots) {
@@ -68,15 +70,17 @@ internal fun VideoMetadataInteractions(interaction: com.aritxonly.bdfun.feature.
             active = favorited,
             onClick = { actions.toggleFavorite() },
         )
+        val watchLater = actions.shareButton.watchLater
+        val watchLaterIcon = rememberVectorPainter(teakIcons.SearchDevice)
         ActionStat(
             modifier = Modifier.weight(1f),
-            label = "分享",
-            value = shareCount,
+            label = if (watchLater) "稍后再看" else "分享",
+            value = if (watchLater) 0L else shareCount,
             kind = ActionKind.Share,
-            icon = painterResource(appearance.icons.share),
+            icon = if (watchLater) watchLaterIcon else painterResource(appearance.icons.share),
             accentColor = appearance.accentColor,
-            active = false,
-            onClick = { actions.shareVideo() },
+            active = watchLater && interaction.watchLater,
+            onClick = { actions.shareButton.onClick() },
         )
     }
 }

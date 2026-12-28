@@ -73,13 +73,15 @@ fun rememberVideoInlineLayout(
         isPlaybackPaused = pausedForInlineLayout,
         isCommentThreadVisible = commentThreadVisible,
     )
-    val collapseEnabled = !paneLayout.isSplit && (isVerticalVideo && playing || shouldEnableInlinePortraitScrollTransform(
-        collapseMode = collapseMode,
-        selectedTabIndex = selectedTab,
-        isVerticalVideo = isVerticalVideo,
-        isPlaybackPaused = pausedForInlineLayout,
-        isCommentThreadVisible = commentThreadVisible,
-    ))
+    // 竖屏视频播放时收成 9:16 播放条；暂停后（简介/评论页）和横屏视频一样能收成 56dp「立即播放」条。
+    val collapseEnabled = !paneLayout.isSplit && (isVerticalVideo && playing ||
+        shouldEnableInlinePortraitScrollTransform(
+            collapseMode = collapseMode,
+            selectedTabIndex = selectedTab,
+            isVerticalVideo = isVerticalVideo,
+            isPlaybackPaused = pausedForInlineLayout,
+            isCommentThreadVisible = commentThreadVisible,
+        ))
     // 整块播放器区域（含状态栏）在展开时的下边界。
     val expandedTopInset = if (immersiveStatusBar) 0.dp else statusBarTop
     val expandedPlayerHeight = videoAspectHeight + expandedTopInset

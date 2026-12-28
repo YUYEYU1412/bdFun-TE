@@ -14,7 +14,11 @@ sealed interface Route {
         /** PGC 入口：ep_id 决定播放源与评论区身份；普通稿件为 0。 */
         val epId: Long = 0, val seasonId: Long = 0,
     ) : Route
-    data class Space(val mid: Long, val submissions: Boolean = false) : Route
+    /** [seasonId] > 0 时进投稿页并直接定位到该合集（追更「合集」点进来）。 */
+    data class Space(
+        val mid: Long, val submissions: Boolean = false,
+        val seasonId: Long = 0, val seasonTitle: String = "",
+    ) : Route
     data class Live(val roomId: Long) : Route
     data class Article(val cvId: Long = 0L, val opusId: String = "") : Route
     data class Feed(

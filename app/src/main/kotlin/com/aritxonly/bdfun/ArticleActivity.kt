@@ -50,10 +50,5 @@ class ArticleActivity : BdFunActivity() {
             if (cvId <= 0L) return
             context.startActivity(Intent(context, ArticleActivity::class.java).putExtra(EXTRA_CV_ID, cvId))
         }
-
-        fun openOpus(context: Context, opusId: String) {
-            if (opusId.isBlank()) return
-            context.startActivity(Intent(context, ArticleActivity::class.java).putExtra(EXTRA_OPUS_ID, opusId))
-        }
     }
 }

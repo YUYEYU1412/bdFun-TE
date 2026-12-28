@@ -54,6 +54,7 @@ internal fun LiveRoomRoute(activity: ComponentActivity, requestedRoomId: Long) {
     val controller = remember { AppGraph.liveRoomState(requestedRoomId, scope, connection, playback) }
     val state by controller.state.collectAsState()
     var pendingLikes by remember(controller) { mutableIntStateOf(0) }
+    var liked by remember(controller) { mutableStateOf(false) }
     var likeJob by remember(controller) { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     DisposableEffect(controller) { onDispose { controller.close() } }
     // 系统媒体控件：房间信息上屏后同步标题/主播/封面；离开页面关闭会话。
@@ -70,26 +71,33 @@ internal fun LiveRoomRoute(activity: ComponentActivity, requestedRoomId: Long) {
         }
     }
     LaunchedEffect(requestedRoomId) { controller.loadRoom() }
-    LaunchedEffect(state.content.roomId) { controller.loadEmotes(); controller.loadSuperChats(state.content.roomId) }
+    LaunchedEffect(state.content.roomId) {
+        launch { controller.loadEmotes() }
+        launch { controller.loadSuperChats(state.content.roomId) }
+        controller.loadInteraction()
+    }
     LaunchedEffect(state.content.roomId, state.playback.reloadTick) { controller.receiveDanmaku() }
     LaunchedEffect(state.playback.url, playback) { state.playback.url?.let(controller::startPlayback) }
     LiveRoomWindowEffects(activity, state.playback.playing)
     LiveRoomScreen(
+        portraitStream = controller.displayRoom.portrait,
         content = LiveRoomContent(controller.displayRoom, state.messages, state.playback.error,
             state.content.qualities, state.playback.quality, state.content.emotes,
-            state.playback.playing, state.playback.danmakuEnabled),
+            state.playback.playing, state.playback.danmakuEnabled, state.audience, liked),
         actions = LiveRoomActions({ text ->
             scope.launch {
                 controller.sendMessage(text)?.let(context::showToast)
             }
-        }, { pendingLikes++; likeJob?.cancel(); likeJob = scope.launch {
+        }, { liked = true; pendingLikes++; likeJob?.cancel(); likeJob = scope.launch {
             kotlinx.coroutines.delay(800)
             val count = pendingLikes; pendingLikes = 0
             context.showToast(controller.likeRoom(count))
         } }, { activity.finish() },
             { qn -> if (qn != controller.state.value.playback.quality) controller.reload(qn) },
             controller::togglePlaying, controller::toggleDanmaku,
-            { toggleLiveFullscreen(activity) }, { controller.reload(controller.state.value.playback.quality) }),
+            { toggleLiveFullscreen(activity) }, { controller.reload(controller.state.value.playback.quality) },
+            onFollow = { scope.launch { controller.toggleFollow()?.let(context::showToast) } },
+            viewers = controller::audience, gifts = controller::gifts, more = controller::recommendations),
         player = if (state.playback.url != null) playback else null,
     )
 }

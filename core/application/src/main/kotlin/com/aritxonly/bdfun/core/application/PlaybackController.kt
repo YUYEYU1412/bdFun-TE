@@ -41,12 +41,6 @@ interface PlaybackController {
      */
     fun currentPositionMs(): Long = state.value.positionMs
     fun prepare(source: PlaybackSource)
-    /**
-     * 只换视频档位：当前已经是同一内容的 DASH 自适应源时，直接改轨道选择。
-     *
-     * @return true 表示已经在原位切换（播放位置/音频轨都没动）；false 表示调用方要按原方式重建播放源。
-     */
-    fun selectVideoQuality(qualityId: Int): Boolean = false
     fun play()
     fun pause()
     fun seekTo(positionMs: Long)

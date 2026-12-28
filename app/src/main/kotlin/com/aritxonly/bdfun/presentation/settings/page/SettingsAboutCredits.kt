@@ -9,7 +9,7 @@ import com.aritxonly.bdfun.openInAppWebPage
 internal data class AboutCredit(val title: String, val summary: String, val url: String)
 
 internal val AboutCredits: List<AboutCredit> = listOf(
-    AboutCredit("bdFun（原版）", "基于 QxTeak/bdFun 定制", "https://github.com/QxTeak/bdFun"),
+    AboutCredit("bdFun", "基于 QxTeak/bdFun 定制", "https://github.com/QxTeak/bdFun"),
     AboutCredit("AdaptiveTeakUI", "组件与主题基础", "https://github.com/QxTeak/AdaptiveTeakUI"),
     AboutCredit("Megurine TE", "关于页排版参考", "https://github.com/YUYEYU1412/Megurine-TE"),
     AboutCredit("Hyper-PiliPlus", "AritxOnly/Hyper-PiliPlus", "https://github.com/AritxOnly/Hyper-PiliPlus"),

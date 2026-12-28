@@ -61,7 +61,7 @@ internal fun RelationSearchPage(createController: (Boolean) -> RelationFeedState
                         }, style = SearchLandingStyle(topContentPadding = HomeTopBarHeight, flatHistory = true, roomyHistory = true))
                     else if (activeQuery != query) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            MiuixLoadingRow(verticalPadding = 0.dp, label = null)
+                            com.aritxonly.teakui.chrome.TeakLoadingIndicator(label = "正在加载…")
                         }
                     } else key(query) {
                         RelationSearchResults(query, createController, baseController, currentMid, onOpenSpace)

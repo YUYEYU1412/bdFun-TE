@@ -31,6 +31,7 @@ data class VideoInteractionState(
     val favoritesLoading get() = favorites.favoritesLoading
     val favoritesLoaded get() = favorites.favoritesLoaded
     val pendingFolder get() = favorites.pendingFolder
+    val watchLater get() = favorites.watchLater
 }
 
 data class SeasonFavoriteState(val selected: Boolean? = null, val busy: Boolean = false)
@@ -40,6 +41,7 @@ data class VideoFavoriteState(
     val favoritesLoading: Boolean = false, val favoritesLoaded: Boolean = false,
     val pendingFolder: Long? = null,
     val season: SeasonFavoriteState = SeasonFavoriteState(),
+    val watchLater: Boolean = false,
 )
 
 /** 写操作按视频隔离；失败或取消撤销乐观状态，旧单集响应不能回写当前单集。 */
@@ -252,6 +254,16 @@ class VideoInteractionStateHolder(private val repository: VideoActionsRepository
     suspend fun watchLater(): String? = perform { before, _ ->
         val result = repository.watchLater(before.detail!!.aid)
         if (result is Outcome.Success && result.value) "已添加到稍后再看" else "添加稍后再看失败"
+    }
+
+    suspend fun toggleWatchLater(): String? = perform { before, version ->
+        val added = before.watchLater
+        val result = if (added) repository.removeWatchLater(before.detail!!.aid)
+        else repository.watchLater(before.detail!!.aid)
+        if (result is Outcome.Success && result.value && version == revision) {
+            mutableState.update { it.copy(favorites = it.favorites.copy(watchLater = !added)) }
+            if (added) "已从稍后再看移除" else "已添加到稍后再看"
+        } else if (added) "移除稍后再看失败" else "添加稍后再看失败"
     }
 
     suspend fun toggleFolder(folderId: Long): String? = perform { before, version ->

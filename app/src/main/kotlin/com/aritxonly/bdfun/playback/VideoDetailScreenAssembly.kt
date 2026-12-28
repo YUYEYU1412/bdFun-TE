@@ -23,5 +23,6 @@ internal fun videoDetailScreenPorts(): VideoDetailScreenPorts {
                 ?: com.aritxonly.bdfun.core.application.LocalVideoCollection()
             local.items to local.title
         },
+        superResolution = { page.settings.superResolutionMode != 0 },
     )
 }

@@ -36,12 +36,13 @@ internal fun photoMorphFrame(
     originRadius: Float,
 ): PhotoMorphFrame {
     val p = progress.coerceIn(0f, 1f)
-    val aspect = if (imageAspect > 0.01f) imageAspect else screenWidth / screenHeight
+    val aspect = if (imageAspect > 0f) imageAspect else screenWidth / screenHeight
     // 全屏里图片的实际矩形（Contain）
-    val imageWidth = if (screenWidth / screenHeight > aspect) screenHeight * aspect else screenWidth
+    val long = aspect < .2f && screenWidth / screenHeight > aspect
+    val imageWidth = if (!long && screenWidth / screenHeight > aspect) screenHeight * aspect else screenWidth
     val imageHeight = imageWidth / aspect
     val imageLeft = (screenWidth - imageWidth) / 2f
-    val imageTop = (screenHeight - imageHeight) / 2f
+    val imageTop = if (long) 0f else (screenHeight - imageHeight) / 2f
 
     val startWidth = if (originWidth > 1f) originWidth else screenWidth
     val startHeight = if (originHeight > 1f) originHeight else screenHeight
@@ -57,11 +58,11 @@ internal fun photoMorphFrame(
     val centerX = startCenterX + (endCenterX - startCenterX) * p
     val centerY = startCenterY + (endCenterY - startCenterY) * p
     val clipWidth = startWidth + (imageWidth - startWidth) * p
-    val clipHeight = startHeight + (imageHeight - startHeight) * p
+    val clipHeight = startHeight + (minOf(imageHeight, screenHeight) - startHeight) * p
 
     return PhotoMorphFrame(
         clipLeft = centerX - clipWidth / 2f,
-        clipTop = centerY - clipHeight / 2f,
+        clipTop = if (long) originY * (1f - p) else centerY - clipHeight / 2f,
         clipWidth = clipWidth,
         clipHeight = clipHeight,
         imageWidth = imageWidth,

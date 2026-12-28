@@ -8,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -17,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
@@ -225,18 +225,15 @@ private fun CoinBoxRow(
     allowTwoCoins: Boolean,
     onSwitch: (Int) -> Unit,
 ) {
+    // 选中的硬币箱固定在屏幕正中（人物正上方），另一档缩小平移到它旁边，和官方一致。
+    val sideOffset = (100.dp + 70.dp) / 2 + 16.dp
     Box(modifier = Modifier.fillMaxWidth().height(110.dp)) {
-        Row(
-            modifier = Modifier.align(Alignment.Center),
-            horizontalArrangement = Arrangement.spacedBy(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // 两个硬币箱本身就是选择项：点左边 = 1 币，点右边 = 2 币。
-            CoinSlot(index = 0, selected = selected == 0, progress = progress, paying = paying,
-                onClick = { if (!paying) onSwitch(0) })
-            CoinSlot(index = 1, selected = selected == 1, progress = progress, paying = paying,
-                onClick = { if (!paying && allowTwoCoins) onSwitch(1) })
-        }
+        CoinSlot(index = 0, selected = selected == 0, progress = progress, paying = paying,
+            modifier = Modifier.align(Alignment.Center).offset(x = if (selected == 1) -sideOffset else 0.dp),
+            onClick = { if (!paying) onSwitch(0) })
+        CoinSlot(index = 1, selected = selected == 1, progress = progress, paying = paying,
+            modifier = Modifier.align(Alignment.Center).offset(x = if (selected == 0) sideOffset else 0.dp),
+            onClick = { if (!paying && allowTwoCoins) onSwitch(1) })
         CoinArrow(
             forward = false,
             enabled = selected == 1,

@@ -25,7 +25,8 @@ internal fun libraryTabSwipe(
         1 -> true
         else -> false
     }
-    if (!tabsAvailable || layout.showModeTabs || !layout.isActive || content.batchMode) return Modifier
+    // 收藏页（顶栏分段切换收藏/追更）横向滑动留给 pager；独立页才用横滑切收藏夹。
+    if (!tabsAvailable || !layout.showTitle || !layout.isActive || content.batchMode) return Modifier
 
     val onStep by rememberUpdatedState<(Int) -> Unit> { step ->
         if (layout.mode == 1) {

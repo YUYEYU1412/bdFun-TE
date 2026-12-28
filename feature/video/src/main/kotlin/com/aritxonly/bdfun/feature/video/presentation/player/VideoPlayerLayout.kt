@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -50,14 +51,8 @@ fun VideoPlayerLayout(
             sponsor.skip(segment)
         }
 
-        // 自动跳过：进入片段即跳到结尾；「跳过一次」记录后本次视频不再重复跳，「总是跳过」拖回片段仍生效。
-        val autoSkip = sponsor.autoSkip
-        LaunchedEffect(autoSkip) {
-            autoSkip?.let {
-                playback.seekTo(it.endMs)
-                sponsor.onAutoSkipped(it)
-            }
-        }
+        PlayerMediaPlaceholder(ui, media, presentation)
+        BindSponsorAutoSkip(playback, sponsor)
 
         // 新视频/分 P 首帧未出来时保持黑屏加载，不再先闪一下封面；
         // 换 CDN 和清晰度仍由播放器保留上一帧。
@@ -99,6 +94,31 @@ fun VideoPlayerLayout(
 
         PlayerForegroundOverlays(playback, observed, media, presentation, actions, fsActions, ui, ports,
             danmakuVisible, story, chromeVisible)
+    }
+}
+
+@Composable
+private fun BoxScope.PlayerMediaPlaceholder(
+    ui: VideoPlayerUiStateHolder, media: VideoMediaInput, presentation: VideoPlayerPresentation,
+) {
+    // 换集后新画面首帧还没出来前先盖黑，避免新一集界面下露出上一集的画面。
+    val portraitSlot = LocalPortraitSlot.current
+    val renderedKey = portraitSlot?.frame ?: ui.renderedMediaKey.value
+    val currentMediaKey = "${media.bvid}:${presentation.fullscreenInfo.currentCid}"
+    if (!presentation.pictureInPicture && renderedKey != currentMediaKey) {
+        Box(Modifier.fillMaxSize().background(Color.Black))
+    }
+}
+
+/** 自动跳过：进入片段即跳到结尾；「跳过一次」记录后本次视频不再重复跳，「总是跳过」拖回片段仍生效。 */
+@Composable
+private fun BindSponsorAutoSkip(playback: VideoPlaybackPlatform, sponsor: PlayerSponsorPresentation) {
+    val autoSkip = sponsor.autoSkip
+    LaunchedEffect(autoSkip) {
+        autoSkip?.let {
+            playback.seekTo(it.endMs)
+            sponsor.onAutoSkipped(it)
+        }
     }
 }
 

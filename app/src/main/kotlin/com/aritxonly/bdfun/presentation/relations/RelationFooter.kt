@@ -24,13 +24,17 @@ internal fun RelationFooter(controller: RelationFeedStateHolder, state: Relation
         if (!state.loading && state.error == null && state.nextPage != null) scope.launch { controller.fetch() }
     }
     Column(Modifier.fillMaxWidth().padding(vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (state.loading || (searching && state.items.isEmpty() && state.error == null && state.nextPage != null)) {
+        // 首屏加载由页面居中展示；列表尾部只负责翻页加载。
+        if ((state.loading && state.items.isNotEmpty()) ||
+            (searching && state.items.isEmpty() && state.error == null && state.nextPage != null)) {
             MiuixLoadingRow(verticalPadding = 0.dp)
             return@Column
         }
+        if (state.loading) return@Column
         Text(when {
             state.error != null -> "${state.error}\n点击重试"
             searching && state.items.isEmpty() && state.nextPage == null -> "没有找到相关关注"
+            state.items.isEmpty() && controller.selectedGroupName != null -> "「${controller.selectedGroupName}」暂无成员"
             state.items.isEmpty() -> if (fans) "还没有粉丝" else "还没有关注的人"
             state.nextPage != null -> "加载更多"
             else -> "已显示全部可见用户"

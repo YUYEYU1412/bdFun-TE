@@ -18,6 +18,8 @@ class VideoDetailScreenPorts(
     /** 本地合集（例如稍后再看整页）：按当前 bvid 返回条目与标题。 */
     val localCollectionFor: (String) -> Pair<List<com.aritxonly.bdfun.core.model.video.VideoItem>, String> =
         { emptyList<com.aritxonly.bdfun.core.model.video.VideoItem>() to "" },
+    /** 超分辨率是否开启：开启时不提供 HDR / 杜比视界档位。 */
+    val superResolution: () -> Boolean = { false },
 )
 
 class VideoDetailScreenSlots(

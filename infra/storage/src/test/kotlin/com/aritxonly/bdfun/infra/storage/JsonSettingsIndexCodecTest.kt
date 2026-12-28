@@ -94,7 +94,9 @@ class JsonSettingsIndexCodecTest {
         // 2026-12-26：响度均衡由开关改为三档下拉 loudness_eq_mode，并新增「人声增强」voice_enhance（85）；
         // 玻璃效果与「减弱动态效果」分开，新增独立开关 glass_enabled（86）。
         // 2026-12-26：新增「发送同款弹幕」开关 hot_danmaku_send_same（87）。
-        assertEquals(87, index.settings.size)
+        // 2026-12-27：新增「分享按钮」share_button_mode（分享 / 稍后再看），总数 88。
+        // 2026-12-27：新增「点击竖屏视频自动进入竖屏模式」auto_portrait_video，总数 89。
+        assertEquals(89, index.settings.size)
         assertEquals("glass_enabled", index.categories.first { it.route == "settings/appearance" }
             .groups.flatMap { it.settings }.first { it.title == "关闭玻璃效果" }.prefName)
         assertFalse(index.settings.containsKey("show_comment_count"))

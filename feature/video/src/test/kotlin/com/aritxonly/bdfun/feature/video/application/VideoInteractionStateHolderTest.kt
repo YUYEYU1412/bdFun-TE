@@ -104,7 +104,10 @@ class VideoInteractionStateHolderTest {
         override suspend fun dislike(aid: Long, enabled: Boolean) = likeAction()
         override suspend fun coin(aid: Long, count: Int, alsoLike: Boolean) = coinResult
         override suspend fun follow(mid: Long, enabled: Boolean) = likeAction()
-        override suspend fun watchLater(aid: Long): Outcome<Boolean> = Outcome.Success(false)
+        override suspend fun watchLater(aid: Long): Outcome<Boolean> = watchLaterResult
+        var watchLaterResult: Outcome<Boolean> = Outcome.Success(false)
+        override suspend fun removeWatchLater(aid: Long): Outcome<Boolean> = removeWatchLaterResult
+        var removeWatchLaterResult: Outcome<Boolean> = Outcome.Success(true)
         override suspend fun videoFolders(aid: Long) = foldersAction()
         override suspend fun setFavorite(aid: Long, folderId: Long, enabled: Boolean): Outcome<Boolean> {
             removals += folderId
@@ -290,6 +293,25 @@ class VideoInteractionStateHolderTest {
 
     @Test fun declinedWatchLaterDoesNotReportSuccess() = runBlocking {
         assertEquals("添加稍后再看失败", holder().watchLater())
+    }
+
+    @Test fun watchLaterToggleStaysLitAndRemovesOnSecondTap() = runBlocking {
+        val fake = Fake().apply { watchLaterResult = Outcome.Success(true) }
+        val holder = holder(fake)
+        assertFalse(holder.state.value.watchLater)
+        assertEquals("已添加到稍后再看", holder.toggleWatchLater())
+        assertTrue(holder.state.value.watchLater)
+        assertEquals("已从稍后再看移除", holder.toggleWatchLater())
+        assertFalse(holder.state.value.watchLater)
+        fake.watchLaterResult = Outcome.Failure(AppError.Network("offline"))
+        assertEquals("添加稍后再看失败", holder.toggleWatchLater())
+        assertFalse(holder.state.value.watchLater)
+        fake.watchLaterResult = Outcome.Success(true)
+        assertEquals("已添加到稍后再看", holder.toggleWatchLater())
+        assertTrue(holder.state.value.watchLater)
+        fake.removeWatchLaterResult = Outcome.Failure(AppError.Network("offline"))
+        assertEquals("移除稍后再看失败", holder.toggleWatchLater())
+        assertTrue(holder.state.value.watchLater)
     }
 
     @Test fun coinWithAlsoLikeMarksLikedAndBumpsCountOnce() = runBlocking {

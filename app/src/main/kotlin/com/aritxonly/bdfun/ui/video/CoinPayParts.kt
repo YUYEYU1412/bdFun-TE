@@ -22,13 +22,14 @@ import top.yukonga.miuix.kmp.basic.Icon
 @Composable
 internal fun CoinSlot(
     index: Int, selected: Boolean, progress: Float, paying: Boolean,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     // 选中：箱 100dp / 币 50dp；未选中 70dp / 35dp（上游 factor 0..1 的线性插值）。
     val boxSize = if (selected) 100.dp else 70.dp
     val coinSize = if (selected) 50.dp else 35.dp
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(boxSize)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },

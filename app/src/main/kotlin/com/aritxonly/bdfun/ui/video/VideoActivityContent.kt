@@ -37,7 +37,7 @@ internal fun VideoActivityContent(
     pipMode: Boolean, host: VideoActivityHostActions, browsing: VideoBrowsingStateHolder,
 ) {
     val page = LocalVideoPageState.current
-    val directFeed = rememberDirectPortraitFeed(browsing, settings)
+    val directFeed = rememberDirectPortraitFeed(browsing, settings, route?.snapshot)
     val initialVideo = if (directFeed != null) {
         directFeed.items.value.firstOrNull() ?: return
     } else rememberVideoActivityEntry(route?.snapshot, requestedBvid, requestedAid, host, page.dependencies.controllers) ?: return
@@ -91,7 +91,7 @@ internal fun VideoActivityContent(
         Triple(initialRoute.commentRoot, initialRoute.commentTarget, initialRoute.seekMs)
     } else Triple(0L, 0L, 0L)
     val scene = VideoActivityScene(video, commentRequest, initialRoute?.epId ?: 0L, initialRoute?.seasonId ?: 0L)
-    PortraitVideoPager(video, browsing, pipMode, host.isCellular, settings, isLoggedIn, directFeed, host.onBack) {
+    PortraitVideoPager(video, browsing, pipMode, host.isCellular, settings, isLoggedIn, directFeed, host.onBack, pgcRoute = route?.let { it.epId > 0L || it.seasonId > 0L } == true) {
         CompositionLocalProvider(LocalVideoDetailListState provides detailList) {
             VideoBrowsingScene(isLoggedIn, settings, scene, pipMode, host, ui, navigation, session) { item, bounds, dismiss ->
                 val next = browsing.snapshotAfterOpen(item, forceAutoPlay = true)
@@ -270,3 +270,4 @@ private fun rememberRelatedVideoTransition(
         }
     }
 }
+

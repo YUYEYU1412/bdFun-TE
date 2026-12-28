@@ -124,6 +124,8 @@ private fun playbackBindings(repository: SettingsRepository) = mapOf(
 )
 
 private fun otherBindings(repository: SettingsRepository) = mapOf(
+    "share_button_mode" to IndexedSettingBinding({ SettingValue.Number(repository.playback.shareButtonMode) },
+        { repository.playback.shareButtonMode = (it as SettingValue.Number).value }),
     "recommend_web" to IndexedSettingBinding({ SettingValue.Flag(repository.general.recommendWeb) },
         { repository.general.recommendWeb = (it as SettingValue.Flag).value }),
     "smart_refresh" to IndexedSettingBinding({ SettingValue.Flag(repository.general.smartRefresh) },
@@ -158,6 +160,8 @@ private fun otherBindings(repository: SettingsRepository) = mapOf(
         { repository.general.showSpaceShop = (it as SettingValue.Flag).value }),
     "launch_portrait_feed" to IndexedSettingBinding({ SettingValue.Flag(repository.general.launchPortraitFeed) },
         { repository.general.launchPortraitFeed = (it as SettingValue.Flag).value }),
+    "auto_portrait_video" to IndexedSettingBinding({ SettingValue.Flag(repository.general.autoPortraitVideo) },
+        { repository.general.autoPortraitVideo = (it as SettingValue.Flag).value }),
     "portrait_mode_disabled" to IndexedSettingBinding({ SettingValue.Flag(repository.general.portraitModeDisabled) },
         { repository.general.portraitModeDisabled = (it as SettingValue.Flag).value }),
     "sent_history_entry" to IndexedSettingBinding({ SettingValue.Flag(repository.message.sentHistoryEntry) },

@@ -25,7 +25,10 @@ class RouteJsonCodec {
                 put("type", "message-tools"); put("kind", route.kind); put("id", route.id); put("settingType", route.type); put("count", route.count)
                 put("navigation", messageNavigation(route.navigation))
             }
-            is Route.Space -> { put("type", "space"); put("mid", route.mid); put("submissions", route.submissions) }
+            is Route.Space -> {
+                put("type", "space"); put("mid", route.mid); put("submissions", route.submissions)
+                put("seasonId", route.seasonId); put("seasonTitle", route.seasonTitle)
+            }
             is Route.Live -> { put("type", "live"); put("roomId", route.roomId) }
             is Route.Article -> { put("type", "article"); put("cvId", route.cvId); put("opusId", route.opusId) }
             is Route.PrivateChat -> {
@@ -52,7 +55,8 @@ class RouteJsonCodec {
             "message-inbox" -> Route.MessageInbox(value.getInt("pageType"), value.getString("title"))
             "message-tools" -> Route.MessageTools(value.getString("kind"), value.optString("id"), value.optInt("settingType"),
                 value.optInt("count"), readMessageNavigation(value.getJSONObject("navigation")))
-            "space" -> Route.Space(value.getLong("mid"), value.optBoolean("submissions", false))
+            "space" -> Route.Space(value.getLong("mid"), value.optBoolean("submissions", false),
+                value.optLong("seasonId", 0), value.optString("seasonTitle"))
             "live" -> Route.Live(value.getLong("roomId"))
             "article" -> Route.Article(value.optLong("cvId"), value.optString("opusId"))
             "private-chat" -> Route.PrivateChat(value.getLong("talkerId"), value.optInt("sessionType", 1),

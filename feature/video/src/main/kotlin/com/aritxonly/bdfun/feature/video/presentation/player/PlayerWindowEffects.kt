@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -42,6 +43,19 @@ fun BindPlayerSystemBars(
     val tablet = isTabletDevice(LocalConfiguration.current.smallestScreenWidthDp)
     var inlineOrientation by ui.inlineOrientation
     val story = LocalPortraitMode.current?.active == true
+    val locked by ui.fsLocked
+    val focus = LocalWindowInfo.current.isWindowFocused
+    // 锁定及系统锁屏恢复后重新同步状态栏，不重新申请屏幕方向。
+    androidx.compose.runtime.LaunchedEffect(activity, focus, fullscreen, story, locked, immersiveStatusBar) {
+        val window = activity?.window ?: return@LaunchedEffect
+        if (!focus) return@LaunchedEffect
+        val bars = WindowCompat.getInsetsController(window, window.decorView)
+        if ((fullscreen && !story) || (immersiveStatusBar && (!story || locked))) {
+            bars.hide(WindowInsetsCompat.Type.statusBars())
+        } else {
+            bars.show(WindowInsetsCompat.Type.statusBars())
+        }
+    }
     DisposableEffect(fullscreen, immersiveStatusBar, portraitVideo, tablet, story) {
         val window = activity?.window
         val controller = window?.let { WindowCompat.getInsetsController(it, it.decorView) }
@@ -96,23 +110,27 @@ fun BindPlayerSystemBars(
 }
 
 @Composable
-internal fun BindPlayerWindowBrightness(videoKey: String) {
-    val window = (LocalContext.current as? Activity)?.window ?: return
-    DisposableEffect(window, videoKey) {
-        val originalBrightness = window.attributes.screenBrightness
-        onDispose {
-            if (window.attributes.screenBrightness != originalBrightness) {
-                window.attributes = window.attributes.apply { screenBrightness = originalBrightness }
-            }
-        }
+internal fun BindPlayerWindowBrightness(videoKey: String, cid: Long, pip: Boolean) {
+    val window = androidx.activity.compose.LocalActivity.current?.window ?: return
+    DisposableEffect(window, videoKey, cid, pip) {
+        window.releaseVideoBrightness()
+        onDispose { window.releaseVideoBrightness() }
     }
+}
+
+fun android.view.Window.releaseVideoBrightness() {
+    val params = attributes
+    if (params.screenBrightness < 0f) return
+    params.screenBrightness = android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+    attributes = params
 }
 
 @Composable
 internal fun BindPlayerHdrWindow(outputMode: PlaybackVideoOutputMode) {
     val window = (LocalContext.current as? Activity)?.window ?: return
-    if (outputMode == PlaybackVideoOutputMode.Standard) return
-    DisposableEffect(window) {
+    // 按输出模式建效果：HDR 切回普通（或反过来）时先把 HDR 窗口属性还原，再决定要不要重新打开。
+    DisposableEffect(window, outputMode) {
+        if (outputMode == PlaybackVideoOutputMode.Standard) return@DisposableEffect onDispose {}
         val previousColorMode = window.colorMode
         val previousFormat = window.attributes.format
         // HDR 输出沿用系统或视频手势设定的亮度，只切换色彩和像素格式。

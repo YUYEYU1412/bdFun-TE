@@ -30,7 +30,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.AppGraph
 import com.aritxonly.bdfun.navigateToVideo
-import com.aritxonly.bdfun.ui.BoundedVideoGridCells
+import com.aritxonly.bdfun.ui.videoListGridCells
+import com.aritxonly.bdfun.ui.videoListMaxWidth
 import com.aritxonly.bdfun.ui.HomeTopBarHeight
 import com.aritxonly.bdfun.ui.LocalVideoCardMorphMenu
 import com.aritxonly.bdfun.ui.rememberVideoCardMorphMenuHandler
@@ -75,9 +76,9 @@ internal fun PopularPage(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(top = statusBarTop + topBarHeight),
         ) {
-            TeakScrollContainer(gridState, Modifier.fillMaxSize()) {
+            TeakScrollContainer(gridState, Modifier.fillMaxSize(), maxWidth = videoListMaxWidth()) {
                 LazyVerticalGrid(
-                    columns = if (wide) BoundedVideoGridCells(280.dp, 420.dp) else GridCells.Fixed(1),
+                    columns = videoListGridCells(wide),
                     state = gridState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
@@ -187,6 +188,9 @@ private fun rememberPopularVideoMorphItems(
                         }
                         context.showToast(message)
                     }
+                },
+                com.aritxonly.teakui.navigation.TeakMorphMenuItem(text = "保存封面", enabled = video.cover.isNotBlank()) {
+                    scope.launch { com.aritxonly.bdfun.ui.saveVideoCover(context, video.cover) }
                 },
                 com.aritxonly.teakui.navigation.TeakMorphMenuItem(
                     text = "拉黑 ${video.ownerName}",

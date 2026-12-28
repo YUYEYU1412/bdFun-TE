@@ -34,6 +34,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.AppGraph
+import com.aritxonly.bdfun.BrandPink
+import com.aritxonly.bdfun.core.common.Outcome
 import com.aritxonly.teakui.material.TeakSlotButton
 import com.aritxonly.teakui.modal.MiuixBottomSheet
 import com.aritxonly.teakui.settings.TeakCheckbox
@@ -65,8 +67,10 @@ private fun ShareOverlay(panel: SharePanel) {
     TeakBareTheme(AppGraph.settings) { _, _ ->
         val context = LocalContext.current
         val owner = AppGraph.session.value?.mid ?: 0L
+        val scope = rememberCoroutineScope()
         var friends by remember(content) { mutableStateOf(false) }
         var closing by remember(content) { mutableStateOf(false) }
+        var addingWatchLater by remember(content) { mutableStateOf(false) }
         var pendingSystemShare by remember(content) { mutableStateOf(false) }
         val inset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         MiuixBottomSheet(
@@ -89,6 +93,23 @@ private fun ShareOverlay(panel: SharePanel) {
             Row(Modifier.fillMaxWidth().padding(padding), horizontalArrangement = Arrangement.SpaceEvenly) {
                 ShareOption("好友", MiuixIcons.Regular.Contacts, Color(0xFF24B96B)) {
                     if (owner > 0) friends = true else context.showToast("请先登录")
+                }
+                // 视频分享卡片：和原版一样带「稍后再看」；番剧/影视（epId）与直播间/专栏等非视频分享不显示。
+                if (content.aid > 0L && content.epId == 0L) {
+                    ShareOption("稍后再看", TeakIcons.SearchDevice, BrandPink) {
+                        if (closing || addingWatchLater) return@ShareOption
+                        addingWatchLater = true
+                        scope.launch {
+                            val result = runCatching { AppGraph.videoActions.watchLater(content.aid) }.getOrNull()
+                            addingWatchLater = false
+                            if (result is Outcome.Success) {
+                                context.showToast("已添加至稍后再看")
+                                closing = true
+                            } else {
+                                context.showToast("添加失败，请稍后重试")
+                            }
+                        }
+                    }
                 }
                 ShareOption("系统", TeakIcons.Aperture, systemColor) {
                     if (!closing && !friends) {

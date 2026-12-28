@@ -48,7 +48,10 @@ private fun PopularSearchUser(user: SearchUser, onOpenUser: (SearchUser) -> Unit
     val colors = MiuixTheme.colorScheme
     val context = androidx.compose.ui.platform.LocalContext.current
     Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().clickable(interactionSource = null, indication = null) { onOpenUser(user) }, verticalAlignment = Alignment.CenterVertically) {
+        val userAnchor = rememberOneTakeAnchor()
+        Row(userAnchor.modifier.fillMaxWidth().clickable(interactionSource = null, indication = null) {
+            userAnchor.openSpace(context, user.mid) { onOpenUser(user) }
+        }, verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(48.dp)) {
                 AsyncImage(rememberImageRequest(user.face), user.name, Modifier.fillMaxSize().clip(CircleShape))
 
@@ -97,7 +100,7 @@ private fun PopularSearchUser(user: SearchUser, onOpenUser: (SearchUser) -> Unit
                                     showDanmaku = false,
                                 ),
                             ) {
-                                VideoGridCard(video, { onOpenVideo(video) }, metadata = VideoGridMetadata.Date)
+                                PopularVideoCard(video, onOpenVideo)
                             }
                         }
                     }
@@ -146,4 +149,13 @@ internal fun SearchFollowButton(user: SearchUser) {
             }
         },
     )
+}
+
+@Composable
+private fun PopularVideoCard(video: VideoItem, onOpenVideo: (VideoItem) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val anchor = rememberOneTakeAnchor()
+    VideoGridCard(video, {
+        anchor.open(context, video, 12f * context.resources.displayMetrics.density) { onOpenVideo(video) }
+    }, modifier = anchor.modifier, metadata = VideoGridMetadata.Date)
 }

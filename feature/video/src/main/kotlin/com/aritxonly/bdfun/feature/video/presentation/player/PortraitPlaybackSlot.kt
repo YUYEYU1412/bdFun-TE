@@ -33,6 +33,9 @@ class PortraitPlaybackSlot(
     private var handedOff = false
     private var attached = false
     private var disposed = false
+    private var warmed = false
+    /** 是否由信息流预热（autoPlay=false 预准备），预热页成为当前页时才自动开播。 */
+    val prewarmed: Boolean get() = warmed
     var frame by mutableStateOf<String?>(null)
         private set
     /**
@@ -97,6 +100,7 @@ class PortraitPlaybackSlot(
             castUrl = info.fallbackUrl, dash = buildPlaybackDashSource(info, quality?.id ?: 0),
             videoTarget = quality?.videoTarget(),
         ))
+        warmed = true
     }
 
     internal fun prepare(next: PlaybackSource) {
@@ -120,6 +124,14 @@ class PortraitPlaybackSlot(
 
     fun pause() {
         if (engine.isInitialized() && !disposed && !handedOff) player.pause()
+    }
+
+    /** 切集提交时把旧进度归零，避免新一集界面下进度条还停在上一集的位置。 */
+    fun resetProgress() {
+        if (engine.isInitialized() && !disposed && !handedOff) {
+            player.pause()
+            player.seekTo(0L)
+        }
     }
 
     internal fun attach() { attached = true }

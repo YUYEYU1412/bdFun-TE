@@ -79,18 +79,22 @@ internal fun BoxScope.PortraitChrome(
         Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp), verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f).padding(end = 8.dp)) {
                 VideoAuthorRow(
-                    identity = VideoAuthorIdentity(info.author, info.authorFace, info.video.authorSummary, info.followed, info.video.authorFollowers, info.video.authorVideos),
+                    identity = VideoAuthorIdentity(info.author, info.authorFace, info.video.authorSummary,
+                        info.followed, info.video.authorFollowers, info.video.authorVideos,
+                        followVerb = info.video.followVerb),
                     palette = VideoAuthorPalette(Color.White, Color.White.copy(alpha = .66f),
                         FullscreenOptionPanelFill, appearance.accentColor),
                     avatar = slots.avatar, onOpenSpace = player.navigation.onAuthorClick,
-                    onFollow = actions.onOpenSpace, compact = true,
+                    onFollow = if (info.pgc) actions.onToggleSeasonFollow else actions.onOpenSpace,
+                    compact = true,
                 )
                 PortraitCaption(info, actions)
             }
             PortraitRail(info.interaction, actions, panel, appearance, player.interaction.onCommandCoin)
         }
-        // 竖屏下曲线浮在进度条上方，先预留出间隙，避免盖住简介文字。
-        if (rememberHasDanmakuTrendChart(playback.durationMs)) {
+        // 竖屏下曲线浮在进度条上方：只要高能进度条开启就固定预留间隙，
+        // 不随曲线数据/时长是否就绪变化，避免切集加载曲线时简介区上下跳。
+        if (playback.danmakuTrend) {
             Spacer(Modifier.height(DanmakuTrendChartSpace))
         }
         FullscreenSeekBar(playback.positionMs, playback.durationMs, playback.bufferedMs, actions.onSeek,
@@ -111,7 +115,7 @@ private fun PortraitCaption(info: FullscreenPlayerInfo, actions: FullscreenActio
 
 @Composable
 internal fun PortraitSeason(title: String, onEpisodes: () -> Unit) {
-    Row(Modifier.clickable(onClick = onEpisodes).padding(vertical = 7.dp),
+    Row(Modifier.clickable(interactionSource = null, indication = null, onClick = onEpisodes).padding(vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically) {
         AppGlyph(teakIcons.Playlist, Color.White, size = 16.dp)
         Text(title.ifBlank { "选集" }, Modifier.weight(1f, fill = false).padding(start = 5.dp),
@@ -124,7 +128,8 @@ internal fun PortraitSeason(title: String, onEpisodes: () -> Unit) {
 internal fun PortraitTitle(title: String, views: Long, danmaku: Long, pubdate: Long) {
     Text(title, color = Color.White, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
     val mode = LocalPortraitMode.current
-    Row(Modifier.fillMaxWidth().clickable(enabled = LocalPortraitActions.current != null) {
+    Row(Modifier.fillMaxWidth().clickable(interactionSource = null, indication = null,
+        enabled = LocalPortraitActions.current != null) {
         mode?.detailTab = 0
     }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         val tint = Color.White.copy(alpha = .85f)
@@ -163,7 +168,7 @@ internal fun PortraitRail(
 
 @Composable
 private fun RailAction(count: Long, click: () -> Unit, icon: @Composable () -> Unit) {
-    Column(Modifier.widthIn(min = 48.dp).clickable(onClick = click).padding(vertical = 7.dp),
+    Column(Modifier.widthIn(min = 48.dp).clickable(interactionSource = null, indication = null, onClick = click).padding(vertical = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Box {
             Box(Modifier.offset(y = 1.dp).blur(2.dp, BlurredEdgeTreatment.Unbounded)

@@ -47,3 +47,8 @@ interface PgcDiscoverRepository {
  * 由实现决定，页面状态与番剧页共用同一套。
  */
 interface CinemaDiscoverRepository : PgcDiscoverRepository
+
+/** 追更「合集」分类：收藏的合集列表。 */
+interface SeasonFavoriteRepository {
+    suspend fun collectedSeasons(page: Int = 1): Outcome<com.aritxonly.bdfun.core.model.pgc.CollectedSeasonPage>
+}

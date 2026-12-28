@@ -9,6 +9,7 @@ import com.aritxonly.bdfun.core.application.PlaybackVideoTarget
 import com.aritxonly.bdfun.core.application.buildPlaybackDashSource
 import com.aritxonly.bdfun.core.domain.isDolbyVisionQuality
 import com.aritxonly.bdfun.core.domain.resolvePlaybackSourceUrls
+import com.aritxonly.bdfun.core.model.video.PlayInfo
 import com.aritxonly.bdfun.core.model.video.Quality
 import com.aritxonly.bdfun.feature.video.presentation.VideoPlaybackPlatform
 import androidx.lifecycle.Lifecycle
@@ -38,14 +39,10 @@ fun BindPlayerSource(
     // audioOnly 进 key：退出听视频时要按当时的档位重新起播（听视频期间被跳过的档位切换会在这里补上）。
     LaunchedEffect(mediaKey, info, quality, usingFallback, usingOriginal, audioOnly) {
         val source = resolvePlaybackSourceUrls(quality, info, usingOriginal, usingFallback) ?: run {
-            diagnostics.log(
-                "PLAYER",
-                "no-source bvid=$bvid q=${quality?.id} hasInfo=${info != null} " +
-                    "qualities=${info?.qualities?.size ?: 0} " +
-                    "usingOriginal=$usingOriginal usingFallback=$usingFallback",
-            )
-            if (info != null && info.qualities.isEmpty() && info.fallbackUrl.isNullOrBlank()) {
-                diagnostics.toast("播放地址为空，已记录日志")
+            logMissingSource(diagnostics, info, bvid, quality, usingOriginal, usingFallback)
+            // 新一集详情已切换、播放源还没回来：先停掉旧集声音，等新源就位再起播。
+            if (info == null) {
+                if (slot != null) slot.pause() else playback.pause()
             }
             return@LaunchedEffect
         }
@@ -105,6 +102,21 @@ fun BindPlayerSource(
 
 private fun VideoMediaInput.playbackInfo(ui: VideoPlayerUiStateHolder) =
     if (ui.usingFallback.value && ui.compatibilityUrl != null) info?.copy(fallbackUrl = ui.compatibilityUrl) else info
+
+private fun logMissingSource(
+    diagnostics: PlayerDiagnostics, info: PlayInfo?, bvid: String, quality: Quality?,
+    usingOriginal: Boolean, usingFallback: Boolean,
+) {
+    diagnostics.log(
+        "PLAYER",
+        "no-source bvid=$bvid q=${quality?.id} hasInfo=${info != null} " +
+            "qualities=${info?.qualities?.size ?: 0} " +
+            "usingOriginal=$usingOriginal usingFallback=$usingFallback",
+    )
+    if (info != null && info.qualities.isEmpty() && info.fallbackUrl.isNullOrBlank()) {
+        diagnostics.toast("播放地址为空，已记录日志")
+    }
+}
 
 private suspend fun Lifecycle.awaitPlaybackWindow(): Boolean =
     currentStateFlow.first { it == Lifecycle.State.RESUMED || it == Lifecycle.State.DESTROYED } ==

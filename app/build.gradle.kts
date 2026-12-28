@@ -43,7 +43,7 @@ val keystoreProps = Properties().apply {
 
 val releaseStoreFile = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
 
-val releaseVersion = providers.gradleProperty("releaseVersion").orElse("1.2.0").get()
+val releaseVersion = providers.gradleProperty("releaseVersion").orElse("1.3.0").get()
 // 支持 preview-y.z、x.y.z 与 x.y.zbeta[n]；beta 后缀只进 versionName，versionCode 仍按 x.y.z 计算
 val versionMatch = Regex("(?:preview-(0|[1-9][0-9]?)\\.(0|[1-9][0-9]?)|(0|[1-9][0-9]{0,2})\\.(0|[1-9][0-9]?)\\.(0|[1-9][0-9]?)(?:beta(0|[1-9][0-9]*)?)?)").matchEntire(releaseVersion)
     ?: error("版本号必须为 preview-y.z、x.y.z 或 x.y.zbeta，y/z 为 0..99")

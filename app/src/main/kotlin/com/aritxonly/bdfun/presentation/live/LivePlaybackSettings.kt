@@ -36,111 +36,13 @@ import com.aritxonly.bdfun.BrandPink
 import com.aritxonly.teakui.icons.AppGlyph
 
 @Composable
-internal fun LiveSettingsOverlay(
-    landscape: Boolean,
-    qualities: List<Pair<Int, String>>,
-    currentQuality: Int,
-    onSelectQuality: (Int) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    if (landscape) {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val panelWidth = (maxWidth.value * 0.41f).dp.coerceAtLeast(360.dp)
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.horizontalGradient(
-                            0f to Color.Transparent,
-                            0.25f to Color.Transparent,
-                            0.45f to Color.Black.copy(alpha = 0.25f),
-                            0.58f to Color.Black.copy(alpha = 0.74f),
-                            0.68f to Color.Black.copy(alpha = 0.95f),
-                            1f to Color.Black,
-                        ),
-                    )
-                    .clickable(interactionSource = null, indication = null, onClick = onDismiss),
-            )
-            Column(
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .width(panelWidth)
-                    .fillMaxHeight()
-                    .clickable(interactionSource = null, indication = null) {}
-                    .navigationBarsPadding()
-                    .padding(start = 32.dp, end = 30.dp, top = 30.dp, bottom = 18.dp),
-            ) {
-                LiveSettingsContent(
-                    qualities = qualities,
-                    currentQuality = currentQuality,
-                    onSelectQuality = onSelectQuality,
-                    onClose = onDismiss,
-                    scrollable = true,
-                )
-            }
-        }
-    } else {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.55f))
-                    .clickable(interactionSource = null, indication = null, onClick = onDismiss),
-            )
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
-                    .background(Color(0xFF141519))
-                    .clickable(interactionSource = null, indication = null) {}
-                    .navigationBarsPadding()
-                    .padding(horizontal = 18.dp, vertical = 16.dp),
-            ) {
-                LiveSettingsContent(
-                    qualities = qualities,
-                    currentQuality = currentQuality,
-                    onSelectQuality = onSelectQuality,
-                    onClose = onDismiss,
-                    scrollable = false,
-                )
-            }
-        }
-    }
-}
-
-
-@Composable
 internal fun LiveSettingsContent(
     qualities: List<Pair<Int, String>>,
     currentQuality: Int,
+    showTitle: Boolean = true,
     onSelectQuality: (Int) -> Unit,
-    onClose: () -> Unit,
-    scrollable: Boolean,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = "播放设置",
-            color = Color.White,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Medium,
-        )
-        Spacer(Modifier.weight(1f))
-        Box(
-            modifier = Modifier
-                .size(34.dp)
-                .clip(CircleShape)
-                .clickable(interactionSource = null, indication = null, onClick = onClose),
-            contentAlignment = Alignment.Center,
-        ) {
-            LiveCloseGlyph()
-        }
-    }
-    Spacer(Modifier.height(16.dp))
-    Text(
+    if (showTitle) Text(
         text = "清晰度",
         color = Color.White.copy(alpha = 0.92f),
         fontSize = 15.sp,
@@ -150,10 +52,9 @@ internal fun LiveSettingsContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(max = if (scrollable) 480.dp else 320.dp)
+
             .background(Color.White.copy(alpha = 0.055f), RoundedCornerShape(16.dp))
-            .padding(horizontal = 6.dp, vertical = 6.dp)
-            .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier),
+            .padding(horizontal = 6.dp, vertical = 6.dp),
     ) {
         if (qualities.isEmpty()) {
             Text(
@@ -192,12 +93,34 @@ internal fun LiveSettingsContent(
 
 
 @Composable
-internal fun LiveCloseGlyph(tint: Color = Color.White.copy(alpha = 0.7f)) {
-    AppGlyph(teakIcons.Close, tint, size = 18.dp)
-}
-
-
-@Composable
 internal fun LiveCheckGlyph(tint: Color = Color.White) {
     AppGlyph(teakIcons.Ok, tint, size = 15.dp)
+}
+
+@Composable
+internal fun LiveRoomRender.LivePlaybackOptions(dismiss: () -> Unit) {
+    val settings = com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings.current
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        LiveOptionButton("弹幕设置", Modifier.weight(1f)) { dismiss(); onOpenDanmakuSettings() }
+        LiveOptionButton("重新加载", Modifier.weight(1f)) { dismiss(); onReload() }
+    }
+    MoreIconSwitchRow("后台播放", settings.backgroundPlay, BrandPink, { BackgroundListenGlyph() }) {
+        settings.backgroundPlay = !settings.backgroundPlay
+    }
+    Spacer(Modifier.height(8.dp))
+}
+
+@Composable
+private fun LiveOptionButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.08f))
+            .clickable(interactionSource = null, indication = null, onClick = onClick)
+            .padding(vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = Color.White, fontSize = 14.sp)
+    }
 }

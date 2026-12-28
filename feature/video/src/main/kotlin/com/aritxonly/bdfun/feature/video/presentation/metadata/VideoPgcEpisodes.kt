@@ -61,13 +61,13 @@ import com.aritxonly.teakui.navigation.TeakSlidingChipRow
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 选集里的剧集：正片为空时（未开播的综艺等）退回全部剧集（section 已经并在 episodes 里）。 */
-internal fun pgcEpisodeList(detail: VideoDetail): List<VideoEpisode> {
+fun pgcEpisodeList(detail: VideoDetail): List<VideoEpisode> {
     val pgc = detail.pgc ?: return emptyList()
     return if (pgc.mainEpisodeCount > 0) detail.episodes.take(pgc.mainEpisodeCount) else detail.episodes
 }
 
 /** 选集标题右侧的更新说明，例如「连载中，更新至第1285话，每周六19:30更新」。 */
-internal fun pgcEpisodesStatus(pgc: PgcDetailInfo, count: Int): String {
+fun pgcEpisodesStatus(pgc: PgcDetailInfo, count: Int): String {
     val title = pgc.newEpTitle.trim()
     val rawDesc = pgc.newEpDesc.trim()
     // 接口的 desc 有时就是「连载中」，避免拼出「连载中，更新至第660话，连载中」。
@@ -83,7 +83,7 @@ internal fun pgcEpisodesStatus(pgc: PgcDetailInfo, count: Int): String {
     }
 }
 
-internal fun VideoEpisode.toVideoPage(): VideoPage = VideoPage(
+fun VideoEpisode.toVideoPage(): VideoPage = VideoPage(
     cid = cid, page = 1, part = title, duration = duration, firstFrame = cover,
 )
 
@@ -134,7 +134,7 @@ private fun PgcEpisodesSection(
     )
 }
 
-internal fun pgcCurrentIndex(episodes: List<VideoEpisode>, currentCid: Long, lastEpId: Long): Int {
+fun pgcCurrentIndex(episodes: List<VideoEpisode>, currentCid: Long, lastEpId: Long): Int {
     val byCid = episodes.indexOfFirst { it.cid == currentCid }
     if (byCid >= 0) return byCid
     val byEp = episodes.indexOfFirst { it.epId == lastEpId }

@@ -9,8 +9,10 @@ import androidx.compose.animation.core.updateTransition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.dp
 import com.aritxonly.bdfun.LibraryScreenRoute
 import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.teakui.navigation.TeakMorphMenuHost
@@ -42,7 +44,7 @@ internal fun LibraryPageShell(
     context: Context,
     settings: SettingsBindings,
     title: String,
-    fixedMode: Int,
+    fixedMode: Int?,
     onBack: () -> Unit,
     initialFolderId: Long = 0L,
 ) {
@@ -66,6 +68,7 @@ internal fun LibraryPageShell(
         // 搜索层是整页覆盖，唱片不该浮在搜索页上；等退场动画彻底结束再放回来。
         disc = ActivityDiscOptions(showBackgroundDisc = !overlayVisible),
         slots = ActivityPageSlots(
+            topBarCenter = { LibraryTopTabs(searchHost) },
             topBarActions = { LibraryTopActions(menuState) },
             overlay = {
                 LibraryBatchOverlay()
@@ -90,13 +93,34 @@ internal fun LibraryPageShell(
             },
             menuOverlay = {
                 TeakMorphMenuHost(menuState) { dismiss ->
-                    LibraryMorphMenuContent(fixedMode, dismiss)
+                    // 收藏页的模式跟着当前页签走（收藏 / 追更），追更页不再显示批量管理等无效项。
+                    val runtime = searchHost.runtime
+                    val mode = runtime?.request?.fixedMode
+                        ?: runtime?.pager?.let { LIBRARY_TAB_MODES.getOrElse(it.currentPage) { 0 } }
+                        ?: 0
+                    LibraryMorphMenuContent(mode, dismiss)
                 }
             },
         ),
     ) {
         LibraryScreenRoute(context, fixedMode, title, initialFolderId = initialFolderId, searchOverlayHost = searchHost)
     }
+}
+
+/** 收藏页顶栏分段（和动态页同一套玻璃分段栏）：收藏 / 追更，跟手位置由 pager 提供。 */
+@Composable
+private fun LibraryTopTabs(host: LibrarySearchOverlayHost) {
+    val runtime = host.runtime ?: return
+    if (runtime.request.fixedMode != null) return
+    val pager = runtime.pager
+    val position = remember(pager) { derivedStateOf { pager.currentPage + pager.currentPageOffsetFraction } }
+    TeakSegmentedBar(
+        options = LIBRARY_TABS,
+        selected = pager.currentPage,
+        onSelect = { runtime.selectTab(it) },
+        position = position,
+        itemWidth = 64.dp,
+    )
 }
 
 /**

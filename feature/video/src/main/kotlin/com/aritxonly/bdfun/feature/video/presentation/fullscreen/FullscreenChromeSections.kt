@@ -270,7 +270,7 @@ internal fun BoxScope.FullscreenAuthor(
             followed = info.followed,
             avatar = slots.avatar,
             consistentColors = true,
-        ) { actions.onOpenSpace() }
+        ) { if (info.pgc) actions.onToggleSeasonFollow() else actions.onOpenSpace() }
     }
 
 }

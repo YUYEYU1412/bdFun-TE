@@ -39,6 +39,8 @@ class VideoDetailStateHolder(
     private var revision = 0L
     private var streamRevision = 0L
     private var danmakuRevision = 0L
+    /** 番剧/影视详情缓存（按 ep_id）：竖屏相邻集预取，切集时直接命中，界面立刻切换。 */
+    private val pgcEpisodeCache = mutableMapOf<Long, VideoDetail>()
     /** 本地列表独立保存，避免覆盖接口返回的原合集。 */
     fun setLocalCollection(items: List<VideoItem>, title: String) {
         mutableState.update { it.copy(localItems = items.toList(), localTitle = title) }
@@ -49,7 +51,18 @@ class VideoDetailStateHolder(
     }
 
     fun restoreDetail(detail: VideoDetail) {
+        if (detail.isPgc && detail.epId > 0L) pgcEpisodeCache[detail.epId] = detail
         publish { it.copy(detail = detail) }
+    }
+
+    /** 预取某一集详情（按 ep_id），供竖屏相邻页直接显示完整界面；已有缓存直接返回。 */
+    suspend fun prefetchPgcEpisode(epId: Long): VideoDetail? {
+        if (epId <= 0L) return null
+        pgcEpisodeCache[epId]?.let { return it }
+        val result = repository.pgcEpisode(epId)
+        if (result !is Outcome.Success) return null
+        pgcEpisodeCache[epId] = result.value
+        return result.value
     }
 
     fun restoreRelated(related: List<VideoItem>) {
@@ -209,15 +222,27 @@ class VideoDetailStateHolder(
         onDetail: (VideoDetail) -> Unit,
     ): Boolean {
         val selection = ++revision
-        streamRevision++
-        danmakuRevision++
-        val result = repository.pgcEpisode(epId)
-        if (selection != revision || result !is Outcome.Success) return false
-        val detail = result.value
-        restoreDetail(detail)
+        val stream = ++streamRevision
+        val commentsVersion = ++danmakuRevision
+        val detail = pgcEpisodeCache[epId] ?: run {
+            val result = repository.pgcEpisode(epId)
+            if (selection != revision || result !is Outcome.Success) return false
+            result.value.also { pgcEpisodeCache[epId] = it }
+        }
+        if (selection != revision) return false
+        // 先换详情和选集：界面（标题/作者/互动栏）立刻变成新一集，播放源还没回来时视频区显示黑屏占位。
+        // 播放源清空后再单独发布，避免拿新 cid 配上一集的地址起播一次。
+        publish { it.copy(detail = detail, playInfo = null, playError = null) }
         onDetail(detail)
-        if (!switchStream(request.copy(detail = detail), reloadDanmaku = true)) return false
-        val stream = streamRevision
+        val source = playback.playInfo(request.copy(detail = detail))
+        if (selection != revision || stream != streamRevision) return false
+        publish { it.copy(playInfo = source.valueOr(null), playError = (source as? Outcome.Failure)?.error) }
+        if (commentsVersion == danmakuRevision) {
+            val comments = playback.danmaku(request.cid, request.durationSec).valueOr(emptyList())
+            if (selection == revision && commentsVersion == danmakuRevision) {
+                publish { it.copy(danmaku = comments, danmakuCid = request.cid) }
+            }
+        }
         val related = if (detail.bvid.isBlank()) emptyList() else fetchRelated(detail.bvid)
         if (selection != revision || stream != streamRevision) return false
         restoreRelated(related)

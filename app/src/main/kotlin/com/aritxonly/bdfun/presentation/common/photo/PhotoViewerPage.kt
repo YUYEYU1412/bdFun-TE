@@ -60,7 +60,7 @@ private fun rememberPhotoDetailPainter(url: String, aspect: Double?, viewport: I
         val size = photoDetailWidth(aspect, viewport)
         val longImage = aspect != null && aspect > 0.0 && aspect < 0.2
         coil.request.ImageRequest.Builder(context)
-            .data(biliImageThumbUrl(url, size))
+            .data(biliImageThumbUrl(url, if (longImage) 0 else size))
             .size(
                 if (longImage) size else (viewport.width * 1.6f).toInt().coerceIn(1, 2560),
                 if (longImage) 8192 else (viewport.height * 1.6f).toInt().coerceIn(1, 2560),
@@ -74,11 +74,10 @@ private fun rememberPhotoDetailPainter(url: String, aspect: Double?, viewport: I
 
 internal fun photoDetailWidth(aspect: Double?, viewport: IntSize): Int {
     val ratio = aspect?.takeIf { it.isFinite() && it > 0.0 }
+    if (ratio != null && ratio < 0.2) return viewport.width.coerceAtLeast(1)
     val fitWidth = if (ratio == null) viewport.width.toDouble() else minOf(viewport.width.toDouble(), viewport.height * ratio)
-    // 长图按更高的解码高度请求，避免适屏宽度只有几十像素。
-    val longImage = ratio != null && ratio < 0.2
-    val budget = fitWidth * if (longImage) 4.0 else 1.6
-    val width = if (ratio == null) budget else minOf(budget, (if (longImage) 8192 else 2560) * ratio)
+    val budget = fitWidth * 1.6
+    val width = if (ratio == null) budget else minOf(budget, 2560 * ratio)
     return (kotlin.math.ceil(width.coerceIn(240.0, 1920.0) / 240.0).toInt() * 240)
 }
 
@@ -127,18 +126,27 @@ internal fun PhotoViewerPage(
     val viewportHeight = viewport.height.toFloat()
     val imageWidth = minOf(viewportWidth, viewportHeight * aspect)
     val imageHeight = imageWidth / aspect
+    val widthZoom = if (aspect < .2f) viewportWidth / imageWidth else 1f
+    LaunchedEffect(widthZoom, viewport, current, view.rotationQuarter) {
+        if (current && widthZoom > 1f) {
+            page.zoom = if (view.rotationQuarter % 4 == 0) widthZoom else 1f
+            page.pan = Offset(0f, viewportHeight * (page.zoom - 1f) / 2f)
+            view.zoom = page.zoom
+        }
+    }
     val density = LocalDensity.current
-    PhotoViewerStage(url, page, view, onDismiss, onLongPress) {
+    PhotoViewerStage(url, page, view, widthZoom, onDismiss, onLongPress) {
         Box(
             Modifier.size(with(density) { imageWidth.toDp() }, with(density) { imageHeight.toDp() })
                 .graphicsLayer {
-                    val angle = if (current) view.rotation.value else 0f
+                    val p = view.progress.floatValue
+                    val angle = if (current) (view.rotation.value % 360f) * p else 0f
                     val scale = photoRotationFitScaleAt(angle, imageWidth, imageHeight, viewportWidth, viewportHeight) * page.zoom
-                    scaleX = scale
-                    scaleY = scale
+                    scaleX = widthZoom + (scale - widthZoom) * p
+                    scaleY = scaleX
                     rotationZ = angle
-                    translationX = page.pan.x
-                    translationY = page.pan.y
+                    translationX = page.pan.x * p
+                    translationY = page.pan.y * p + viewportHeight * (widthZoom - 1f) * .5f * (1f - p)
                 },
         ) {
             PhotoViewerImages(url, page, preview, detail, ready != null, view.animationsEnabled)
@@ -193,6 +201,7 @@ private fun PhotoViewerStage(
     url: String,
     page: PhotoViewerPageState,
     view: PhotoViewerTransitionState,
+    widthZoom: Float,
     onDismiss: () -> Unit,
     onLongPress: (String, Offset) -> Unit,
     content: @Composable () -> Unit,
@@ -202,11 +211,11 @@ private fun PhotoViewerStage(
     val gesture = remember(url) { PhotoZoomJob() }
     val onDoubleTap: (Offset) -> Unit = { tap ->
         val center = Offset(view.size.width / 2f, view.size.height / 2f)
-        val targetZoom = if (page.zoom > 1.01f) 1f else PhotoDoubleTapZoom
+        val targetZoom = if (page.zoom > 1.01f) 1f else if (widthZoom > 1f) widthZoom else PhotoDoubleTapZoom
         val targetPan = if (targetZoom <= 1.01f) {
             Offset.Zero
         } else {
-            clampPan(doubleTapZoomPan(tap, center, targetZoom), targetZoom, view.size)
+            clampPan(doubleTapZoomPan(tap, center, targetZoom), targetZoom, view.size, widthZoom)
         }
         gesture.job?.cancel()
         gesture.job = scope.launch {
@@ -233,7 +242,7 @@ private fun PhotoViewerStage(
             .fillMaxSize()
             // 手势的 key 只跟页面地址绑定：之前用每帧都在变的裁剪框当 key，
             // 入场动画期间会逐帧销毁重建手势识别器，白掉帧。
-            .pointerInput(url) {
+            .pointerInput(url, widthZoom) {
                 detectTapGestures(
                     // 点画面任意位置都是关闭（不再要求必须点到图片外的空白）。
                     onTap = { onDismiss() },
@@ -251,6 +260,7 @@ private fun PhotoViewerStage(
                 currentZoom = { page.zoom },
                 currentPan = { page.pan },
                 size = { view.size },
+                widthZoom = widthZoom,
             )
             .graphicsLayer {
                 // 拖动位移随进度衰减：进度归零时正好落在缩略图上，不会带着偏移落地再跳回去。
@@ -281,23 +291,30 @@ private fun Modifier.photoZoomGestures(
     currentZoom: () -> Float,
     currentPan: () -> Offset,
     size: () -> IntSize,
-): Modifier = pointerInput(Unit) {
+    widthZoom: Float,
+): Modifier = pointerInput(widthZoom) {
     awaitEachGesture {
         awaitFirstDown(requireUnconsumed = false)
+        var dragging = false
         while (true) {
             val event = awaitPointerEvent()
             val pressed = event.changes.count { it.pressed }
             if (pressed >= 2) {
-                val next = (currentZoom() * event.calculateZoom()).coerceIn(1f, 4f)
+                dragging = true
+                val previous = currentZoom()
+                val next = (previous * event.calculateZoom()).coerceIn(1f, 4f * widthZoom)
+                val pan = currentPan() * (if (widthZoom > 1f) next / previous else 1f) + event.calculatePan()
                 onZoom(next)
-                onPan(if (next > 1.01f) clampPan(currentPan() + event.calculatePan(), next, size()) else Offset.Zero)
+                onPan(if (next > 1.01f) clampPan(pan, next, size(), widthZoom) else Offset.Zero)
                 event.changes.forEach { it.consume() }
             } else if (currentZoom() > 1.01f) {
                 // 只有真的在拖动才消费事件：一旦无条件 consume，双击/单击会被吞掉，
                 // 放大后就再也双击不回去了。
                 val delta = event.calculatePan()
+                if (!dragging && widthZoom > 1f && currentZoom() <= widthZoom && abs(delta.x) > abs(delta.y)) break
                 if (delta != Offset.Zero) {
-                    onPan(clampPan(currentPan() + delta, currentZoom(), size()))
+                    dragging = true
+                    onPan(clampPan(currentPan() + delta, currentZoom(), size(), widthZoom))
                     event.changes.forEach { it.consume() }
                 }
             }
@@ -307,9 +324,9 @@ private fun Modifier.photoZoomGestures(
 }
 
 /** 放大后不让图片被拖出屏幕：允许的最大位移是超出部分的一半。 */
-private fun clampPan(pan: Offset, zoom: Float, size: IntSize): Offset {
+internal fun clampPan(pan: Offset, zoom: Float, size: IntSize, widthZoom: Float): Offset {
     if (size.width == 0 || size.height == 0) return pan
-    val maxX = abs(size.width * (zoom - 1f)) / 2f
+    val maxX = size.width * (zoom / widthZoom - 1f).coerceAtLeast(0f) / 2f
     val maxY = abs(size.height * (zoom - 1f)) / 2f
     return Offset(x = pan.x.coerceIn(-maxX, maxX), y = pan.y.coerceIn(-maxY, maxY))
 }

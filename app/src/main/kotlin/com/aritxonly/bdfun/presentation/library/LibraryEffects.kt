@@ -37,10 +37,10 @@ internal fun LibraryEffects(runtime: LibraryRuntime) {
     LaunchedEffect(runtime.data, runtime.request.loggedIn, runtime.request.fixedMode) {
         if (!runtime.request.loggedIn) return@LaunchedEffect
         when(runtime.request.fixedMode) {
-            0 -> launch { runtime.data.loadFavorites(runtime.request.initialFolderId) }
             1 -> launch { runtime.data.loadHistory() }
             2 -> launch { runtime.loadWatchLater() }
-            else -> { launch { runtime.data.loadFavorites(runtime.request.initialFolderId) }; launch { runtime.data.loadHistory() }; launch { runtime.loadWatchLater() } }
+            // 收藏页顶栏只有「收藏 / 追更」两段；历史、稍后再看是各自独立的页面，不再顺带预加载。
+            else -> launch { runtime.data.loadFavorites(runtime.request.initialFolderId) }
         }
     }
     LaunchedEffect(chrome.batchActionRequest) {

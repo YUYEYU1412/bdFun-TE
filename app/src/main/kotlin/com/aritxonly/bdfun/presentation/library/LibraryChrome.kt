@@ -43,22 +43,26 @@ fun LibraryTopActions(menuState: TeakMorphMenuState) {
 fun LibraryMorphMenuContent(mode: Int, dismiss: (after: () -> Unit) -> Unit) {
     val LibraryPageBus = LocalPageChromeState.current
     val context = androidx.compose.ui.platform.LocalContext.current
-    var enabled by androidx.compose.runtime.remember(mode) { androidx.compose.runtime.mutableStateOf(libraryAutoContinue(context, mode)) }
-
-    TeakMenuItem(
-        text = "自动续播",
-        selected = enabled,
-        onClick = { dismiss { enabled = !enabled; setLibraryAutoContinue(context, mode, enabled) } },
-    )
+    // 追更页只有番剧/合集条目，没有视频连播和批量选择，只保留「回到顶部」。
+    if (mode != LIBRARY_FOLLOW_MODE) {
+        var enabled by androidx.compose.runtime.remember(mode) { androidx.compose.runtime.mutableStateOf(libraryAutoContinue(context, mode)) }
+        TeakMenuItem(
+            text = "自动续播",
+            selected = enabled,
+            onClick = { dismiss { enabled = !enabled; setLibraryAutoContinue(context, mode, enabled) } },
+        )
+    }
 
     TeakMenuItem(
         text = "回到顶部",
         onClick = { dismiss { LibraryPageBus.requestScrollTop() } },
     )
-    TeakMenuItem(
-        text = "批量管理",
-        onClick = { dismiss { LibraryPageBus.requestBatch() } },
-    )
+    if (mode != LIBRARY_FOLLOW_MODE) {
+        TeakMenuItem(
+            text = "批量管理",
+            onClick = { dismiss { LibraryPageBus.requestBatch() } },
+        )
+    }
 }
 
 @Composable

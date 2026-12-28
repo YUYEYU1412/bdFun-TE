@@ -75,8 +75,16 @@ internal fun SpaceSearchOverlay(runtime: SpaceScreenRuntime, chrome: SpaceChrome
                 TeakPageSourceBox(Modifier.matchParentSize().teakPageCapture().background(background)) {
                     Column(Modifier.fillMaxSize().statusBarsPadding().padding(top = HomeTopBarHeight)) {
                         Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
-                            TeakPagerTabs(options = listOf("视频", "动态"), selected = if (ui.dynamic) 1 else 0,
-                                onSelect = { ui.dynamic = it == 1 }, itemWidth = 72.dp)
+                            val chips = androidx.compose.runtime.remember {
+                                listOf(com.aritxonly.teakui.navigation.TeakChip(0, "视频"),
+                                    com.aritxonly.teakui.navigation.TeakChip(1, "动态"))
+                            }
+                            com.aritxonly.teakui.navigation.TeakSlidingChipRow(
+                                chips = chips, selectedKey = if (ui.dynamic) 1 else 0,
+                                onSelect = { ui.dynamic = it.key == 1 },
+                                contentStartPadding = 0.dp, verticalPadding = 6.dp,
+                                modifier = Modifier.padding(horizontal = 20.dp),
+                            )
                         }
                         val name = runtime.content.snapshot.profile.space?.profile?.name.orEmpty()
                         Text(if (name.isBlank()) "仅搜索此空间" else "搜索 $name 的空间",

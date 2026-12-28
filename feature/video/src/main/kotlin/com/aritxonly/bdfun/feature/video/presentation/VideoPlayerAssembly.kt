@@ -63,11 +63,13 @@ private fun fullscreenPlayerInfo(content: VideoPlayerContent): FullscreenPlayerI
             authorSummary = videoAuthorSummary(metadata.followers, metadata.videos, detail),
             authorFollowers = metadata.followers,
             authorVideos = metadata.videos,
+            followVerb = detail?.pgc?.followVerb ?: "关注",
         ),
         interaction = FullscreenInteractionInfo(
             coins = state.coinCount,
             coined = state.coined,
-            followed = state.followed,
+            // 番剧/影视的追番状态复用 followed：竖屏底部按钮据此显示追番/已追番。
+            followed = if (detail?.isPgc == true) state.seasonFollowed else state.followed,
             liked = state.liked,
             likeCount = state.likeCount,
             replyCount = detail?.reply ?: 0L,
@@ -96,5 +98,6 @@ private fun fullscreenPlayerInfo(content: VideoPlayerContent): FullscreenPlayerI
                 upMid = if (detail?.isPgc == true) 0L else detail?.ownerMid ?: 0L,
             ),
         ),
+        pgc = detail?.isPgc == true,
     )
 }

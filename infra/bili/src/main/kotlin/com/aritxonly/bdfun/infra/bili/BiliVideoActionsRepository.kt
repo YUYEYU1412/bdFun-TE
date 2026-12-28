@@ -15,6 +15,7 @@ class BiliVideoActionsRepository(private val backend: BiliBackend) : VideoAction
     override suspend fun seasonFollow(seasonId: Long, enabled: Boolean) =
         biliOutcome { backend.pgcFollowSeason(seasonId, enabled) }
     override suspend fun watchLater(aid: Long) = biliOutcome { backend.addWatchLater(aid) }
+    override suspend fun removeWatchLater(aid: Long) = biliOutcome { backend.deleteWatchLater(aid) }
     override suspend fun videoFolders(aid: Long) = biliOutcome { backend.api.videoFolders(aid) }
     override suspend fun setFavorite(aid: Long, folderId: Long, enabled: Boolean) =
         biliOutcome { backend.setFavorite(aid, folderId, enabled) }

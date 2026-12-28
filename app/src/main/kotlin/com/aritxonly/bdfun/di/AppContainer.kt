@@ -315,7 +315,7 @@ internal class AppContainer(
             com.aritxonly.bdfun.feature.library.application.LibraryInteractionStateHolder(
                 settings.repository.general, settings.state.map { Unit }, scope, historyScope,
             )
-        }, playbackQueue, localVideoCollection)
+        }, playbackQueue, localVideoCollection) { libraryFollowStateHolder(api) }
     }
     fun libraryStateHolder(): com.aritxonly.bdfun.feature.library.application.LibraryStateHolder {
         val identity = sessionController.identity

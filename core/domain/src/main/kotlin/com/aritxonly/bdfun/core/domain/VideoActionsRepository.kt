@@ -23,6 +23,8 @@ interface VideoActionsRepository {
     suspend fun seasonFollow(seasonId: Long, enabled: Boolean): Outcome<Unit> =
         Outcome.Failure(com.aritxonly.bdfun.core.common.AppError.Unknown("不支持追番"))
     suspend fun watchLater(aid: Long): Outcome<Boolean>
+    suspend fun removeWatchLater(aid: Long): Outcome<Boolean> =
+        Outcome.Failure(com.aritxonly.bdfun.core.common.AppError.Unknown("不支持移除稍后再看"))
     suspend fun videoFolders(aid: Long): Outcome<VideoFolders>
     suspend fun setFavorite(aid: Long, folderId: Long, enabled: Boolean): Outcome<Boolean>
     suspend fun removeFavorites(aid: Long, folderIds: Set<Long>): Outcome<Unit>

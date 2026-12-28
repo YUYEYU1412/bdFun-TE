@@ -23,7 +23,8 @@ import kotlinx.coroutines.launch
 internal fun PortraitVideoPager(
     video: VideoItem, browsing: VideoBrowsingStateHolder, pip: Boolean, cellular: () -> Boolean,
     settings: SettingsBindings, isLoggedIn: () -> Boolean,
-    directFeed: PortraitFeedStateHolder?, onExit: () -> Unit, content: @Composable () -> Unit,
+    directFeed: PortraitFeedStateHolder?, onExit: () -> Unit, pgcRoute: Boolean = false,
+    content: @Composable () -> Unit,
 ) {
     // 屏蔽竖屏模式：这一整块竖屏播放器（含信息流预加载、竖屏搜索入口）都不创建，
     // 直接渲染原有横屏内容。
@@ -32,21 +33,16 @@ internal fun PortraitVideoPager(
         return
     }
     val context = LocalContext.current
-    val mode = remember(context) {
-        PortraitMode(bottomLift = true, search = {
-            context.startActivity(android.content.Intent(context, com.aritxonly.bdfun.PortraitSearchActivity::class.java))
-        }, enteredFromDetail = directFeed == null).apply {
-            active = directFeed != null
-            if (active) directExit = onExit
-        }
-    }
+    val mode = rememberPortraitMode(context, directFeed, onExit)
     mode.showEntry = settings.showPortraitEntry && !settings.portraitModeDisabled
     val dependencies = LocalVideoPageState.current.dependencies
     val feed = directFeed ?: remember { PortraitFeedStateHolder(dependencies.portrait.preloader.feed) }
     val items by feed.items.collectAsState()
     var shown by remember { mutableIntStateOf(0) }
     val pager = rememberPagerState { maxOf(1, items.size + if (mode.active && !pip) 1 else 0) }
-    val active = mode.active && !pip
+    // 番剧/影视走专用竖屏分页（上下滑切剧集），不接 UGC 信息流的分页与预加载。
+    val pgc = mode.pgcContent ?: pgcRoute
+    val active = mode.active && !pip && !pgc
     var retry by remember { mutableIntStateOf(0) }
     var appendFailed by remember { mutableStateOf(false) }
     LaunchedEffect(active, mode.failedVideo, shown, items.size) {
@@ -85,21 +81,40 @@ internal fun PortraitVideoPager(
         }
     }
     CompositionLocalProvider(LocalPortraitMode provides mode) {
-        VerticalPager(state = pager, modifier = Modifier.fillMaxSize(),
-            pageNestedScrollConnection = remember { object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {} },
-            userScrollEnabled = active && mode.detailTab == null &&
-                (!mode.blocked || mode.failedVideo == items.getOrNull(shown)?.bvid && mode.failedVideo != null),
-            beyondViewportPageCount = if (active) 1 else 0,
-        ) { index ->
-            if (active && kotlin.math.abs(index - shown) > 1) return@VerticalPager
-            if (active && index == items.size && items.isNotEmpty()) {
-                Box(Modifier.fillMaxSize().background(Color.Black).clickable { retry++ }, contentAlignment = Alignment.Center) {
-                    Text(if (appendFailed) "加载失败，点击重试" else "正在加载…", color = Color.White)
-                }
+        Box(Modifier.fillMaxSize()) {
+            if (pgc) {
+                PgcPortraitPager(mode, pip, settings, content)
             } else {
-                PortraitPage(items.getOrNull(index), mode, active, index == shown, video.bvid, settings, content)
+                VerticalPager(state = pager, modifier = Modifier.fillMaxSize(),
+                    pageNestedScrollConnection = remember { object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {} },
+                    userScrollEnabled = active && mode.detailTab == null &&
+                        (!mode.blocked || mode.failedVideo == items.getOrNull(shown)?.bvid && mode.failedVideo != null),
+                    beyondViewportPageCount = if (active) 1 else 0,
+                ) { index ->
+                    if (active && kotlin.math.abs(index - shown) > 1) return@VerticalPager
+                    if (active && index == items.size && items.isNotEmpty()) {
+                        Box(Modifier.fillMaxSize().background(Color.Black).clickable { retry++ }, contentAlignment = Alignment.Center) {
+                            Text(if (appendFailed) "加载失败，点击重试" else "正在加载…", color = Color.White)
+                        }
+                    } else {
+                        PortraitPage(items.getOrNull(index), mode, active, index == shown, video.bvid, settings, content)
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun rememberPortraitMode(
+    context: android.content.Context, directFeed: PortraitFeedStateHolder?,
+    onExit: () -> Unit,
+): PortraitMode = remember(context) {
+    PortraitMode(bottomLift = true, search = {
+        context.startActivity(android.content.Intent(context, com.aritxonly.bdfun.PortraitSearchActivity::class.java))
+    }, enteredFromDetail = directFeed == null).apply {
+        active = directFeed != null
+        if (active) directExit = onExit
     }
 }
 
@@ -157,7 +172,7 @@ private fun PortraitPagination(
 }
 
 @Composable
-private fun PortraitPage(
+internal fun PortraitPage(
     item: VideoItem?, mode: PortraitMode, active: Boolean, current: Boolean, bvid: String,
     settings: SettingsBindings, content: @Composable () -> Unit,
 ) {
@@ -176,11 +191,15 @@ private fun PortraitPage(
     }
     // 进入竖屏的瞬间 feed 可能还没把当前视频放进 items；当前页仍要保留详情内容，不能先黑屏。
     val ownsPage = current && (item == null || !active || item.bvid == bvid)
+    // 进入竖屏模式本身不该把暂停的播放器拉起来：只有信息流预热过的页面，
+    // 或竖屏期间已激活过的页面重新成为当前页时才接管播放。
+    val wasActive = remember(slot) { mutableStateOf(false) }
     DisposableEffect(ownsPage, active, slot) {
         if (ownsPage) {
             mode.foreground = slot
-            if (active) slot.activate(bvid)
+            if (active && (wasActive.value || slot.prewarmed)) slot.activate(bvid)
         }
+        if (!mode.active) wasActive.value = false else if (active && ownsPage) wasActive.value = true
         // 当前页从详情页直接进竖屏时保留直连输出；滑走后再换成图层输出。
         if (!active && ownsPage) slot.directAllowed = true
         if (active && !ownsPage) slot.directAllowed = false
@@ -196,8 +215,12 @@ private fun PortraitPage(
                 val info = pending?.detail?.state?.collectAsState()?.value?.playInfo
                 if (pending != null && info != null) {
                     LaunchedEffect(slot, info) {
-                        val quality = if (pending.preferredQuality == 0) page.automaticQuality.select(info.qualities)
-                            else info.qualities.firstOrNull { it.id == pending.preferredQuality } ?: info.qualities.firstOrNull()
+                        val qualities = if (settings.superResolutionMode != 0) {
+                            info.qualities.filterNot { com.aritxonly.bdfun.core.domain.isHdrOrDolbyQuality(it) }
+                                .ifEmpty { info.qualities }
+                        } else info.qualities
+                        val quality = if (pending.preferredQuality == 0) page.automaticQuality.select(qualities)
+                            else qualities.firstOrNull { it.id == pending.preferredQuality } ?: qualities.firstOrNull()
                         slot.warm(item.bvid, pending.cid, info, quality, settings.defaultPlaybackSpeed)
                     }
                 }

@@ -33,6 +33,8 @@ data class FullscreenPlayerInfo(
     val media: FullscreenMediaInfo,
     val chapters: List<VideoChapter> = emptyList(),
     val localNext: VideoItem? = null,
+    /** 番剧/影视：底部作者行的关注按钮换成追番/追剧。 */
+    val pgc: Boolean = false,
 ) {
     val title get() = video.title
     val author get() = video.author
@@ -92,6 +94,8 @@ data class FullscreenVideoInfo(
     val authorVideos: Long = 0,
     val seasonTitle: String = "",
     val stats: FullscreenVideoStats = FullscreenVideoStats(),
+    /** 追番/追剧/关注 按钮文案。 */
+    val followVerb: String = "关注",
 )
 
 data class FullscreenInteractionInfo(
@@ -228,6 +232,7 @@ class FullscreenActions(
     val onDanmakuTrendChanged get() = preferences.onDanmakuTrendChanged
     val onSuperResolutionModeChanged get() = preferences.onSuperResolutionModeChanged
     val onSeekRelative get() = playback.onSeekRelative
+    val onToggleSeasonFollow get() = navigation.onToggleSeasonFollow
 }
 
 data class FullscreenNavigationActions(
@@ -240,6 +245,7 @@ data class FullscreenNavigationActions(
     val onPageSelected: (VideoPage) -> Unit,
     val onPictureInPicture: () -> Unit,
     val onCast: () -> Unit,
+    val onToggleSeasonFollow: () -> Unit = {},
 )
 
 data class FullscreenSocialActions(

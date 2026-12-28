@@ -26,9 +26,10 @@ data class VideoMetadataContent(
     val tags: List<com.aritxonly.bdfun.core.model.video.VideoTag> = emptyList(),
     val pgcRelated: List<com.aritxonly.bdfun.core.model.pgc.BangumiRecommendSeason> = emptyList(),
 )
+class VideoShareButton(val watchLater: Boolean = false, val onClick: () -> Unit = {})
 class VideoMetadataActions(
     val toggleFollow: () -> Unit, val toggleLike: () -> Unit, val toggleDislike: () -> Unit,
-    val giveCoin: () -> Unit, val toggleFavorite: () -> Unit, val shareVideo: () -> Unit,
+    val giveCoin: () -> Unit, val toggleFavorite: () -> Unit, val shareButton: VideoShareButton = VideoShareButton(),
     val tripleAction: (onResult: (Boolean) -> Unit) -> Unit, val onOpenSpace: () -> Unit,
     /** AI 总结入口：是否显示由设置「AI 总结」控制，点击后由页面请求并弹出总结面板。 */
     val openAiSummary: () -> Unit = {},

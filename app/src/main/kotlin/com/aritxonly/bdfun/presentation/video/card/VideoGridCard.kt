@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import com.aritxonly.bdfun.core.model.video.VideoItem
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -58,7 +58,7 @@ internal fun VideoGridCard(
     } else null
 
     Box(
-        modifier = modifier.reuseMediaCardLayer().onGloballyPositioned { bounds.attach(it) },
+        modifier = modifier.reuseMediaCardLayer().onPlaced(bounds::attach),
     ) {
         Column(
             modifier = Modifier

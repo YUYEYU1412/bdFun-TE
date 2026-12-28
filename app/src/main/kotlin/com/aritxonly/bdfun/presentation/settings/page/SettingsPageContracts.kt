@@ -4,7 +4,7 @@ import com.aritxonly.bdfun.feature.settings.presentation.SettingsBindings
 import com.aritxonly.bdfun.feature.settings.application.CdnSettingsStateHolder
 import com.aritxonly.bdfun.feature.settings.application.CdnSettingsUiState
 
-internal enum class SettingsDestination { Update, Discussion, QqGroup, Help, Onboarding, Credits, Project, Logs, LivePreview, ScrollTopPages, HomeChannels, DynamicTabs, MineLayout, SponsorBlock }
+internal enum class SettingsDestination { Logs, ScrollTopPages, HomeChannels, DynamicTabs, MineLayout, SponsorBlock }
 internal class SettingsNavigation(
     val onBack: () -> Unit, val onLogout: () -> Unit,
     val onAbout: (SettingsDestination) -> Unit, val onNotify: (String) -> Unit,

@@ -29,7 +29,8 @@ internal fun androidx.compose.foundation.layout.BoxScope.VideoDetailPlayerWindow
     val fullscreen by pageUi.fullscreen
     val immersiveStatusBar = presentation.immersiveStatusBar
     val pictureInPicture = presentation.pictureInPicture
-    val portraitVideo = isPortraitAspectRatio(resolveVideoAspectRatio(activeQuality, detail, video))
+    val portraitVideo = isPortraitAspectRatio(rememberStableVideoAspectRatio(activeQuality, detail, video,
+        key = detail?.seasonId?.takeIf { it > 0L } ?: video.bvid))
     VideoDetailPlayerViewport(presentation, inlineLayout, viewport, pageUi,
         publishBottom = { VideoPageBus.playerBottomPx = it },
         portraitVideo = portraitVideo) {

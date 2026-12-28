@@ -51,23 +51,6 @@ fun navigateToLogin(context: Context) {
     context.startActivity(Intent(context, LoginActivity::class.java))
 }
 
-/** 从设置里重新看一遍开屏（单次展开 OOBE）。 */
-fun navigateToOnboarding(context: Context) {
-    context.startActivity(
-        Intent(context, MainActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-            .putExtra(MainActivity.EXTRA_FORCE_OOBE, true),
-    )
-}
-
-fun navigateToHelp(context: Context) {
-    context.startActivity(Intent(context, HelpActivity::class.java))
-}
-
-fun navigateToCredits(context: Context) {
-    context.startActivity(Intent(context, CreditsActivity::class.java))
-}
-
 fun navigateToMySent(context: Context) {
     context.startActivity(Intent(context, MySentActivity::class.java))
 }
@@ -79,6 +62,12 @@ internal fun navigateToSubmissions(context: Context, mid: Long) {
 fun navigateToSpace(context: Context, mid: Long) {
     if (mid <= 0) return
     context.startActivity(createRouteIntent(context, Route.Space(mid)))
+}
+
+/** 进 UP 空间投稿页并直接定位到某个合集（追更「合集」列表点进来）。 */
+fun navigateToSpaceCollection(context: Context, mid: Long, seasonId: Long, title: String) {
+    if (mid <= 0 || seasonId <= 0) return
+    context.startActivity(createRouteIntent(context, Route.Space(mid, submissions = true, seasonId = seasonId, seasonTitle = title)))
 }
 
 fun navigateToFeed(
@@ -176,13 +165,6 @@ fun navigateToArticle(context: Context, cvId: Long) {
     if (cvId <= 0L) return
     context.teakTapHaptic()
     ArticleActivity.open(context, cvId)
-}
-
-/** 打开 opus 图文；接口若回退到 cv 文章，文章页内部会自动转成 cv 加载。 */
-fun navigateToOpusArticle(context: Context, opusId: String) {
-    if (opusId.isBlank()) return
-    context.teakTapHaptic()
-    ArticleActivity.openOpus(context, opusId)
 }
 
 /** 历史记录按业务类型跳转：番剧/影视进 PGC 详情，直播进直播间，专栏进文章页。 */

@@ -22,7 +22,7 @@ import kotlin.math.sin
 val LocalCollectionPlaying = staticCompositionLocalOf<State<Boolean>?> { null }
 
 @Composable
-internal fun CollectionPulse(color: Color, playing: Boolean = LocalCollectionPlaying.current?.value == true) {
+fun CollectionPulse(color: Color, playing: Boolean = LocalCollectionPlaying.current?.value == true) {
     val phase = remember { Animatable(0f) }
     LaunchedEffect(playing) {
         if (playing) phase.animateTo(phase.value + 1f, infiniteRepeatable(Motion.tween(950, easing = LinearEasing)))

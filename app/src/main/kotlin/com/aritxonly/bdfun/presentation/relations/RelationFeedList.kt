@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -14,7 +15,7 @@ import androidx.compose.ui.unit.sp
 import com.aritxonly.bdfun.ui.*
 import com.aritxonly.teakui.chrome.*
 import com.aritxonly.teakui.chrome.TeakListDivider
-import com.aritxonly.teakui.navigation.TeakPagerTabs
+import com.aritxonly.teakui.navigation.TeakChip
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -31,9 +32,9 @@ internal fun RelationFeedList(runtime: RelationScreenRuntime) {
     val title = runtime.title
     val fans = runtime.fans
     val order = runtime.order
-    val frequent = order.frequent
     val currentMid = runtime.currentMid
     val onOpenSpace = runtime.onOpenSpace
+    Box(Modifier.fillMaxSize()) {
     LazyColumn(state = listState, modifier = Modifier.fillMaxSize(),
         // 和消息页会话列表一致：左右 16dp 由列表统一给，行内不再加边距。
         contentPadding = PaddingValues(start = TeakUiStyle.design.contentInset(16.dp), end = TeakUiStyle.design.contentInset(16.dp),
@@ -41,13 +42,17 @@ internal fun RelationFeedList(runtime: RelationScreenRuntime) {
             bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 24.dp),
     ) {
         item("title") { TeakLargeTitle(title = title); Spacer(Modifier.height(16.dp)) }
-        if (!fans) item("order") {
-            TeakPagerTabs(options = listOf("最近关注", "最常访问"), selected = if (frequent) 1 else 0,
-                onSelect = { order.frequent = it == 1 }, itemWidth = 96.dp,
-                plain = false, backdrop = null,
-                modifier = Modifier.padding(bottom = 12.dp))
+        if (!fans) item("groups") {
+            val chips = remember(order.groups, order.allCount) {
+                val all = order.allCount?.let { "全部（$it）" } ?: "全部"
+                listOf(TeakChip("all", all)) + order.groups.map { TeakChip(it.id, "${it.name}（${it.count}）") }
+            }
+            LibraryChipRow(chips, order.selected?.id ?: "all",
+                onSelect = { chip -> order.selected = order.groups.firstOrNull { it.id == chip.key } },
+                inset = TeakUiStyle.design.contentInset(16.dp))
+            Spacer(Modifier.height(6.dp))
         }
-        if (state.total > 0) item("total") {
+        if (fans && state.total > 0) item("total") {
             Text("共 ${state.total} 人", color = colors.onBackgroundVariant, fontSize = 13.sp,
                 modifier = Modifier.padding(bottom = 12.dp))
         }
@@ -71,5 +76,12 @@ internal fun RelationFeedList(runtime: RelationScreenRuntime) {
             }
         }
         item("footer") { RelationFooter(controller, state, fans, scope) }
+    }
+    // 首屏加载和历史记录/收藏一致：整屏居中的「圆环 + 正在加载…」，不再用列表里靠上的加载行。
+    if (state.items.isEmpty() && state.loading && state.error == null) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            TeakLoadingIndicator(label = "正在加载…")
+        }
+    }
     }
 }

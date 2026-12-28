@@ -101,7 +101,9 @@ private fun MainScaffoldContent(settings: SettingsBindings, shell: MainShellStat
         MainBottomSearchLayer(settings, shell)
         // 菜单独立于玻璃采样层，绘制在底栏之上。
         val menuContext = androidx.compose.ui.platform.LocalContext.current
-        com.aritxonly.bdfun.feature.home.presentation.HomeVideoMorphHost(homeFeed, onOpenWeb = { com.aritxonly.bdfun.openInAppWebPage(menuContext, it) }) {
+        com.aritxonly.bdfun.feature.home.presentation.HomeVideoMorphHost(homeFeed,
+            onSaveCover = { com.aritxonly.bdfun.ui.saveVideoCover(menuContext, it) },
+            onOpenWeb = { com.aritxonly.bdfun.openInAppWebPage(menuContext, it) }) {
             menuContext.showToast(it)
         }
     }

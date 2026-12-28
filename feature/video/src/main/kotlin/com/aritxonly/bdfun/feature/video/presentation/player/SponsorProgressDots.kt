@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -45,6 +47,10 @@ private fun sponsorTrackMask(
 
         // 缓存整条轨道的轮廓与着色圆点。进度更新只复用路径，不重新计算各点位置。
         val track = Path()
+        fun addTrack(left: Float, right: Float) {
+            val radius = minOf(size.height, right - left) / 2f
+            track.addRoundRect(RoundRect(Rect(left, 0f, right, size.height), CornerRadius(radius)))
+        }
         val coloredDots = LinkedHashMap<Long, Path>()
         var cursor = 0f
         val ordered = segments.sortedBy { it.startMs }
@@ -61,7 +67,7 @@ private fun sponsorTrackMask(
             val start = (segment.startMs.toFloat() / total * size.width).coerceIn(cursor, size.width)
             val end = (endMs.toFloat() / total * size.width).coerceIn(0f, size.width)
             if (end <= start) continue
-            if (start > cursor) track.addRect(Rect(cursor, 0f, start, size.height))
+            if (start > cursor) addTrack(cursor, start)
             val dots = SponsorDotLayout(end - start, size.height)
             repeat(dots.count) { index ->
                 val centerX = start + dots.center(index)
@@ -74,7 +80,7 @@ private fun sponsorTrackMask(
             }
             cursor = end
         }
-        if (cursor < size.width) track.addRect(Rect(cursor, 0f, size.width, size.height))
+        if (cursor < size.width) addTrack(cursor, size.width)
         onDrawWithContent {
             clipPath(track) { this@onDrawWithContent.drawContent() }
             // 圆点按片段类别着色，让设置页的自定义颜色在进度条上可见。

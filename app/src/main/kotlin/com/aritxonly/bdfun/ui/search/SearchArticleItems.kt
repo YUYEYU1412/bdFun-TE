@@ -73,14 +73,17 @@ internal fun LazyGridScope.searchArticleResultItems(
 
 @Composable
 private fun SearchArticleRow(item: SearchArticleItem, onClick: () -> Unit) {
+    val anchor = rememberOneTakeAnchor()
+    val context = androidx.compose.ui.platform.LocalContext.current
     val colors = MiuixTheme.colorScheme
     val coverWidth = 150.dp
     val coverHeight = coverWidth * 9f / 16f
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .then(anchor.modifier)
             .reuseMediaCardLayer()
-            .clickable(interactionSource = null, indication = null, onClick = onClick)
+            .clickable(interactionSource = null, indication = null, onClick = { anchor.openArticle(context, item.id, onClick) })
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.Top,
     ) {

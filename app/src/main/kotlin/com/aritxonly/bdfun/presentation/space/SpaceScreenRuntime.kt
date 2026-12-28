@@ -23,6 +23,8 @@ internal fun rememberSpaceScreenRuntime(
     controller: com.aritxonly.bdfun.feature.space.application.SpaceStateHolder,
     dependencies: com.aritxonly.bdfun.ui.LibraryDependencies,
     submissions: Boolean = false,
+    /** 追更「合集」点进来：直接进投稿页并定位到该合集。 */
+    initialSeason: com.aritxonly.bdfun.core.model.user.SpaceSeason? = null,
 ): SpaceScreenRuntime {
     val scope = rememberCoroutineScope()
     androidx.compose.runtime.DisposableEffect(Unit) {
@@ -43,7 +45,16 @@ internal fun rememberSpaceScreenRuntime(
 
     val showShop = com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings.current.showSpaceShop
     val showShopState = rememberUpdatedState(showShop)
-    val ui = remember { SpaceSelectionStateHolder().apply { if (submissions) selectedTab = 2 } }
+    val ui = remember {
+        SpaceSelectionStateHolder().apply {
+            if (submissions || initialSeason != null) selectedTab = 2
+            if (initialSeason != null) {
+                submissionMode = 2
+                selectedCollection = initialSeason
+            }
+        }
+    }
+    LaunchedEffect(initialSeason) { if (initialSeason != null) controller.loadCollection(initialSeason) }
     // 每个内容分类保留独立列表；宽屏资料单独放在左栏。
     val pagerState = androidx.compose.foundation.pager.rememberPagerState(
         initialPage = ui.selectedTab,

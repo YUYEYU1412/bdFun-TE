@@ -34,6 +34,7 @@ internal class PlaybackSettingsStateHolder(
             prefs.edit().putBoolean("show_portrait_entry", value).apply()
         }
     private val immersiveStatusState = stateCell("immersiveStatusState", prefs.getBoolean("immersive_status", false))
+    private val shareButtonModeState = stateCell("shareButtonModeState", prefs.getInt("share_button_mode", 0))
     private val decoderState = stateCell("decoderState", prefs.getInt("decoder_mode", 0))
     private val superResolutionState = stateCell("superResolutionState", prefs.getInt("super_resolution_mode", 0))
     private val codecPreferenceState = stateCell("codecPreferenceState", prefs.getString("codec_preference", "auto") ?: "auto")
@@ -136,24 +137,18 @@ internal class PlaybackSettingsStateHolder(
 
     override var videoImmersiveStatusBar: Boolean
         get() = immersiveStatusState.value
-        set(value) {
-            immersiveStatusState.value = value
-            prefs.edit().putBoolean("immersive_status", value).apply()
-        }
+        set(value) { immersiveStatusState.value = value; prefs.edit().putBoolean("immersive_status", value).apply() }
 
+    override var shareButtonMode: Int
+        get() = shareButtonModeState.value
+        set(value) { shareButtonModeState.value = value; prefs.edit().putInt("share_button_mode", value).apply() }
 
     override var backgroundPlay: Boolean
         get() = backgroundPlayState.value
-        set(value) {
-            backgroundPlayState.value = value
-            prefs.edit().putBoolean("background_play", value).apply()
-        }
+        set(value) { backgroundPlayState.value = value; prefs.edit().putBoolean("background_play", value).apply() }
     override var allowConcurrentPlayback: Boolean
         get() = allowConcurrentPlaybackState.value
-        set(value) {
-            allowConcurrentPlaybackState.value = value
-            prefs.edit().putBoolean("allow_concurrent_playback", value).apply()
-        }
+        set(value) { allowConcurrentPlaybackState.value = value; prefs.edit().putBoolean("allow_concurrent_playback", value).apply() }
 
     override var backgroundPip: Boolean
         get() = backgroundPipState.value

@@ -57,7 +57,7 @@ class VideoDetailViewActions(
         scope.launch { action()?.let { host.showToast(it) } }
     }
 
-    fun addWatchLater() = performInteraction { interactionController.watchLater() }
+    fun addWatchLater() = performInteraction { interactionController.toggleWatchLater() }
     fun followFromDanmaku() {
         if (!interactionController.state.value.followed) toggleFollow()
     }

@@ -39,6 +39,7 @@ class VideoDetailPlayerActionBindings(
         },
         onShareClick = { actions.shareVideo() },
         onOpenSpaceClick = { actions.toggleFollow() },
+        onToggleSeasonFollow = { actions.toggleSeasonFollow() },
         onCommandFollow = { actions.followFromDanmaku() },
         onCommandCoin = { actions.giveCoin() },
         onCommandFavorite = { actions.toggleFavorite() },

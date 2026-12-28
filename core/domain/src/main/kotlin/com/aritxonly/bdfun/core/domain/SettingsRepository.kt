@@ -59,6 +59,8 @@ interface PlaybackSettings {
     var autoRotate: Boolean
     var showPortraitEntry: Boolean
     var videoImmersiveStatusBar: Boolean
+    /** 视频详情页操作栏的分享按钮：0 分享 / 1 稍后再看。 */
+    var shareButtonMode: Int
     var backgroundPlay: Boolean
     var allowConcurrentPlayback: Boolean
     /** 后台播放（退出 App/锁屏）时自动进入画中画；只在 [backgroundPlay] 开启时出现。 */
@@ -175,6 +177,8 @@ interface GeneralSettings {
     var autoCheckUpdate: Boolean
     /** 冷启动直接进入竖屏模式（与长按首页进入的是同一个竖屏信息流）；退出后回首页。 */
     var launchPortraitFeed: Boolean
+    /** 点击竖屏视频直接进入竖屏模式（竖屏信息流），而不是普通详情页；默认开启，竖屏模式被屏蔽时无效。 */
+    var autoPortraitVideo: Boolean
     /**
      * 屏蔽所有竖屏模式相关功能：竖屏信息流/预加载不再创建、首页长按入口失效、
      * 视频详情的「竖屏模式进入通道」强制关闭且置灰。

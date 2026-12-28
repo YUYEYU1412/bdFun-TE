@@ -3,16 +3,8 @@ package com.aritxonly.bdfun.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -26,18 +18,24 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings
 import com.aritxonly.teakui.navigation.TeakMorphMenuHost
 import com.aritxonly.teakui.navigation.TeakMorphMenuState
 import com.aritxonly.teakui.chrome.TeakRootLayerPage
+import com.aritxonly.teakui.chrome.TeakPageSourceBox
 import com.aritxonly.teakui.chrome.LocalTeakPageScrollState
 import com.aritxonly.teakui.chrome.TeakStatusBarScrollToTop
+import com.aritxonly.teakui.chrome.teakPageCapture
 import com.aritxonly.teakui.chrome.rememberTeakPageScrollState
+import com.aritxonly.teakui.material.LocalTeakBackdrop
 import com.aritxonly.teakui.TeakMenuItem
+import com.aritxonly.bdfun.feature.settings.presentation.LocalSettingsBindings
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 
 @Composable
 internal fun LiveRoomScreen(
     content: LiveRoomContent,
+    portraitStream: Boolean,
     actions: LiveRoomActions,
     player: com.aritxonly.bdfun.feature.live.presentation.LiveVideoOutput?,
     modifier: Modifier = Modifier,
@@ -46,14 +44,13 @@ internal fun LiveRoomScreen(
     val context = LocalContext.current
     val view = LocalView.current
     val configuration = LocalConfiguration.current
-    val landscape = configuration.screenWidthDp > configuration.screenHeightDp
+    val landscape = !portraitStream && configuration.screenWidthDp > configuration.screenHeightDp
     // 平板/展开折叠屏才进左右分屏；手机横屏仍保持原来的全屏直播，竖屏布局不动。
     val wideSplit = configuration.smallestScreenWidthDp >= 600 && landscape
     val ui = remember { LiveRoomUiStateHolder() }
     val wideFullscreen = ui.wideFullscreen
     val menuState = remember { TeakMorphMenuState() }
-    val follow = remember(room.roomId) { LiveFollowStateHolder(room.following) }
-    val render = LiveRoomRender(content, actions, player, menuState, ui, follow)
+    val render = LiveRoomRender(content, actions, player, menuState, ui)
     // 直播间不在 TeakPageScaffold 下：自带一个页面滚动状态，聊天列表绑定它，
     // 状态栏点击就能回到聊天顶部。点击区只铺状态栏一条，不盖播放器控件。
     val pageChrome = rememberTeakPageScrollState()
@@ -76,62 +73,42 @@ internal fun LiveRoomScreen(
         ui.wideFullscreen = false
     }
 
-    TeakRootLayerPage(modifier = modifier.fillMaxSize().background(Color.Black), backdrop = null) {
-        CompositionLocalProvider(LocalTeakPageScrollState provides pageChrome) {
-            when {
-                wideSplit && wideFullscreen -> render.LandscapeLiveLayout { ui.wideFullscreen = false }
-                wideSplit -> render.WideLiveLayout { ui.wideFullscreen = true }
-                landscape -> render.LandscapeLiveLayout()
-                else -> render.PortraitLiveLayout()
+    // 分享/房间面板的玻璃底要采样页面内容：直播间不在 TeakRootPage 里，自己录一份底片；
+    // 之前传 backdrop = null，弹层拿不到底片就退化成纯色，分享卡片没有玻璃效果。
+    val blurEnabled = LocalSettingsBindings.current.blurEnabled
+    val backdrop = rememberLayerBackdrop {
+        drawRect(Color.Black)
+        drawContent()
+    }
+    TeakRootLayerPage(modifier = modifier.fillMaxSize().background(Color.Black), backdrop = backdrop) {
+        CompositionLocalProvider(
+            LocalTeakBackdrop provides backdrop.takeIf { blurEnabled },
+            LocalTeakPageScrollState provides pageChrome,
+            LocalRoomSeed provides rememberRoomSeed(room.cover),
+        ) {
+            TeakPageSourceBox(Modifier.fillMaxSize().teakPageCapture().layerBackdrop(backdrop)) {
+                when {
+                    wideSplit && wideFullscreen -> render.LandscapeLiveLayout { ui.wideFullscreen = false }
+                    wideSplit -> render.WideLiveLayout { ui.wideFullscreen = true }
+                    landscape -> render.LandscapeLiveLayout()
+                    else -> render.PortraitLiveLayout()
+                }
             }
+            // 面板打开时它排在点击区之后，手势先给面板。
+            TeakStatusBarScrollToTop(pageState = pageChrome)
+            render.LiveRoomMenu()
+            render.RoomSheet(landscape)
         }
-        // 面板打开时它排在点击区之后，手势先给面板。
-        TeakStatusBarScrollToTop(pageState = pageChrome)
-        // 面板形态跟随窗口（分屏用底部弹层），但字号档位必须和正在渲染的弹幕层一致：
-        // 四种形态里只有竖屏用 inline 档，其余（手机横屏、平板分屏、分屏全屏）都是 fullscreen 档。
-        render.LiveRoomPanels(landscape = !wideSplit && landscape, danmakuFullscreen = landscape)
-        render.LiveRoomMenu()
-    }
-}
-
-@Composable
-private fun LiveRoomRender.LiveRoomPanels(landscape: Boolean, danmakuFullscreen: Boolean) {
-    val animationsEnabled = LocalSettingsBindings.current.animationsEnabled
-    val enter = when {
-        !animationsEnabled -> EnterTransition.None
-        landscape -> fadeIn() + slideInHorizontally { it / 4 }
-        else -> fadeIn() + slideInVertically { it / 4 }
-    }
-    val exit = when {
-        !animationsEnabled -> ExitTransition.None
-        landscape -> fadeOut() + slideOutHorizontally { it / 4 }
-        else -> fadeOut() + slideOutVertically { it / 4 }
-    }
-    AnimatedVisibility(visible = ui.settingsOpen, enter = enter, exit = exit) {
-        LiveSettingsOverlay(
-            landscape = landscape,
-            qualities = qualities,
-            currentQuality = currentQuality,
-            onSelectQuality = { qn ->
-                ui.settingsOpen = false
-                onSelectQuality(qn)
-            },
-            onDismiss = { ui.settingsOpen = false },
-        )
-    }
-    AnimatedVisibility(visible = ui.danmakuSettingsOpen, enter = enter, exit = exit) {
-        LiveDanmakuSettingsOverlay(
-            landscape = landscape,
-            fullscreen = danmakuFullscreen,
-            onDismiss = { ui.danmakuSettingsOpen = false },
-        )
     }
 }
 
 @Composable
 internal fun LiveRoomRender.LiveRoomMenu() {
     val context = LocalContext.current
+    val share = rememberSharePanel()
     TeakMorphMenuHost(menuState) { dismiss ->
+        TeakMenuItem(text = "播放设置", onClick = { dismiss { onOpenSettings() } })
+        TeakMenuItem(text = "弹幕设置", onClick = { dismiss { onOpenDanmakuSettings() } })
         TeakMenuItem(
             text = "复制直播间链接",
             onClick = {
@@ -157,8 +134,8 @@ internal fun LiveRoomRender.LiveRoomMenu() {
             },
         )
         TeakMenuItem(
-            text = "举报直播间",
-            onClick = { dismiss { context.showToast("举报功能稍后接入") } },
+            text = "分享直播间",
+            onClick = { dismiss { share.open("https://live.bilibili.com/${room.roomId}") } },
         )
     }
 }

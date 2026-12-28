@@ -17,3 +17,20 @@ fun Media3PlaybackController.setSuperResolutionMode(mode: Int): Boolean {
     player.setVideoEffects(superResolutionEffects(SuperResolutionMode.fromLevel(mode)))
     return true
 }
+
+/**
+ * 退出页面时释放播放器。
+ *
+ * 开着超分时播放器挂着 Media3 的 GL 效果管线，`player.release()` 会同步等 GL 线程收尾，
+ * 卡住主线程（表现就是退出视频页必卡一下）。这里先停播，把真正的释放延后到退出转场结束之后；
+ * 没开超分没有这条管线，照旧立即释放。
+ */
+internal fun releasePlaybackPlayer(player: androidx.media3.exoplayer.ExoPlayer, superResolution: Boolean) {
+    if (!superResolution) {
+        player.release()
+        return
+    }
+    player.pause()
+    player.playWhenReady = false
+    android.os.Handler(player.applicationLooper).postDelayed({ runCatching { player.release() } }, 350L)
+}
